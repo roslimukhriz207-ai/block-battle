@@ -38,29 +38,31 @@ jobs:
       - name: Load the signing key (kept in GitHub secrets)
         env:
           KS: ${{ secrets.BB_KEYSTORE_BASE64 }}
-          BB_KEYSTORE_PASSWORD: ${{ secrets.BB_KEYSTORE_PASSWORD }}
+          PW: ${{ secrets.BB_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$KS" ]; then
-            # ignore spaces and line breaks that can sneak in when pasting the secret
-            C=$(printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=')
-            echo "Key secret check: ${#KS} characters as saved, ${#C} after cleaning, fingerprint $(printf '%s' "$C" | sha256sum | cut -c1-12), starts with MII: $([ "${C:0:3}" = MII ] && echo yes || echo no)"
-            echo "Password secret check: ${#BB_KEYSTORE_PASSWORD} characters, fingerprint $(printf '%s' "$BB_KEYSTORE_PASSWORD" | sha256sum | cut -c1-12)"
-            printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/bb.keystore"
-            if keytool -list -keystore "$RUNNER_TEMP/bb.keystore" -storepass "$BB_KEYSTORE_PASSWORD" -alias blockbattle > /dev/null 2>&1; then
-              echo "Signing key loaded."
-              echo "BB_KEYSTORE_FILE=$RUNNER_TEMP/bb.keystore" >> "$GITHUB_ENV"
-            else
-              echo "::error::The signing key secrets don't match. Check BB_KEYSTORE_BASE64 and BB_KEYSTORE_PASSWORD."
-              exit 1
-            fi
+          if [ -z "$KS" ]; then echo "No signing key secret found - using the debug key."; exit 0; fi
+          B64="$KS"
+          # if the whole "signing key" text file was pasted, pick the password and the key out of it
+          if printf '%s' "$KS" | grep -q "BB_KEYSTORE_PASSWORD"; then
+            FROM_FILE=$(printf '%s\n' "$KS" | awk '/BB_KEYSTORE_PASSWORD/{f=1;next} f&&/Value:/{getline; gsub(/[ \r\t]/,""); print; exit}')
+            [ -z "$PW" ] && PW="$FROM_FILE"
+            B64=$(printf '%s\n' "$KS" | awk '{ if (length($0) > length(m)) m = $0 } END { print m }')
+          fi
+          echo "::add-mask::$PW"
+          # ignore spaces and line breaks that can sneak in when pasting
+          printf '%s' "$B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/bb.keystore"
+          if keytool -list -keystore "$RUNNER_TEMP/bb.keystore" -storepass "$PW" -alias blockbattle > /dev/null 2>&1; then
+            echo "Signing key loaded."
+            echo "BB_KEYSTORE_FILE=$RUNNER_TEMP/bb.keystore" >> "$GITHUB_ENV"
+            echo "BB_KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
           else
-            echo "No signing key secret found - using the debug key."
+            echo "::error::The signing key secrets don't match. Check BB_KEYSTORE_BASE64 and BB_KEYSTORE_PASSWORD."
+            exit 1
           fi
 
       - name: Build the APK
         working-directory: android
         env:
-          BB_KEYSTORE_PASSWORD: ${{ secrets.BB_KEYSTORE_PASSWORD }}
           BB_KEY_ALIAS: blockbattle
           BB_VERSION_CODE: ${{ github.run_number }}
         run: |
