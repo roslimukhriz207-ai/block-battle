@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Block Battle</title>
+<meta name="claude:search" content="A blocky first-person battle game that runs in the browser with on-screen touch controls on a phone, a game controller, a TV remote, or keyboard and mouse. You roam a sunny pixel-art voxel world, blast waves of cartoon robots that burst into little cubes, and stack blocks to build cover. Styled like block-building sandbox games, played as an arcade wave shooter.">
+<meta name="theme-color" content="#5fa035">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Press Start 2P";src:url(fonts/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--sky:#8ccaff;--grass:#5fa035;--grassd:#3d6e1f;--dirt:#86603f;--ink:#fff;--accent:#ffcf2e;--panel:rgba(14,22,32,.78)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:16px/1.4 "Press Start 2P",ui-monospace,monospace;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.sh{text-shadow:3px 3px 0 #000}
+.hide{display:none!important}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:2vh;left:2vw;right:2vw;display:flex;justify-content:space-between;align-items:flex-start;font-size:clamp(12px,1.6vw,26px);gap:16px}
+#top div{line-height:1.7}
+#top b{color:var(--accent);font-weight:400}
+#cross{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px}
+#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+#cross::before{left:12px;top:0;width:4px;height:28px}
+#cross::after{top:12px;left:0;height:4px;width:28px}
+#hitx{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;opacity:0;transition:opacity .15s}
+#hitx.on{opacity:1;transition:none}
+#hitx i{position:absolute;left:20px;top:-2px;width:4px;height:48px;background:#ffcf2e;transform:rotate(45deg)}
+#hitx i+i{transform:rotate(-45deg)}
+#hearts{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);display:flex;gap:clamp(3px,.5vw,8px)}
+#hearts svg{width:clamp(22px,2.6vw,44px);height:auto;filter:drop-shadow(2px 2px 0 #000)}
+#hearts.low svg.f{animation:beat .5s infinite alternate}
+@keyframes beat{to{transform:scale(1.15)}}
+#banner{position:absolute;left:0;right:0;top:28vh;text-align:center;font-size:clamp(28px,5vw,84px);color:var(--accent);opacity:0;transition:opacity .4s}
+#banner.on{opacity:1}
+#banner small{display:block;font-size:.32em;color:#fff;margin-top:1.2em}
+#ouch{position:absolute;inset:0;box-shadow:inset 0 0 18vw rgba(255,0,0,.85);opacity:0;transition:opacity .35s}
+#ouch.on{opacity:1;transition:none}
+#toast{position:absolute;left:50%;bottom:14vh;transform:translateX(-50%);background:var(--panel);padding:12px 18px;font-size:clamp(10px,1vw,16px);border:3px solid #000;opacity:0;transition:opacity .4s;white-space:nowrap}
+#toast.on{opacity:1}
+#keys{position:absolute;right:2vw;bottom:3vh;font-size:clamp(8px,.8vw,13px);line-height:2;text-align:right;opacity:.85}
+body.touch #keys{display:none}
+body.touch #top{top:calc(env(safe-area-inset-top) + 2vh);left:calc(env(safe-area-inset-left) + 2vw);right:calc(env(safe-area-inset-right) + 2vw)}
+body.touch #hearts{top:calc(env(safe-area-inset-top) + 2vh);bottom:auto}
+@media (orientation:portrait){body.touch #hearts{top:calc(env(safe-area-inset-top) + 2vh + 62px)}}
+#touch{position:fixed;inset:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#stick{position:absolute;left:calc(env(safe-area-inset-left) + 6vw);bottom:calc(env(safe-area-inset-bottom) + 8vh);width:130px;height:130px;border-radius:50%;background:rgba(0,0,0,.22);border:4px solid rgba(255,255,255,.55);pointer-events:none}
+#stick span{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:10px;text-shadow:2px 2px 0 #000}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.8);border:4px solid #000}
+.tb{position:absolute;font:inherit;color:#fff;border:4px solid #000;border-radius:50%;width:78px;height:78px;padding:0;font-size:11px;background:rgba(60,70,90,.72);text-shadow:2px 2px 0 #000;touch-action:none;box-shadow:inset 0 -6px 0 rgba(0,0,0,.3)}
+.tb.on{filter:brightness(1.35);transform:scale(.93)}
+#tFire{width:110px;height:110px;font-size:14px;background:rgba(227,38,47,.8);right:calc(env(safe-area-inset-right) + 5vw);bottom:calc(env(safe-area-inset-bottom) + 7vh)}
+#tJump{right:calc(env(safe-area-inset-right) + 5vw + 126px);bottom:calc(env(safe-area-inset-bottom) + 5vh);background:rgba(43,178,76,.8)}
+#tBuild{right:calc(env(safe-area-inset-right) + 5vw + 16px);bottom:calc(env(safe-area-inset-bottom) + 7vh + 124px);background:rgba(170,128,76,.88)}
+#tPause{width:50px;height:50px;border-radius:8px;font-size:12px;left:calc(env(safe-area-inset-left) + 2vw);top:calc(env(safe-area-inset-top) + 2vh + 62px)}
+</style>
+<div id="hud" class="hide">
+  <div id="top" class="sh">
+    <div>WAVE <b id="wv">1</b><br>BOTS <b id="bl">0</b></div>
+    <div style="text-align:right">SCORE <b id="sc">0</b><br>BEST <b id="bs">0</b></div>
+  </div>
+  <div id="cross"></div>
+  <div id="hitx"><i></i><i></i></div>
+  <div id="hearts"></div>
+  <div id="banner" class="sh"></div>
+  <div id="keys" class="sh">RT blast · LT build · A jump</div>
+  <div id="ouch"></div>
+  <div id="toast" class="sh"></div>
+</div>
+<div id="touch" class="hide">
+  <div id="stick"><div id="knob"></div><span>MOVE</span></div>
+  <button id="tFire" class="tb">FIRE</button>
+  <button id="tJump" class="tb">JUMP</button>
+  <button id="tBuild" class="tb">BUILD</button>
+  <button id="tPause" class="tb" aria-label="Pause">II</button>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:3vh 3vw;background:linear-gradient(transparent 55%,rgba(0,0,0,.45))}
+.card{background:var(--panel);border:4px solid #000;box-shadow:inset 0 0 0 4px rgba(255,255,255,.12),8px 8px 0 rgba(0,0,0,.35);padding:clamp(16px,min(3vw,4vh),44px);width:min(980px,100%);text-align:center;max-height:94vh;overflow:auto}
+h1{margin:0;font-size:clamp(28px,min(7vw,10vh),104px);line-height:1.05;font-weight:400;color:#fff;text-shadow:5px 5px 0 var(--grassd),9px 9px 0 #000}
+h1 span{color:var(--accent)}
+.sub{margin:1.1em 0 1.2em;font-size:clamp(11px,min(1.5vw,2.4vh),24px);color:#d6f0ff}
+.btn{pointer-events:auto;font:inherit;font-size:clamp(15px,min(2.2vw,3.6vh),34px);color:#fff;background:var(--grass);border:4px solid #000;box-shadow:inset 0 -8px 0 var(--grassd),inset 0 6px 0 #8fd162;padding:.75em 1.6em .95em;cursor:pointer;text-shadow:3px 3px 0 #000}
+.btn:hover,.btn:focus-visible{background:#6db83f;outline:4px solid var(--accent);outline-offset:3px}
+.btn.alt{background:#6e6e78;box-shadow:inset 0 -8px 0 #45454c,inset 0 6px 0 #9a9aa6;font-size:clamp(11px,1.2vw,18px);padding:.8em 1.1em 1em}
+.pad{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#1d9e3a;border:3px solid #000;font-size:.6em;vertical-align:middle;margin-right:.6em;text-shadow:none}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:1.1em;align-items:center}
+.diff{font-size:clamp(11px,1.2vw,18px)}
+.diff button{font:inherit;color:#fff;background:#333a46;border:3px solid #000;padding:.7em 1em;cursor:pointer;pointer-events:auto}
+.diff button[aria-pressed=true]{background:var(--accent);color:#1a1a1a}
+.diff button:focus-visible,.btn:focus{outline:4px solid #fff;outline-offset:3px}
+.dot{display:inline-block;width:.9em;height:.9em;border:2px solid #000;vertical-align:-.1em;margin-right:.3em}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:1.3em;text-align:left;font-size:clamp(9px,min(.95vw,1.6vh),14px);line-height:1.9}
+.ctl h2{font-size:1.1em;font-weight:400;color:var(--accent);margin:0 0 .4em}
+.ctl p{margin:0}
+.ctl kbd{font:inherit;color:#9fe3ff}
+.tc{display:none}body.touch .tc{display:block}body.touch .ctl>div:not(.tc),body.touch #rmt,body.touch #padnote{display:none}
+.note{margin-top:1.1em;font-size:clamp(8px,.8vw,12px);color:#b9c7d4;line-height:2}
+</style>
+<div id="menu" class="ov">
+  <div class="card">
+    <h1>BLOCK<br><span>BATTLE</span></h1>
+    <p class="sub sh">Ready? The robots are coming!</p>
+    <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
+    <div class="row diff">
+      <span>Level:</span>
+      <button id="dEasy" aria-pressed="true">EASY</button>
+      <button id="dNorm" aria-pressed="false">NORMAL</button>
+      <button id="rmt" aria-pressed="false">TV REMOTE: OFF</button>
+      <button class="btn alt" id="fs">FULL SCREEN</button>
+    </div>
+    <div class="ctl">
+      <div class="tc"><h2>On a phone</h2>
+        <p><kbd>Left thumb</kbd> drag to walk</p><p><kbd>Right thumb</kbd> drag to look around</p>
+        <p><kbd>FIRE</kbd> hold to blast, slide on it to aim</p><p><kbd>JUMP</kbd> jump · <kbd>BUILD</kbd> make a block</p>
+        <p><kbd>II</kbd> pause</p><p>Turn the phone sideways for the best view.</p></div>
+      <div><h2>Controller</h2>
+        <p><kbd>Left stick</kbd> walk</p><p><kbd>Right stick</kbd> look around</p>
+        <p><kbd>RT / R1</kbd> blast</p><p><kbd>LT / L1</kbd> build a block</p>
+        <p><kbd>A</kbd> jump · <kbd>X</kbd> change level</p><p><kbd>Start</kbd> pause</p></div>
+      <div><h2>Keyboard + mouse</h2>
+        <p><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run</p><p><kbd>Mouse</kbd> look around</p>
+        <p><kbd>Left click</kbd> blast</p><p><kbd>Right click / E</kbd> build a block</p>
+        <p><kbd>Space</kbd> jump</p><p><kbd>Esc</kbd> pause</p></div>
+      <div><h2>TV remote</h2>
+        <p><kbd>&#9650; &#9660;</kbd> walk · <kbd>&#9664; &#9654;</kbd> turn</p><p><kbd>OK</kbd> blast (aims up and down for you)</p>
+        <p><span class="dot" style="background:#e3262f"></span>or <kbd>1</kbd> build a block</p><p><span class="dot" style="background:#2bb24c"></span>or <kbd>2</kbd> jump</p>
+        <p><span class="dot" style="background:#ffcf2e"></span>or <kbd>3</kbd> turn around</p><p><kbd>BACK</kbd> or <kbd>0</kbd> pause</p></div>
+    </div>
+    <p class="note" id="padnote">Using the TV remote? Switch TV REMOTE on, then press OK on PLAY. Using a controller? Turn it on and press any button. Click once or press a key to switch the sound on.</p>
+  </div>
+</div>
+
+<div id="pause" class="ov hide">
+  <div class="card">
+    <h1 style="font-size:clamp(30px,5vw,72px)">PAUSED</h1>
+    <div class="row"><button class="btn" id="resume"><span class="pad">A</span>KEEP PLAYING</button></div>
+    <div class="row"><button class="btn alt" id="quit">BACK TO MENU (SELECT)</button></div>
+  </div>
+</div>
+
+<div id="dead" class="ov hide">
+  <div class="card">
+    <h1 style="font-size:clamp(26px,4.4vw,64px)">THE BOTS<br><span>GOT YOU!</span></h1>
+    <p class="sub sh" id="deadtxt"></p>
+    <button class="btn" id="retry"><span class="pad">A</span>TRY AGAIN</button>
+    <p class="note">You start again on the same wave, with full hearts.</p>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+{
+const T = THREE;
+const $ = id => document.getElementById(id);
+
+/* ---------------- world settings ---------------- */
+const W = 56, D = 56, H = 28, CH = 14;
+const AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAF=5, SAND=6, PLANK=7, BED=8, BRICK=9;
+// atlas tile per block: [top, side, bottom]
+const TILES = {1:[0,1,2],2:[2,2,2],3:[3,3,3],4:[5,4,5],5:[6,6,6],6:[7,7,7],7:[8,8,8],8:[9,9,9],9:[10,10,10]};
+const BCOL = {1:[0x5f9f35,0x86603f],2:[0x86603f,0x6b4b30],3:[0x808080,0x666666],4:[0x66513a,0xa0824f],5:[0x3c8228,0x2a5e1c],6:[0xdbcfa3,0xc4b88a],7:[0xb48c55,0x8e6a3c],9:[0x9b4a3a,0xbbbbbb]};
+const BHP = {5:1,6:1,1:2,2:2,7:2,4:3,9:3,3:3};
+
+let seed = 1;
+const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const hash2 = (x, z) => { let h = (x * 374761393 + z * 668265263 + 977) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, s = t => t * t * (3 - 2 * t);
+  const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1), u = s(xf), v = s(zf);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/* ---------------- pixel textures (drawn in code) ---------------- */
+const atlas = document.createElement('canvas'); atlas.width = 256; atlas.height = 16;
+{
+  const cx = atlas.getContext('2d'), img = cx.createImageData(256, 16), px = img.data;
+  const put = (t, x, y, c) => { const i = ((y * 256) + t * 16 + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
+  const jit = (c, a) => { const k = (rand() - .5) * a; return [c[0] + k, c[1] + k, c[2] + k]; };
+  seed = 99;
+  const tops = []; for (let x = 0; x < 16; x++) tops.push(3 + (rand() < .5 ? 1 : 0) + (rand() < .2 ? 1 : 0));
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    put(0, x, y, jit([96, 160, 54], 46));                                    // grass top
+    put(1, x, y, y < tops[x] ? jit([96, 160, 54], 40) : jit([134, 96, 64], 36)); // grass side
+    put(2, x, y, rand() < .08 ? [96, 68, 44] : jit([134, 96, 64], 36));      // dirt
+    put(3, x, y, rand() < .1 ? [92, 92, 92] : jit([128, 128, 128], 30));     // stone
+    put(4, x, y, x % 4 === 0 || rand() < .1 ? jit([72, 56, 34], 16) : jit([104, 82, 52], 22)); // log bark
+    { const r = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); put(5, x, y, r > 6.5 ? [92, 72, 44] : (Math.floor(r) % 2 ? [168, 136, 82] : [138, 108, 64])); } // log top
+    put(6, x, y, rand() < .12 ? [30, 72, 20] : jit([62, 132, 42], 50));      // leaves
+    put(7, x, y, jit([219, 207, 163], 22));                                  // sand
+    { const seam = y % 4 === 3 || (x === ((Math.floor(y / 4) % 2) ? 4 : 11)); put(8, x, y, seam ? [120, 88, 48] : jit([182, 142, 88], 18)); } // planks
+    put(9, x, y, jit([62, 62, 66], 70));                                     // bedrock
+    { const row = Math.floor(y / 4), off = row % 2 ? 4 : 0, mortar = y % 4 === 3 || (x + off) % 8 === 7; put(10, x, y, mortar ? [190, 186, 176] : jit([160, 74, 56], 30)); } // brick
+  }
+  cx.putImageData(img, 0, 0);
+}
+const atlasTex = new T.CanvasTexture(atlas);
+atlasTex.magFilter = T.NearestFilter; atlasTex.minFilter = T.NearestFilter; atlasTex.generateMipmaps = false;
+
+/* ---------------- voxel data ---------------- */
+const blocks = new Uint8Array(W * H * D);
+const idx = (x, y, z) => x + z * W + y * W * D;
+const inB = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
+function getM(x, y, z) { if (y < 0) return BED; if (y >= H || !inB(x, z)) return AIR; return blocks[idx(x, y, z)]; }
+function solid(x, y, z) { if (y < 0 || !inB(x, z)) return true; if (y >= H) return false; return blocks[idx(x, y, z)] !== AIR; }
+function topSolid(x, z) { for (let y = H - 1; y >= 0; y--) if (blocks[idx(x, y, z)]) return y; return 0; }
+
+function genWorld() {
+  blocks.fill(0); seed = 4242 + Math.floor(Math.random() * 1000);
+  const ox = rand() * 100, oz = rand() * 100;
+  for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
+    let h = 6 + vnoise(x / 13 + ox, z / 13 + oz) * 6 + vnoise(x / 5 + oz, z / 5 + ox) * 2;
+    const e = Math.min(x, z, W - 1 - x, D - 1 - z); if (e < 7) h += (7 - e) * 1.4;
+    const dc = Math.hypot(x - W / 2, z - D / 2); if (dc < 7) { const k = dc / 7; h = h * k + 8 * (1 - k); }
+    h = Math.min(Math.floor(h), H - 9);
+    for (let y = 0; y <= h; y++) blocks[idx(x, y, z)] = y === 0 ? BED : y < h - 3 ? STONE : y < h ? DIRT : (h <= 6 ? SAND : GRASS);
+  }
+  // cover walls and little forts
+  for (let i = 0; i < 9; i++) {
+    const x = 8 + Math.floor(rand() * (W - 16)), z = 8 + Math.floor(rand() * (D - 16));
+    if (Math.hypot(x - W / 2, z - D / 2) < 6) continue;
+    const len = 3 + Math.floor(rand() * 4), alongX = rand() < .5, mat = rand() < .5 ? BRICK : PLANK;
+    for (let k = 0; k < len; k++) {
+      const bx = alongX ? x + k : x, bz = alongX ? z : z + k, t = topSolid(bx, bz);
+      for (let y = 1; y <= 2; y++) if (t + y < H) blocks[idx(bx, t + y, bz)] = mat;
+    }
+  }
+  // trees
+  for (let i = 0; i < 70; i++) {
+    const x = 3 + Math.floor(rand() * (W - 6)), z = 3 + Math.floor(rand() * (D - 6)), t = topSolid(x, z);
+    if (blocks[idx(x, t, z)] !== GRASS || Math.hypot(x - W / 2, z - D / 2) < 8 || t > H - 9) continue;
+    const th = 4 + Math.floor(rand() * 2);
+    for (let y = 1; y <= th; y++) blocks[idx(x, t + y, z)] = LOG;
+    for (let dy = th - 2; dy <= th + 1; dy++) {
+      const r = dy > th - 1 ? 1 : 2;
+      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+        if (Math.abs(dx) === r && Math.abs(dz) === r && rand() < .6) continue;
+        const X = x + dx, Z = z + dz, Y = t + dy;
+        if (inB(X, Z) && Y < H && !blocks[idx(X, Y, Z)]) blocks[idx(X, Y, Z)] = LEAF;
+      }
+    }
+  }
+}
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = $('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+const scene = new T.Scene();
+const SKY = 0x8ccaff;
+scene.background = new T.Color(SKY);
+scene.fog = new T.Fog(SKY, 22, 52);
+const camera = new T.PerspectiveCamera(75, 1, 0.05, 200);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+scene.add(new T.HemisphereLight(0xffffff, 0x6a7a55, 0.85));
+const sunL = new T.DirectionalLight(0xffffff, 0.55); sunL.position.set(0.5, 1, 0.3); scene.add(sunL);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 95 : 75; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// sun and clouds
+const sun = new T.Mesh(new T.PlaneGeometry(14, 14), new T.MeshBasicMaterial({ color: 0xfff3a0, fog: false }));
+scene.add(sun);
+const clouds = new T.Group(); scene.add(clouds);
+{
+  const cm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, fog: false });
+  seed = 7;
+  for (let i = 0; i < 22; i++) {
+    const c = new T.Mesh(new T.BoxGeometry(6 + rand() * 12, 1.2, 4 + rand() * 8), cm);
+    c.position.set(-40 + rand() * 140, 34 + rand() * 3, -40 + rand() * 140); clouds.add(c);
+  }
+}
+
+/* ---------------- chunk meshing ---------------- */
+const FACES = [
+  { n: [-1, 0, 0], s: .8, c: [[0, 1, 0, 0, 1], [0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 0, 1, 1, 0]] },
+  { n: [1, 0, 0], s: .8, c: [[1, 1, 1, 0, 1], [1, 0, 1, 0, 0], [1, 1, 0, 1, 1], [1, 0, 0, 1, 0]] },
+  { n: [0, -1, 0], s: .55, c: [[1, 0, 1, 1, 0], [0, 0, 1, 0, 0], [1, 0, 0, 1, 1], [0, 0, 0, 0, 1]] },
+  { n: [0, 1, 0], s: 1, c: [[0, 1, 1, 1, 1], [1, 1, 1, 0, 1], [0, 1, 0, 1, 0], [1, 1, 0, 0, 0]] },
+  { n: [0, 0, -1], s: .68, c: [[1, 0, 0, 0, 0], [0, 0, 0, 1, 0], [1, 1, 0, 0, 1], [0, 1, 0, 1, 1]] },
+  { n: [0, 0, 1], s: .68, c: [[0, 0, 1, 0, 0], [1, 0, 1, 1, 0], [0, 1, 1, 0, 1], [1, 1, 1, 1, 1]] },
+];
+const chunkMat = new T.MeshBasicMaterial({ map: atlasTex, vertexColors: true });
+const chunks = {};
+const opq = (x, y, z) => getM(x, y, z) !== AIR;
+function buildChunk(cx, cz) {
+  const pos = [], uv = [], col = [], ind = [];
+  for (let x = cx * CH; x < Math.min(W, cx * CH + CH); x++)
+    for (let z = cz * CH; z < Math.min(D, cz * CH + CH); z++)
+      for (let y = 0; y < H; y++) {
+        const b = blocks[idx(x, y, z)]; if (!b) continue;
+        for (const f of FACES) {
+          const ox = x + f.n[0], oy = y + f.n[1], oz = z + f.n[2];
+          if (opq(ox, oy, oz)) continue;
+          const tile = TILES[b][f.n[1] > 0 ? 0 : f.n[1] < 0 ? 2 : 1], base = pos.length / 3;
+          for (const c of f.c) {
+            pos.push(x + c[0], y + c[1], z + c[2]);
+            uv.push((tile * 16 + .02 + c[3] * 15.96) / 256, .002 + c[4] * .996);
+            // ambient occlusion from the 3 neighbours around this corner
+            const t = [0, 1, 2].filter(a => f.n[a] === 0), o = [ox, oy, oz];
+            const s1 = [...o], s2 = [...o]; s1[t[0]] += c[t[0]] ? 1 : -1; s2[t[1]] += c[t[1]] ? 1 : -1;
+            const cr = [...s1]; cr[t[1]] = s2[t[1]];
+            const a1 = opq(...s1), a2 = opq(...s2), a3 = opq(...cr);
+            const ao = a1 && a2 ? 0 : 3 - (a1 + a2 + a3);
+            const br = f.s * (.5 + ao * .1667);
+            col.push(br, br, br);
+          }
+          ind.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+        }
+      }
+  const key = cx + ',' + cz, old = chunks[key];
+  if (old) { scene.remove(old); old.geometry.dispose(); }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  g.setIndex(ind); g.computeBoundingSphere();
+  const m = new T.Mesh(g, chunkMat); scene.add(m); chunks[key] = m;
+}
+function buildAll() { for (let cx = 0; cx * CH < W; cx++) for (let cz = 0; cz * CH < D; cz++) buildChunk(cx, cz); }
+function setBlock(x, y, z, b) {
+  if (!inB(x, z) || y < 0 || y >= H) return;
+  blocks[idx(x, y, z)] = b;
+  const cx = Math.floor(x / CH), cz = Math.floor(z / CH), set = new Set([cx + ',' + cz]);
+  for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+    const nx = Math.floor((x + dx) / CH), nz = Math.floor((z + dz) / CH);
+    if (x + dx >= 0 && z + dz >= 0 && x + dx < W && z + dz < D) set.add(nx + ',' + nz);
+  }
+  for (const k of set) { const [a, c] = k.split(',').map(Number); buildChunk(a, c); }
+}
+
+/* ---------------- voxel raycast ---------------- */
+function raycast(o, d, maxD) {
+  let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
+  const sx = Math.sign(d.x), sy = Math.sign(d.y), sz = Math.sign(d.z);
+  const tdx = sx ? 1 / Math.abs(d.x) : Infinity, tdy = sy ? 1 / Math.abs(d.y) : Infinity, tdz = sz ? 1 / Math.abs(d.z) : Infinity;
+  let tx = sx ? (sx > 0 ? x + 1 - o.x : o.x - x) * tdx : Infinity;
+  let ty = sy ? (sy > 0 ? y + 1 - o.y : o.y - y) * tdy : Infinity;
+  let tz = sz ? (sz > 0 ? z + 1 - o.z : o.z - z) * tdz : Infinity;
+  let t = 0, nx = 0, ny = 0, nz = 0;
+  while (t <= maxD) {
+    if (getM(x, y, z) !== AIR) return { x, y, z, nx, ny, nz, t };
+    if (tx < ty && tx < tz) { x += sx; t = tx; tx += tdx; nx = -sx; ny = 0; nz = 0; }
+    else if (ty < tz) { y += sy; t = ty; ty += tdy; nx = 0; ny = -sy; nz = 0; }
+    else { z += sz; t = tz; tz += tdz; nx = 0; ny = 0; nz = -sz; }
+  }
+  return null;
+}
+function rayBox(o, d, min, max) {
+  let t0 = 0, t1 = Infinity;
+  for (const a of ['x', 'y', 'z']) {
+    if (Math.abs(d[a]) < 1e-9) { if (o[a] < min[a] || o[a] > max[a]) return null; continue; }
+    let ta = (min[a] - o[a]) / d[a], tb = (max[a] - o[a]) / d[a];
+    if (ta > tb) [ta, tb] = [tb, ta];
+    t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) return null;
+  }
+  return t0;
+}
+
+/* ---------------- physics bodies ---------------- */
+function collides(p, hw, h) {
+  const x0 = Math.floor(p.x - hw), x1 = Math.floor(p.x + hw - 1e-6), y0 = Math.floor(p.y), y1 = Math.floor(p.y + h - 1e-6);
+  const z0 = Math.floor(p.z - hw), z1 = Math.floor(p.z + hw - 1e-6);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) if (solid(x, y, z)) return true;
+  return false;
+}
+const JUMP = 8.6, GRAV = 25;
+function moveBody(b, dt, autoJump) {
+  const steps = Math.ceil(dt / 0.016), h = dt / steps;
+  b.hitWall = false;
+  for (let s = 0; s < steps; s++) {
+    b.v.y = Math.max(b.v.y - GRAV * h, -30);
+    b.onGround = false;
+    b.p.y += b.v.y * h;
+    if (collides(b.p, b.hw, b.h)) {
+      if (b.v.y < 0) { b.p.y = Math.floor(b.p.y) + 1; b.onGround = true; }
+      else b.p.y = Math.floor(b.p.y + b.h) - b.h - 0.001;
+      b.v.y = 0;
+    }
+    for (const a of ['x', 'z']) {
+      const step = b.v[a] * h; if (!step) continue;
+      b.p[a] += step;
+      if (collides(b.p, b.hw, b.h)) {
+        b.p[a] = step > 0 ? Math.floor(b.p[a] + b.hw) - b.hw - 0.001 : Math.floor(b.p[a] - b.hw) + 1 + b.hw + 0.001;
+        b.hitWall = true;
+      }
+    }
+  }
+  if (autoJump && b.hitWall && b.onGround && (b.v.x || b.v.z)) {
+    const sp = Math.hypot(b.v.x, b.v.z), test = b.p.clone();
+    test.x += b.v.x / sp * 0.35; test.z += b.v.z / sp * 0.35; test.y += 1.05;
+    if (!collides(test, b.hw, b.h)) { b.v.y = JUMP; return true; }
+  }
+  return false;
+}
+
+/* ---------------- sound (made in code) ---------------- */
+let AC = null, master = null;
+function wakeAudio() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination); }
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
+  } catch (e) { }
+}
+function tone(f0, f1, dur, type = 'square', vol = .12, delay = 0) {
+  if (!AC || AC.state !== 'running') return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+}
+let noiseBuf = null;
+function noise(dur, vol, freq) {
+  if (!AC || AC.state !== 'running') return;
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .02);
+}
+const sfx = {
+  shoot: () => { tone(1100, 220, .11, 'square', .07); noise(.05, .08, 3000); },
+  hit: () => { noise(.07, .22, 1800); tone(700, 500, .05, 'square', .05); },
+  pop: () => { tone(380, 900, .1, 'triangle', .16); tone(600, 1500, .12, 'triangle', .12, .07); noise(.18, .2, 900); },
+  boom: () => { noise(.6, .4, 300); tone(160, 40, .5, 'sawtooth', .18); },
+  hurt: () => { tone(240, 80, .25, 'sawtooth', .14); noise(.12, .2, 500); },
+  jump: () => tone(320, 520, .09, 'sine', .07),
+  place: () => { noise(.05, .3, 700); tone(200, 150, .05, 'square', .05); },
+  crack: () => noise(.06, .18, 1200),
+  brk: () => { noise(.14, .3, 600); noise(.08, .2, 1500); },
+  heart: () => { tone(660, 990, .1, 'sine', .14); tone(990, 1320, .14, 'sine', .14, .09); },
+  zap: v => tone(520, 260, .16, 'square', .04 * v),
+  wave: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .16, 'square', .08, i * .12)); },
+  clear: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, f * 1.01, .18, 'triangle', .12, i * .1)); },
+};
+
+/* ---------------- shared fx: cube particles ---------------- */
+const PMAX = 600, dummy = new T.Object3D();
+const pMesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), PMAX);
+pMesh.instanceMatrix.setUsage(T.DynamicDrawUsage); pMesh.frustumCulled = false;
+const tmpC = new T.Color();
+for (let i = 0; i < PMAX; i++) { dummy.scale.setScalar(0); dummy.updateMatrix(); pMesh.setMatrixAt(i, dummy.matrix); pMesh.setColorAt(i, tmpC.set(0xffffff)); }
+scene.add(pMesh);
+const parts = []; let pNext = 0;
+function burst(pos, colors, n, speed, size, life = 1.1) {
+  for (let i = 0; i < n; i++) {
+    const k = pNext; pNext = (pNext + 1) % PMAX;
+    parts[k] = { p: pos.clone().add(new T.Vector3((Math.random() - .5) * .5, (Math.random() - .2) * .6, (Math.random() - .5) * .5)),
+      v: new T.Vector3((Math.random() - .5) * speed, Math.random() * speed * .9 + 1.5, (Math.random() - .5) * speed),
+      life: life * (.6 + Math.random() * .6), max: life, s: size * (.6 + Math.random() * .7), r: Math.random() * 3 };
+    pMesh.setColorAt(k, tmpC.set(colors[Math.floor(Math.random() * colors.length)]));
+  }
+  pMesh.instanceColor.needsUpdate = true;
+}
+function updateParts(dt) {
+  for (let k = 0; k < PMAX; k++) {
+    const q = parts[k]; if (!q) continue;
+    q.life -= dt;
+    if (q.life <= 0) { parts[k] = null; dummy.scale.setScalar(0); dummy.position.set(0, -99, 0); dummy.updateMatrix(); pMesh.setMatrixAt(k, dummy.matrix); continue; }
+    q.v.y -= 18 * dt; q.p.addScaledVector(q.v, dt);
+    if (solid(Math.floor(q.p.x), Math.floor(q.p.y - q.s / 2), Math.floor(q.p.z))) {
+      q.p.y = Math.floor(q.p.y - q.s / 2) + 1 + q.s / 2; q.v.y *= -.3; q.v.x *= .6; q.v.z *= .6;
+    }
+    q.r += dt * 4;
+    dummy.position.copy(q.p); dummy.rotation.set(q.r, q.r * .7, 0); dummy.scale.setScalar(q.s * Math.min(1, q.life / .3)); dummy.updateMatrix();
+    pMesh.setMatrixAt(k, dummy.matrix);
+  }
+  pMesh.instanceMatrix.needsUpdate = true;
+}
+
+// laser tracers
+const tracers = [];
+{
+  const g = new T.BoxGeometry(1, 1, 1);
+  for (let i = 0; i < 8; i++) {
+    const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0x6ff3ff, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    m.visible = false; scene.add(m); tracers.push({ m, t: 0 });
+  }
+}
+let trI = 0;
+function tracer(a, b) {
+  const tr = tracers[trI++ % tracers.length], len = a.distanceTo(b);
+  tr.m.position.copy(a).lerp(b, .5); tr.m.lookAt(b); tr.m.scale.set(.05, .05, len);
+  tr.m.visible = true; tr.t = .09;
+}
+
+// block highlight
+const outline = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.006, 1.006, 1.006)), new T.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: .55 }));
+outline.visible = false; scene.add(outline);
+
+/* ---------------- the player's blaster (view model) ---------------- */
+const gun = new T.Group();
+{
+  const L = c => new T.MeshLambertMaterial({ color: c });
+  const add = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); gun.add(b); return b; };
+  add(.13, .15, .52, L(0x2f3644), 0, 0, 0);           // body
+  add(.09, .09, .3, L(0x5c6677), 0, .01, -.38);        // barrel
+  add(.135, .03, .4, new T.MeshBasicMaterial({ color: 0x5cf2ff }), 0, .085, -.02); // glow strip
+  add(.1, .18, .12, L(0x232833), 0, -.14, .12);        // grip
+  add(.17, .17, .5, L(0xd9a273), .02, -.17, .34);      // blocky arm
+  add(.08, .05, .14, L(0x5c6677), 0, .1, .12);         // sight
+}
+const flash = new T.Mesh(new T.BoxGeometry(.16, .16, .16), new T.MeshBasicMaterial({ color: 0xbaffff, fog: false }));
+flash.position.set(0, .01, -.6); flash.visible = false; gun.add(flash);
+gun.scale.setScalar(.62); gun.position.set(.24, -.24, -.5); camera.add(gun);
+
+/* ---------------- robots ---------------- */
+const gcache = {};
+const geo = (w, h, d) => gcache[w + ',' + h + ',' + d] || (gcache[w + ',' + h + ',' + d] = new T.BoxGeometry(w, h, d));
+const visorMat = new T.MeshBasicMaterial({ color: 0xff8c1a }), tipMat = new T.MeshBasicMaterial({ color: 0xff3030 });
+function makeBot(boss) {
+  const g = new T.Group();
+  const mBody = new T.MeshLambertMaterial({ color: boss ? 0x8c3f55 : 0x5f80aa });
+  const mDark = new T.MeshLambertMaterial({ color: 0x2d3440 });
+  const mHead = new T.MeshLambertMaterial({ color: boss ? 0xc07b8c : 0xa3b6cf });
+  const box = (w, h, d, m, x, y, z, p = g) => { const b = new T.Mesh(geo(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
+  const leg = x => { const p = new T.Group(); p.position.set(x, .75, 0); g.add(p); box(.24, .75, .26, mDark, 0, -.375, 0, p); return p; };
+  const legL = leg(-.17), legR = leg(.17);
+  box(.72, .72, .44, mBody, 0, 1.11, 0);
+  box(.36, .18, .04, mDark, 0, 1.2, .23);
+  box(.2, .06, .05, visorMat, 0, 1.2, .245);
+  box(.54, .5, .5, mHead, 0, 1.73, 0);
+  box(.42, .13, .04, visorMat, 0, 1.78, .26);
+  box(.05, .22, .05, mDark, .14, 2.08, 0);
+  box(.1, .1, .1, tipMat, .14, 2.22, 0);
+  const arm = x => { const p = new T.Group(); p.position.set(x, 1.4, 0); g.add(p); box(.2, .62, .22, mBody, 0, -.28, 0, p); return p; };
+  const armL = arm(-.47), armR = arm(.47);
+  box(.14, .14, .42, mDark, 0, -.56, .14, armR);
+  const s = boss ? 1.7 : 1; g.scale.setScalar(s);
+  return { g, legL, legR, armL, armR, mats: [mBody, mDark, mHead], s };
+}
+
+/* ---------------- game state ---------------- */
+const player = { p: new T.Vector3(), v: new T.Vector3(), hw: .3, h: 1.75, onGround: false, yaw: 0, pitch: 0, hp: 10, hurtT: 9, inv: 0, regen: 0 };
+const EYE = 1.6;
+let state = 'menu', diff = 'easy', score = 0, best = 0, wave = 0, toSpawn = 0, spawnT = 0, betweenT = 0, bossDue = false;
+let enemies = [], shots = [], hearts = [];
+let turnHold = 0, fireCd = 0, placeCd = 0, recoil = 0, bob = 0, shake = 0, flashT = 0, menuT = 0;
+const blockDmg = new Map();
+const DIFF = {
+  easy: { shootGap: 3, rand: 1.6, shotSpeed: 7, assist: .13, hp: 2, boss: 14, spread: .1, speed: 2 },
+  normal: { shootGap: 1.8, rand: 1.2, shotSpeed: 10.5, assist: .06, hp: 3, boss: 24, spread: .05, speed: 2.6 },
+};
+try { best = +localStorage.getItem('blockbattle.best') || 0; } catch (e) { }
+
+/* ---------------- HUD ---------------- */
+const HP = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+function heartSVG(full) {
+  let r = '';
+  HP.forEach((row, y) => [...row].forEach((c, x) => { if (c === '1') r += `<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${full ? '#e3262f' : '#3b1d22'}"/>`; }));
+  if (full) r += '<rect x="1" y="1" width="1" height="1" fill="#ffb3b3"/>';
+  return `<svg class="${full ? 'f' : ''}" viewBox="0 0 7 6" shape-rendering="crispEdges">${r}</svg>`;
+}
+let hudCache = '';
+function hud() {
+  const alive = enemies.length + toSpawn;
+  const key = [player.hp, score, wave, alive, best].join();
+  if (key === hudCache) return; hudCache = key;
+  $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => heartSVG(i < player.hp)).join('');
+  $('hearts').classList.toggle('low', player.hp <= 3);
+  $('sc').textContent = score; $('wv').textContent = wave; $('bl').textContent = alive; $('bs').textContent = best;
+}
+let bannerTO = 0, toastTO = 0;
+function banner(txt, small = '', ms = 2200) {
+  const b = $('banner'); b.textContent = txt;
+  if (small) { const s = document.createElement('small'); s.textContent = small; b.appendChild(s); }
+  b.classList.add('on'); clearTimeout(bannerTO); bannerTO = setTimeout(() => b.classList.remove('on'), ms);
+}
+function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastTO); toastTO = setTimeout(() => t.classList.remove('on'), 2600); }
+let hitTO = 0;
+function hitMark() { const h = $('hitx'); h.classList.add('on'); clearTimeout(hitTO); hitTO = setTimeout(() => h.classList.remove('on'), 90); }
+function ouch() { const o = $('ouch'); o.classList.add('on'); setTimeout(() => o.classList.remove('on'), 120); }
+function saveBest() { if (score > best) { best = score; try { localStorage.setItem('blockbattle.best', best); } catch (e) { } } }
+
+/* ---------------- input ---------------- */
+const keys = {}, lastDown = {}, sawUp = {};
+let remote = false;
+try { remote = localStorage.getItem('blockbattle.remote') === '1'; } catch (e) { }
+// TV remotes send odd key codes, and some never send key-up, so a key counts as held for a short time after its last key-down
+const KC = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter', 32: 'Space', 27: 'Escape', 403: 'Red', 404: 'Green', 405: 'Yellow', 406: 'Blue', 461: 'Back', 10009: 'Back', 8: 'Back', 415: 'Play', 19: 'Pause', 413: 'Stop' };
+const KK = { ColorF0Red: 'Red', ColorF1Green: 'Green', ColorF2Yellow: 'Yellow', ColorF3Blue: 'Blue', GoBack: 'Back', BrowserBack: 'Back', MediaPlayPause: 'Play' };
+function keyName(e) {
+  if (KK[e.key]) return KK[e.key];
+  if (KC[e.keyCode]) return KC[e.keyCode];
+  if (e.code) return e.code;
+  if (e.keyCode >= 48 && e.keyCode <= 57) return 'Digit' + (e.keyCode - 48);
+  if (e.keyCode >= 96 && e.keyCode <= 105) return 'Digit' + (e.keyCode - 96);
+  return e.key || '';
+}
+const held = k => !!keys[k] && (sawUp[k] || performance.now() - (lastDown[k] || 0) < 650);
+const TVKEYS = ['Red', 'Green', 'Yellow', 'Blue', 'Play', 'Pause', 'Stop'];
+function setRemote(on) {
+  remote = on; $('rmt').setAttribute('aria-pressed', on); $('rmt').textContent = 'TV REMOTE: ' + (on ? 'ON' : 'OFF');
+  $('keys').textContent = on ? 'OK blast · \u25B2\u25BC walk · \u25C0\u25B6 turn · RED build · GREEN jump' : 'RT blast · LT build · A jump';
+  try { localStorage.setItem('blockbattle.remote', on ? '1' : '0'); } catch (e) { }
+}
+function navFocus(dir) {
+  const ov = ['menu', 'pause', 'dead'].map($).find(o => !o.classList.contains('hide')); if (!ov) return;
+  const bs = [...ov.querySelectorAll('button')]; let i = bs.indexOf(document.activeElement);
+  i = i < 0 ? 0 : (i + dir + bs.length) % bs.length; bs[i].focus();
+}
+function okPress() {
+  const a = document.activeElement;
+  if (a && a.tagName === 'BUTTON' && !a.closest('.hide')) { a.click(); return true; }
+  return false;
+}
+function press(k) {
+  const back = k === 'Back' || k === 'Escape' || k === 'Blue' || k === 'Digit0' || k === 'KeyP' || k === 'Pause';
+  if (state === 'play') {
+    if (back) pause();
+    else if (k === 'Yellow' || k === 'Digit3') player.yaw += Math.PI;
+    return;
+  }
+  if (['ArrowLeft', 'ArrowUp'].includes(k)) return navFocus(-1);
+  if (['ArrowRight', 'ArrowDown'].includes(k)) return navFocus(1);
+  const ok = k === 'Enter' || k === 'Space' || k === 'NumpadEnter' || k === 'Play';
+  if (state === 'menu' && ok && !okPress()) startGame();
+  else if (state === 'pause' && (back || (ok && !okPress()))) resume();
+  else if (state === 'dead' && ok && !okPress()) retry();
+}
+let touchMode = false, lastTouch = 0, lookDX = 0, lookDY = 0;
+const tin = { mx: 0, mz: 0, fire: false, jump: false, place: false };
+const roles = new Map(), tl = $('touch'), stick = $('stick'), knob = $('knob');
+function setTouch(on) { touchMode = on; document.body.classList.toggle('touch', on); tl.classList.toggle('hide', !(on && state === 'play')); }
+function resetStick() { stick.style.left = stick.style.top = stick.style.bottom = ''; knob.style.transform = ''; }
+const BTN = { tFire: 'fire', tJump: 'jump', tBuild: 'place' };
+tl.addEventListener('pointerdown', e => {
+  e.preventDefault(); lastTouch = performance.now(); wakeAudio();
+  const btn = e.target.closest('.tb');
+  if (btn) {
+    roles.set(e.pointerId, { role: btn.id, x: e.clientX, y: e.clientY }); btn.classList.add('on');
+    if (BTN[btn.id]) tin[BTN[btn.id]] = true;
+    if (btn.id === 'tPause') { roles.delete(e.pointerId); btn.classList.remove('on'); pause(); return; }
+    try { btn.setPointerCapture(e.pointerId); } catch (er) { } return;
+  }
+  if (e.clientX < innerWidth * .45 && ![...roles.values()].some(v => v.role === 'move')) {
+    roles.set(e.pointerId, { role: 'move', ox: e.clientX, oy: e.clientY });
+    stick.style.left = (e.clientX - 65) + 'px'; stick.style.top = (e.clientY - 65) + 'px'; stick.style.bottom = 'auto';
+  } else roles.set(e.pointerId, { role: 'look', x: e.clientX, y: e.clientY });
+  try { tl.setPointerCapture(e.pointerId); } catch (er) { }
+});
+tl.addEventListener('pointermove', e => {
+  const r = roles.get(e.pointerId); if (!r) return; e.preventDefault();
+  if (r.role === 'move') {
+    let dx = e.clientX - r.ox, dy = e.clientY - r.oy; const L = Math.hypot(dx, dy), M = 55;
+    if (L > M) { dx *= M / L; dy *= M / L; }
+    tin.mx = dx / M; tin.mz = dy / M; knob.style.transform = `translate(${dx}px,${dy}px)`;
+  } else if (r.role === 'look' || r.role === 'tFire') { lookDX += e.clientX - r.x; lookDY += e.clientY - r.y; r.x = e.clientX; r.y = e.clientY; }
+});
+function endPtr(e) {
+  const r = roles.get(e.pointerId); if (!r) return; roles.delete(e.pointerId);
+  if (r.role === 'move') { tin.mx = tin.mz = 0; resetStick(); }
+  else if (BTN[r.role]) { tin[BTN[r.role]] = false; $(r.role).classList.remove('on'); }
+}
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) tl.addEventListener(ev, endPtr);
+tl.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { lastTouch = performance.now(); if (!touchMode) setTouch(true); } }, true);
+function releaseTouch() { roles.clear(); tin.mx = tin.mz = 0; tin.fire = tin.jump = tin.place = false; lookDX = lookDY = 0; resetStick(); for (const id in BTN) $(id).classList.remove('on'); }
+function maybeLock() { if (!padOK && !touchMode) lockPointer(); }
+const inp = { mx: 0, mz: 0, lx: 0, ly: 0, fire: false, place: false, jump: false, run: false };
+let mouseFire = false, mousePlace = false, padOK = false, padBlocked = false, padPrev = [], lockedOnce = false;
+addEventListener('keydown', e => {
+  wakeAudio();
+  const k = keyName(e), now = performance.now();
+  if (['Space', 'Enter', 'NumpadEnter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Back', ...TVKEYS].includes(k)) e.preventDefault();
+  if (TVKEYS.includes(k) || (k === 'Back' && e.keyCode !== 8)) { if (!remote) { setRemote(true); toast('TV remote mode is on'); } }
+  const first = !keys[k] || (!sawUp[k] && now - (lastDown[k] || 0) > 650);
+  keys[k] = true; lastDown[k] = now;
+  if (first && !e.repeat) press(k);
+});
+addEventListener('keyup', e => { const k = keyName(e); keys[k] = false; sawUp[k] = true; });
+addEventListener('mousedown', e => {
+  wakeAudio();
+  if (performance.now() - lastTouch < 1000) return; // ignore the fake mouse clicks phones send after a tap
+  if (state !== 'play') return;
+  if (!document.pointerLockElement && e.target === canvas) { lockPointer(); return; }
+  if (e.button === 0) mouseFire = true; if (e.button === 2) mousePlace = true;
+});
+addEventListener('mouseup', e => { if (e.button === 0) mouseFire = false; if (e.button === 2) mousePlace = false; });
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('mousemove', e => {
+  if (state !== 'play' || document.pointerLockElement !== canvas) return;
+  player.yaw -= e.movementX * .0024; player.pitch -= e.movementY * .0024;
+  player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch));
+});
+function lockPointer() { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === canvas) lockedOnce = true;
+  else if (state === 'play' && lockedOnce) { lockedOnce = false; pause(); }
+});
+addEventListener('gamepadconnected', e => { toast('Controller connected!'); $('padnote').textContent = 'Controller ready! Press A to play. Click once or press a key to switch the sound on.'; });
+addEventListener('blur', () => { if (state === 'play') pause(); });
+
+const dz = v => Math.abs(v) < .18 ? 0 : (v - Math.sign(v) * .18) / .82;
+function pollPad() {
+  let gp = null;
+  if (!padBlocked) {
+    try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.connected) { gp = p; break; } }
+    catch (e) { padBlocked = true; $('padnote').textContent = 'The controller cannot connect inside this window. Open the game in its own browser tab, or play with keyboard and mouse.'; }
+  }
+  const RM = remote && state === 'play';
+  const kx = (held('KeyD') ? 1 : 0) - (held('KeyA') ? 1 : 0);
+  let kz = (held('KeyS') ? 1 : 0) - (held('KeyW') ? 1 : 0);
+  if (RM) kz = Math.max(-1, Math.min(1, kz + (held('ArrowDown') ? 1 : 0) - (held('ArrowUp') ? 1 : 0)));
+  inp.mx = kx; inp.mz = kz; inp.lx = 0; inp.ly = 0;
+  inp.fire = mouseFire || held('KeyF') || (RM && (held('Enter') || held('NumpadEnter')));
+  inp.place = mousePlace || held('KeyE') || (RM && (held('Red') || held('Digit1')));
+  inp.jump = held('Space') || (RM && (held('Green') || held('Digit2')));
+  inp.run = held('ShiftLeft') || held('ShiftRight');
+  const pressed = [];
+  if (gp) {
+    if (!padOK) { padOK = true; }
+    const a = gp.axes, b = gp.buttons, on = i => !!(b[i] && (b[i].pressed || b[i].value > .35));
+    if (!kx && !kz) { inp.mx = dz(a[0] || 0); inp.mz = dz(a[1] || 0); }
+    inp.lx = dz(a[2] || 0); inp.ly = dz(a[3] || 0);
+    if (on(7) || on(5)) inp.fire = true;
+    if (on(6) || on(4)) inp.place = true;
+    if (on(0)) inp.jump = true;
+    if (on(10)) inp.run = true;
+    // D-pad walks too
+    if (on(12)) inp.mz = -1; if (on(13)) inp.mz = 1; if (on(14) && state === 'play') inp.mx = -1; if (on(15) && state === 'play') inp.mx = 1;
+    for (let i = 0; i < b.length; i++) { const now = on(i); if (now && !padPrev[i]) pressed.push(i); padPrev[i] = now; }
+    if (pressed.length) wakeAudio();
+  }
+  if (touchMode && state === 'play') {
+    if (Math.hypot(tin.mx, tin.mz) > .15 && !kx && !kz) { inp.mx = tin.mx; inp.mz = tin.mz; }
+    if (tin.fire) inp.fire = true; if (tin.place) inp.place = true; if (tin.jump) inp.jump = true;
+  }
+  for (const i of pressed) {
+    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); }
+    else if (state === 'play') { if (i === 9) pause(); }
+    else if (state === 'pause') { if (i === 0 || i === 9) resume(); if (i === 8 || i === 1) toMenu(); }
+    else if (state === 'dead') { if (i === 0 || i === 9) retry(); if (i === 8) toMenu(); }
+  }
+}
+
+/* ---------------- flow ---------------- */
+function show(id) {
+  for (const o of ['menu', 'pause', 'dead']) $(o).classList.toggle('hide', o !== id); $('hud').classList.toggle('hide', id === 'menu');
+  tl.classList.toggle('hide', !(touchMode && !id)); if (id) releaseTouch();
+  if (id) setTimeout(() => { const b = $(id).querySelector('button'); if (b) b.focus(); }, 30); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+function setDiff(d) { diff = d; $('dEasy').setAttribute('aria-pressed', d === 'easy'); $('dNorm').setAttribute('aria-pressed', d === 'normal'); }
+function clearActors() {
+  for (const e of enemies) scene.remove(e.g); enemies = [];
+  for (const s of shots) scene.remove(s.m); shots = [];
+  for (const h of hearts) scene.remove(h.m); hearts = [];
+}
+function spawnPlayer() {
+  const x = Math.floor(W / 2), z = Math.floor(D / 2);
+  player.p.set(x + .5, topSolid(x, z) + 1, z + .5); player.v.set(0, 0, 0);
+  player.yaw = 0; player.pitch = 0; player.hp = 10; player.inv = 1.5; player.hurtT = 9;
+}
+function startGame() {
+  wakeAudio(); genWorld(); buildAll(); blockDmg.clear(); clearActors();
+  score = 0; spawnPlayer(); state = 'play'; show(null); hudCache = '';
+  maybeLock();
+  startWave(1);
+}
+function startWave(n) {
+  wave = n; bossDue = n % 5 === 0; toSpawn = Math.min(2 + n, 14) + (bossDue ? 0 : 0); spawnT = 1.6; betweenT = 0;
+  banner('WAVE ' + n, bossDue ? 'A BIG BOSS BOT IS COMING!' : n === 1 ? 'Blast the robots!' : ''); sfx.wave();
+}
+function retry() {
+  clearActors(); const keepWorld = true; if (keepWorld) spawnPlayer();
+  state = 'play'; show(null); hudCache = ''; maybeLock(); startWave(wave);
+}
+function pause() { if (state !== 'play') return; state = 'pause'; show('pause'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock(); }
+function resume() { if (state !== 'pause') return; state = 'play'; show(null); maybeLock(); }
+function toMenu() { saveBest(); clearActors(); state = 'menu'; show('menu'); if (document.pointerLockElement) document.exitPointerLock(); }
+function die() {
+  state = 'dead'; saveBest(); hudCache = ''; hud();
+  $('deadtxt').textContent = `You reached wave ${wave} with ${score} points.`;
+  show('dead'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
+}
+$('play').addEventListener('click', e => { e.stopPropagation(); startGame(); });
+$('retry').addEventListener('click', e => { e.stopPropagation(); retry(); });
+$('resume').addEventListener('click', e => { e.stopPropagation(); resume(); });
+$('quit').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
+$('dEasy').addEventListener('click', () => setDiff('easy'));
+$('dNorm').addEventListener('click', () => setDiff('normal'));
+$('rmt').addEventListener('click', () => setRemote(!remote));
+$('fs').addEventListener('click', () => { try { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => toast('Full screen is not allowed here. Try F11.')); } catch (e) { toast('Full screen is not allowed here. Try F11.'); } });
+for (const id of ['play', 'retry', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs']) $(id).addEventListener('mousedown', e => e.stopPropagation());
+
+/* ---------------- enemies ---------------- */
+function spawnEnemy(boss) {
+  for (let tries = 0; tries < 20; tries++) {
+    const a = Math.random() * Math.PI * 2, r = 15 + Math.random() * 8;
+    const x = Math.floor(Math.max(3, Math.min(W - 4, player.p.x + Math.cos(a) * r)));
+    const z = Math.floor(Math.max(3, Math.min(D - 4, player.p.z + Math.sin(a) * r)));
+    if (Math.hypot(x - player.p.x, z - player.p.z) < 11) continue;
+    const y = topSolid(x, z) + 1;
+    const bot = makeBot(boss), s = bot.s;
+    const body = { p: new T.Vector3(x + .5, y, z + .5), v: new T.Vector3(), hw: .34 * s, h: 1.95 * s, onGround: false };
+    if (collides(body.p, body.hw, body.h)) continue;
+    const dd = DIFF[diff];
+    const e = Object.assign(bot, body, {
+      boss, hp: boss ? dd.boss : dd.hp, maxHp: boss ? dd.boss : dd.hp, shootT: 1.5 + Math.random() * 2, aimT: 0, flash: 0,
+      walk: Math.random() * 6, strafe: Math.random() < .5 ? 1 : -1, strafeT: 2, stuck: 0, sidestep: 0, spawnFx: .5,
+    });
+    e.g.position.copy(e.p); scene.add(e.g); enemies.push(e);
+    burst(e.p.clone().setY(e.p.y + .5), [0xffffff, 0xcfe8ff], 14, 3, .14, .6);
+    return true;
+  }
+  return false;
+}
+const tv = new T.Vector3(), tv2 = new T.Vector3();
+function eyePos(v) { return v.set(player.p.x, player.p.y + EYE, player.p.z); }
+function updateEnemies(dt) {
+  const dd = DIFF[diff], pe = eyePos(new T.Vector3());
+  for (const e of enemies) {
+    const dx = player.p.x - e.p.x, dzz = player.p.z - e.p.z, dist = Math.hypot(dx, dzz) || .001;
+    const fx = dx / dist, fz = dzz / dist;
+    let mx = 0, mz = 0;
+    e.strafeT -= dt; if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = 1.5 + Math.random() * 2.5; }
+    const want = e.boss ? 6 : 8;
+    if (dist > want + 2) { mx = fx; mz = fz; }
+    else if (dist < want - 3) { mx = -fx; mz = -fz; }
+    else { mx = -fz * e.strafe * .8; mz = fx * e.strafe * .8; }
+    if (e.sidestep > 0) { e.sidestep -= dt; mx = -fz * e.strafe; mz = fx * e.strafe; }
+    const sp = (dd.speed + Math.min(wave * .06, .8)) * (e.boss ? .7 : 1) * (e.aimT > 0 ? .3 : 1);
+    const k = Math.min(1, dt * (e.onGround ? 8 : 2));
+    e.v.x += (mx * sp - e.v.x) * k; e.v.z += (mz * sp - e.v.z) * k;
+    const ox = e.p.x, oz = e.p.z;
+    moveBody(e, dt, true);
+    if (e.hitWall && e.onGround) { e.stuck += dt; if (e.stuck > 1) { e.stuck = 0; e.sidestep = 1.2; e.strafe *= -1; } } else e.stuck = Math.max(0, e.stuck - dt);
+    // keep bots from overlapping
+    for (const o of enemies) if (o !== e) {
+      const ax = e.p.x - o.p.x, az = e.p.z - o.p.z, dd2 = Math.hypot(ax, az), min = e.hw + o.hw;
+      if (dd2 < min && dd2 > 0.001) { const push = (min - dd2) * .5; tv.set(e.p.x + ax / dd2 * push, e.p.y, e.p.z + az / dd2 * push); if (!collides(tv, e.hw, e.h)) e.p.copy(tv); }
+    }
+    const moved = Math.hypot(e.p.x - ox, e.p.z - oz) / Math.max(dt, 1e-4);
+    e.walk += moved * dt * 3.2;
+    const sw = Math.sin(e.walk) * Math.min(1, moved / 2) * .7;
+    e.legL.rotation.x = sw; e.legR.rotation.x = -sw; e.armL.rotation.x = -sw * .8;
+    e.g.position.copy(e.p); e.g.rotation.y = Math.atan2(dx, dzz);
+    // shooting: raise arm, then fire a slow glowing cube
+    e.shootT -= dt;
+    if (e.aimT > 0) {
+      e.aimT -= dt; e.armR.rotation.x += (-Math.PI / 2 - e.armR.rotation.x) * Math.min(1, dt * 12);
+      if (e.aimT <= 0) fireEnemy(e, pe, dd);
+    } else {
+      e.armR.rotation.x += (sw * .8 - e.armR.rotation.x) * Math.min(1, dt * 8);
+      if (e.shootT <= 0) {
+        e.shootT = dd.shootGap + Math.random() * dd.rand;
+        const from = tv2.set(e.p.x, e.p.y + 1.7 * e.s, e.p.z), dir = tv.copy(pe).sub(from), len = dir.length();
+        if (len < 28) { dir.normalize(); const h = raycast(from, dir, len); if (!h || h.t > len - .3) e.aimT = .55; }
+      }
+    }
+    if (e.flash > 0) { e.flash -= dt; if (e.flash <= 0) for (const m of e.mats) m.emissive.setHex(0); }
+    if (e.p.y < -5) e.hp = 0;
+  }
+}
+const shotGeo = new T.BoxGeometry(.24, .24, .24), shotGlowGeo = new T.BoxGeometry(.44, .44, .44);
+const shotMat = new T.MeshBasicMaterial({ color: 0xffc04a, fog: false });
+const shotGlowMat = new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: .35, depthWrite: false, fog: false });
+function fireEnemy(e, target, dd) {
+  const s = e.s, from = new T.Vector3(e.p.x + Math.sin(e.g.rotation.y) * .7 * s, e.p.y + 1.45 * s, e.p.z + Math.cos(e.g.rotation.y) * .7 * s);
+  const n = e.boss ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    const dir = target.clone().sub(from).normalize();
+    dir.x += (Math.random() - .5) * dd.spread * 2; dir.y += (Math.random() - .5) * dd.spread; dir.z += (Math.random() - .5) * dd.spread * 2;
+    if (n > 1) dir.applyAxisAngle(new T.Vector3(0, 1, 0), (i - 1) * .2);
+    dir.normalize();
+    const m = new T.Mesh(shotGeo, shotMat); m.add(new T.Mesh(shotGlowGeo, shotGlowMat));
+    m.position.copy(from); scene.add(m);
+    shots.push({ m, v: dir.multiplyScalar(dd.shotSpeed * (e.boss ? .85 : 1)), life: 5 });
+  }
+  const dist = from.distanceTo(player.p); sfx.zap(Math.max(.2, 1 - dist / 30));
+}
+function updateShots(dt) {
+  const p = player.p, pad = .14;
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.life -= dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += dt * 6; s.m.rotation.y += dt * 4;
+    const q = s.m.position; let gone = s.life <= 0;
+    if (!gone && getM(Math.floor(q.x), Math.floor(q.y), Math.floor(q.z)) !== AIR) { burst(q, [0xffc04a, 0xff7a1a], 5, 2, .08, .4); gone = true; }
+    if (!gone && state === 'play' && Math.abs(q.x - p.x) < player.hw + pad && Math.abs(q.z - p.z) < player.hw + pad && q.y > p.y - pad && q.y < p.y + player.h + pad) {
+      gone = true; hurt(1);
+    }
+    if (gone) { scene.remove(s.m); shots.splice(i, 1); }
+  }
+}
+function hurt(n) {
+  if (player.inv > 0) return;
+  player.hp = Math.max(0, player.hp - n); player.inv = .45; player.hurtT = 0; shake = .35; ouch(); sfx.hurt();
+  if (player.hp <= 0) die();
+}
+function killEnemy(e) {
+  const c = e.g.position.clone(); c.y += 1.1 * e.s;
+  burst(c, [0x5f80aa, 0xa3b6cf, 0x2d3440, 0xff8c1a, 0xffffff], e.boss ? 80 : 28, e.boss ? 9 : 6, e.boss ? .26 : .17, 1.4);
+  scene.remove(e.g); enemies.splice(enemies.indexOf(e), 1);
+  score += e.boss ? 1000 : 100; e.boss ? sfx.boom() : sfx.pop();
+  if (e.boss || Math.random() < (player.hp <= 4 ? .6 : .25)) dropHeart(c);
+  if (e.boss) shake = .5;
+}
+
+/* ---------------- heart pickups ---------------- */
+const heartTex = (() => {
+  const c = document.createElement('canvas'); c.width = 7; c.height = 6; const x = c.getContext('2d');
+  HP.forEach((r, y) => [...r].forEach((v, i) => { if (v === '1') { x.fillStyle = '#e3262f'; x.fillRect(i, y, 1, 1); } }));
+  x.fillStyle = '#ffb3b3'; x.fillRect(1, 1, 1, 1);
+  const t = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; return t;
+})();
+const heartMat = new T.SpriteMaterial({ map: heartTex, fog: false });
+function dropHeart(at) {
+  const m = new T.Sprite(heartMat); m.scale.set(.7, .6, 1);
+  const y = topSolid(Math.max(0, Math.min(W - 1, Math.floor(at.x))), Math.max(0, Math.min(D - 1, Math.floor(at.z)))) + 1.6;
+  m.position.set(at.x, y, at.z); scene.add(m); hearts.push({ m, base: y, t: Math.random() * 6, life: 25 });
+}
+function updateHearts(dt) {
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i]; h.t += dt; h.life -= dt; h.m.position.y = h.base + Math.sin(h.t * 3) * .15;
+    h.m.material.rotation = 0;
+    const d = Math.hypot(h.m.position.x - player.p.x, h.m.position.z - player.p.z), dy = Math.abs(h.base - (player.p.y + 1));
+    if (d < 1.1 && dy < 1.6 && player.hp < 10) { player.hp = Math.min(10, player.hp + 3); sfx.heart(); toast('+3 hearts!'); scene.remove(h.m); hearts.splice(i, 1); continue; }
+    if (h.life <= 0) { scene.remove(h.m); hearts.splice(i, 1); }
+    else h.m.visible = h.life > 4 || Math.floor(h.life * 6) % 2 === 0;
+  }
+}
+
+/* ---------------- shooting and building ---------------- */
+const camPos = new T.Vector3(), camDir = new T.Vector3(), muzzle = new T.Vector3();
+function aimRay() { camera.getWorldPosition(camPos); camera.getWorldDirection(camDir); }
+function shoot() {
+  fireCd = .19; recoil = 1; flashT = .05; sfx.shoot();
+  aimRay();
+  const bh = raycast(camPos, camDir, 45), maxT = bh ? bh.t : 45;
+  let best = null, bestT = maxT;
+  for (const e of enemies) {
+    const t = rayBox(camPos, camDir, tv.set(e.p.x - e.hw - .05, e.p.y, e.p.z - e.hw - .05), tv2.set(e.p.x + e.hw + .05, e.p.y + 2.05 * e.s, e.p.z + e.hw + .05));
+    if (t !== null && t < bestT) { bestT = t; best = e; }
+  }
+  if (!best) { // gentle aim help: shots curve onto a robot that is close to the crosshair
+    let bestA = remote ? Math.max(.2, DIFF[diff].assist) : touchMode ? Math.max(.17, DIFF[diff].assist) : DIFF[diff].assist;
+    for (const e of enemies) {
+      const c = new T.Vector3(e.p.x, e.p.y + 1.1 * e.s, e.p.z), to = c.clone().sub(camPos), d = to.length();
+      if (d > 40) continue; to.normalize(); const a = Math.acos(Math.max(-1, Math.min(1, to.dot(camDir))));
+      if (a < bestA) { const h = raycast(camPos, to, d); if (!h || h.t > d - .6) { bestA = a; best = e; bestT = d; } }
+    }
+  }
+  gun.updateMatrixWorld(); muzzle.set(0, .01, -.55); gun.localToWorld(muzzle);
+  if (best) {
+    const end = new T.Vector3(best.p.x, best.p.y + 1.1 * best.s, best.p.z);
+    if (bestT < maxT) end.copy(camPos).addScaledVector(camDir, bestT);
+    tracer(muzzle, end);
+    best.hp--; best.flash = .12; for (const m of best.mats) m.emissive.setHex(0x888888);
+    best.v.x += camDir.x * 4; best.v.z += camDir.z * 4; if (best.onGround && !best.boss) best.v.y = 3;
+    burst(end, [0xffffff, 0x6ff3ff], 4, 2.5, .07, .35); sfx.hit(); hitMark();
+    if (best.hp <= 0) killEnemy(best);
+  } else if (bh) {
+    const end = camPos.clone().addScaledVector(camDir, bh.t); tracer(muzzle, end);
+    const b = getM(bh.x, bh.y, bh.z);
+    if (b === BED || bh.t > 20) { burst(end, [0x999999], 3, 1.5, .06, .3); return; }
+    const key = idx(bh.x, bh.y, bh.z), dmg = (blockDmg.get(key) || 0) + 1, cols = BCOL[b] || [0x888888];
+    if (dmg >= (BHP[b] || 2)) {
+      blockDmg.delete(key); setBlock(bh.x, bh.y, bh.z, AIR); sfx.brk();
+      burst(new T.Vector3(bh.x + .5, bh.y + .5, bh.z + .5), cols, 14, 4, .14, .9);
+    } else { blockDmg.set(key, dmg); sfx.crack(); burst(end, cols, 4, 2, .08, .5); }
+  } else tracer(muzzle, camPos.clone().addScaledVector(camDir, 45));
+}
+function placeBlock() {
+  placeCd = .22; aimRay();
+  const h = raycast(camPos, camDir, 6);
+  let x, y, z;
+  if (remote || (touchMode && (!h || h.t === 0))) { // build a wall block just in front, stacking up if the spot is taken
+    x = Math.floor(player.p.x - Math.sin(player.yaw) * 1.4); z = Math.floor(player.p.z - Math.cos(player.yaw) * 1.4); y = Math.floor(player.p.y);
+    for (let k = 0; k < 3 && getM(x, y, z) !== AIR; k++) y++;
+    while (y > 1 && getM(x, y - 1, z) === AIR) y--;
+  } else { if (!h || h.t === 0) return; x = h.x + h.nx; y = h.y + h.ny; z = h.z + h.nz; }
+  if (!inB(x, z) || y < 1 || y >= H - 1 || getM(x, y, z) !== AIR) return;
+  const hits = b => x + 1 > b.p.x - b.hw && x < b.p.x + b.hw && z + 1 > b.p.z - b.hw && z < b.p.z + b.hw && y + 1 > b.p.y && y < b.p.y + b.h;
+  if (hits(player) || enemies.some(hits)) return;
+  setBlock(x, y, z, PLANK); sfx.place(); recoil = .5;
+}
+
+/* ---------------- per-frame update ---------------- */
+function update(dt) {
+  const dd = DIFF[diff];
+  // look with the right stick (with a little help near robots)
+  aimRay();
+  let near = null, nearA = .14;
+  for (const e of enemies) {
+    const to = tv.set(e.p.x, e.p.y + 1.1 * e.s, e.p.z).sub(camPos); const d = to.length(); if (d > 35) continue;
+    to.normalize(); const a = Math.acos(Math.max(-1, Math.min(1, to.dot(camDir)))); if (a < nearA) { nearA = a; near = e; }
+  }
+  const curve = v => Math.sign(v) * Math.pow(Math.abs(v), 1.6);
+  const slow = near ? (diff === 'easy' ? .5 : .7) : 1;
+  player.yaw -= curve(inp.lx) * 2.9 * slow * dt;
+  player.pitch -= curve(inp.ly) * 2.1 * slow * dt;
+  const ts = .0055 * (near ? .65 : 1); player.yaw -= lookDX * ts; player.pitch -= lookDY * ts; lookDX = lookDY = 0;
+  const tl = held('ArrowLeft'), tr = held('ArrowRight');
+  turnHold = tl || tr ? turnHold + dt : 0;
+  const turnRate = (remote ? Math.min(1, .45 + turnHold * 1.4) * 2.3 : 2.4) * (near && remote ? .6 : 1);
+  if (tl) player.yaw += turnRate * dt; if (tr) player.yaw -= turnRate * dt;
+  if (!remote) { if (held('ArrowUp')) player.pitch += 1.8 * dt; if (held('ArrowDown')) player.pitch -= 1.8 * dt; }
+  if (remote) { // no second stick on a remote: aim up and down at the nearest robot in front automatically
+    let tp = -.06, bestA = .5;
+    for (const e of enemies) {
+      const tx = e.p.x - player.p.x, tz = e.p.z - player.p.z, hd = Math.hypot(tx, tz); if (hd > 32) continue;
+      let da = Math.atan2(-tx, -tz) - player.yaw; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+      if (da < bestA) { bestA = da; tp = Math.atan2(e.p.y + 1.1 * e.s - (player.p.y + EYE), hd); }
+    }
+    player.pitch += (tp - player.pitch) * Math.min(1, dt * 5);
+  }
+  if (near && (diff === 'easy' || remote) && (Math.abs(inp.lx) > .1 || Math.hypot(inp.mx, inp.mz) > .1 || tl || tr || ((remote || touchMode) && inp.fire))) { // soft pull towards the robot
+    const tx = near.p.x - camPos.x, tz = near.p.z - camPos.z, targetYaw = Math.atan2(-tx, -tz);
+    let dy = targetYaw - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); player.yaw += dy * Math.min(1, dt * (remote ? 3 : 2.2));
+    if (touchMode && !remote) { const tp = Math.atan2(near.p.y + 1.1 * near.s - camPos.y, Math.hypot(tx, tz)); player.pitch += (tp - player.pitch) * Math.min(1, dt * 1.8); }
+  }
+  player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch));
+
+  // walk
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+  let mx = rx * inp.mx - fx * inp.mz, mz = rz * inp.mx - fz * inp.mz;
+  const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  const speed = inp.run ? 6.6 : 4.6, k = Math.min(1, dt * (player.onGround ? 12 : 4));
+  player.v.x += (mx * speed - player.v.x) * k; player.v.z += (mz * speed - player.v.z) * k;
+  if (inp.jump && player.onGround) { player.v.y = JUMP; sfx.jump(); }
+  if (moveBody(player, dt, true)) { }
+  if (player.p.y < -3) spawnPlayer();
+  bob += Math.hypot(player.v.x, player.v.z) * dt * 2.2 * (player.onGround ? 1 : 0);
+
+  // act
+  fireCd -= dt; placeCd -= dt;
+  if (inp.fire && fireCd <= 0) shoot();
+  if (inp.place && placeCd <= 0) placeBlock();
+
+  updateEnemies(dt);
+  updateShots(dt);
+  updateHearts(dt);
+
+  // hearts slowly come back when you stay safe
+  player.inv -= dt; player.hurtT += dt;
+  if (player.hp < 10 && player.hurtT > 6) { player.regen += dt; if (player.regen > 2.5) { player.regen = 0; player.hp++; } } else player.regen = 0;
+
+  // waves
+  if (toSpawn > 0) {
+    spawnT -= dt;
+    if (spawnT <= 0 && enemies.length < 7) {
+      const boss = bossDue && toSpawn === 1; if (boss) { bossDue = false; banner('BOSS BOT!', '', 1600); }
+      if (spawnEnemy(boss)) toSpawn--; spawnT = 1.1;
+    }
+  } else if (!enemies.length) {
+    if (betweenT === 0) { betweenT = 3.5; score += 50 * wave; banner('WAVE ' + wave + ' CLEAR!', '+' + (50 * wave) + ' bonus'); sfx.clear(); saveBest(); }
+    else { betweenT -= dt; if (betweenT <= 0) startWave(wave + 1); }
+  }
+  for (const e of [...enemies]) if (e.hp <= 0) killEnemy(e);
+}
+function placeCamera(dt) {
+  shake = Math.max(0, shake - dt);
+  const sx = (Math.random() - .5) * shake * .25, sy = (Math.random() - .5) * shake * .25;
+  camera.position.set(player.p.x + sx, player.p.y + EYE + sy + Math.abs(Math.sin(bob)) * .05, player.p.z);
+  camera.rotation.set(player.pitch, player.yaw, 0);
+  recoil = Math.max(0, recoil - dt * 7);
+  gun.position.set(Math.min(.24, .3 * camera.aspect) + Math.sin(bob) * .015, -.24 - Math.abs(Math.cos(bob)) * .015 - recoil * .01, -.5 + recoil * .05);
+  gun.rotation.x = recoil * .12;
+  flashT -= dt; flash.visible = flashT > 0;
+  // highlight the block you are looking at
+  aimRay(); const h = raycast(camPos, camDir, 6);
+  if (h && h.t > 0) { outline.visible = true; outline.position.set(h.x + .5, h.y + .5, h.z + .5); } else outline.visible = false;
+}
+function menuCamera(dt) {
+  menuT += dt * .12;
+  const r = 24, cx = W / 2, cz = D / 2;
+  camera.position.set(cx + Math.cos(menuT) * r, 20, cz + Math.sin(menuT) * r);
+  camera.lookAt(cx, 9, cz); gun.visible = false; outline.visible = false;
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  pollPad();
+  if (state === 'play') { gun.visible = true; update(dt); if (state === 'play' || state === 'dead') placeCamera(dt); hud(); }
+  else if (state === 'menu') menuCamera(dt);
+  updateParts(dt);
+  for (const t of tracers) if (t.t > 0) { t.t -= dt; t.m.material.opacity = Math.max(0, t.t / .09); if (t.t <= 0) t.m.visible = false; }
+  clouds.position.x = (clouds.position.x + dt * .8) % 60;
+  sun.position.set(camera.position.x + 60, camera.position.y + 70, camera.position.z - 50); sun.lookAt(camera.position);
+  renderer.render(scene, camera);
+}
+
+function boot(d) {
+  if (d && d.best > best) best = d.best;
+  genWorld(); buildAll(); setDiff('easy'); setRemote(remote); if (matchMedia('(pointer: coarse)').matches) setTouch(true); show('menu'); try { window.focus(); } catch (e) { }
+  requestAnimationFrame(frame);
+}
+// Android app: the phone's Back button pauses, and leaving the app pauses too
+const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (capApp) {
+  capApp.addListener('backButton', () => {
+    if (state === 'play') pause(); else if (state === 'pause') resume(); else if (state === 'dead') toMenu(); else capApp.exitApp();
+  });
+  capApp.addListener('pause', () => { if (state === 'play') pause(); });
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ best }));
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+}
+</script>
+<script>
+// offline support for the web version (the Android app already has its files inside)
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.roslimukhriz207ai.blockbattle",
+  "appName": "Block Battle",
+  "webDir": "web",
+  "android": {
+    "backgroundColor": "#8ccaff"
+  }
+}
