@@ -26,6 +26,9 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
+        with:
+          # the old 'tools' package was removed from the SDK; Gradle downloads anything else it needs
+          packages: platform-tools
 
       - name: Install and copy the game into the Android project
         run: |
