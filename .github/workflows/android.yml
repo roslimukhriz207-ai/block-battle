@@ -42,6 +42,9 @@ jobs:
         run: |
           if [ -n "$KS" ]; then
             # ignore spaces and line breaks that can sneak in when pasting the secret
+            C=$(printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=')
+            echo "Key secret check: ${#KS} characters as saved, ${#C} after cleaning, fingerprint $(printf '%s' "$C" | sha256sum | cut -c1-12), starts with MII: $([ "${C:0:3}" = MII ] && echo yes || echo no)"
+            echo "Password secret check: ${#BB_KEYSTORE_PASSWORD} characters, fingerprint $(printf '%s' "$BB_KEYSTORE_PASSWORD" | sha256sum | cut -c1-12)"
             printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/bb.keystore"
             if keytool -list -keystore "$RUNNER_TEMP/bb.keystore" -storepass "$BB_KEYSTORE_PASSWORD" -alias blockbattle > /dev/null 2>&1; then
               echo "Signing key loaded."
