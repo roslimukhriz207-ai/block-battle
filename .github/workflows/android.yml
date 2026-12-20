@@ -38,10 +38,18 @@ jobs:
       - name: Load the signing key (kept in GitHub secrets)
         env:
           KS: ${{ secrets.BB_KEYSTORE_BASE64 }}
+          BB_KEYSTORE_PASSWORD: ${{ secrets.BB_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/bb.keystore"
-            echo "BB_KEYSTORE_FILE=$RUNNER_TEMP/bb.keystore" >> "$GITHUB_ENV"
+            # ignore spaces and line breaks that can sneak in when pasting the secret
+            printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/bb.keystore"
+            if keytool -list -keystore "$RUNNER_TEMP/bb.keystore" -storepass "$BB_KEYSTORE_PASSWORD" -alias blockbattle > /dev/null 2>&1; then
+              echo "Signing key loaded."
+              echo "BB_KEYSTORE_FILE=$RUNNER_TEMP/bb.keystore" >> "$GITHUB_ENV"
+            else
+              echo "::error::The signing key secrets don't match. Check BB_KEYSTORE_BASE64 and BB_KEYSTORE_PASSWORD."
+              exit 1
+            fi
           else
             echo "No signing key secret found - using the debug key."
           fi
