@@ -8,6 +8,19 @@ Made to be friendly for young players: easy mode, slow robot shots you can dodge
 
 ![Block Battle screenshot](docs/screenshot.png)
 
+## Maps
+
+Pick a map on the menu with the arrow buttons (controller: LB / RB, keyboard: M). You start at your base at one end;
+the robots come from their base at the other end and find their way through doors, alleys and tunnels.
+
+| Map | What it is |
+|---|---|
+| Meadow | rolling hills and trees, a new shape every game |
+| Sand Town | desert town with tunnels, a long middle street, arches, rooftops and painted A and B zones |
+| Container Docks | sunset port with stacked shipping containers, a crane, a warehouse robot base and a metal catwalk |
+| Snow Fort | stone fort on snowy hills with four gates, walls and stairs to climb, corner towers and falling snow |
+| Old Village | cobbled streets, tiled roofs, a church bell tower, market stalls and a fountain in the square |
+
 ## Install on an Android phone
 
 1. On the phone, open **[the latest release](../../releases/latest)** and tap **BlockBattle.apk** to download it.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Block Battle</title>
-<meta name="claude:search" content="A blocky first-person battle game that runs in the browser with on-screen touch controls on a phone, a game controller, a TV remote, or keyboard and mouse. You roam a sunny pixel-art voxel world, blast waves of cartoon robots that burst into little cubes, and stack blocks to build cover. Styled like block-building sandbox games, played as an arcade wave shooter.">
+<meta name="claude:search" content="A blocky first-person battle game with several arenas that runs in the browser with on-screen touch controls on a phone, a game controller, a TV remote, or keyboard and mouse. You roam a sunny pixel-art voxel world, blast waves of cartoon robots that burst into little cubes, and stack blocks to build cover. Styled like block-building sandbox games, played as an arcade wave shooter.">
 <meta name="theme-color" content="#5fa035">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -106,6 +106,7 @@ h1 span{color:var(--accent)}
 .ctl p{margin:0}
 .ctl kbd{font:inherit;color:#9fe3ff}
 .tc{display:none}body.touch .tc{display:block}body.touch .ctl>div:not(.tc),body.touch #rmt,body.touch #padnote{display:none}
+.mname{display:inline-block;min-width:11.5em;color:var(--accent)}
 .note{margin-top:1.1em;font-size:clamp(8px,.8vw,12px);color:#b9c7d4;line-height:2}
 </style>
 <div id="menu" class="ov">
@@ -113,6 +114,12 @@ h1 span{color:var(--accent)}
     <h1>BLOCK<br><span>BATTLE</span></h1>
     <p class="sub sh">Ready? The robots are coming!</p>
     <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
+    <div class="row diff">
+      <span>Map:</span>
+      <button id="mPrev" aria-label="Previous map">&#9664;</button>
+      <span id="mName" class="mname">MEADOW</span>
+      <button id="mNext" aria-label="Next map">&#9654;</button>
+    </div>
     <div class="row diff">
       <span>Level:</span>
       <button id="dEasy" aria-pressed="true">EASY</button>
@@ -128,11 +135,11 @@ h1 span{color:var(--accent)}
       <div><h2>Controller</h2>
         <p><kbd>Left stick</kbd> walk</p><p><kbd>Right stick</kbd> look around</p>
         <p><kbd>RT / R1</kbd> blast</p><p><kbd>LT / L1</kbd> build a block</p>
-        <p><kbd>A</kbd> jump · <kbd>X</kbd> change level</p><p><kbd>Start</kbd> pause</p></div>
+        <p><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p><kbd>Start</kbd> pause</p></div>
       <div><h2>Keyboard + mouse</h2>
         <p><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run</p><p><kbd>Mouse</kbd> look around</p>
         <p><kbd>Left click</kbd> blast</p><p><kbd>Right click / E</kbd> build a block</p>
-        <p><kbd>Space</kbd> jump</p><p><kbd>Esc</kbd> pause</p></div>
+        <p><kbd>Space</kbd> jump · <kbd>M</kbd> map</p><p><kbd>Esc</kbd> pause</p></div>
       <div><h2>TV remote</h2>
         <p><kbd>&#9650; &#9660;</kbd> walk · <kbd>&#9664; &#9654;</kbd> turn</p><p><kbd>OK</kbd> blast (aims up and down for you)</p>
         <p><span class="dot" style="background:#e3262f"></span>or <kbd>1</kbd> build a block</p><p><span class="dot" style="background:#2bb24c"></span>or <kbd>2</kbd> jump</p>
@@ -167,11 +174,15 @@ const $ = id => document.getElementById(id);
 
 /* ---------------- world settings ---------------- */
 const W = 56, D = 56, H = 28, CH = 14;
-const AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAF=5, SAND=6, PLANK=7, BED=8, BRICK=9;
+const AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAF=5, SAND=6, PLANK=7, BED=8, BRICK=9,
+  SANDSTONE=10, CRATE=11, SNOW=12, CONT_R=13, CONT_B=14, CONT_Y=15, CONCRETE=16, ASPHALT=17, METAL=18, SBRICK=19, PLASTER=20, ROOF=21, CACTUS=22, SLEAF=23, WATER=24, AWNING=25, COBBLE=26;
 // atlas tile per block: [top, side, bottom]
-const TILES = {1:[0,1,2],2:[2,2,2],3:[3,3,3],4:[5,4,5],5:[6,6,6],6:[7,7,7],7:[8,8,8],8:[9,9,9],9:[10,10,10]};
-const BCOL = {1:[0x5f9f35,0x86603f],2:[0x86603f,0x6b4b30],3:[0x808080,0x666666],4:[0x66513a,0xa0824f],5:[0x3c8228,0x2a5e1c],6:[0xdbcfa3,0xc4b88a],7:[0xb48c55,0x8e6a3c],9:[0x9b4a3a,0xbbbbbb]};
-const BHP = {5:1,6:1,1:2,2:2,7:2,4:3,9:3,3:3};
+const TILES = {1:[0,1,2],2:[2,2,2],3:[3,3,3],4:[5,4,5],5:[6,6,6],6:[7,7,7],7:[8,8,8],8:[9,9,9],9:[10,10,10],
+  10:[12,11,12],11:[13,13,13],12:[14,15,2],13:[16,16,16],14:[17,17,17],15:[18,18,18],16:[19,19,19],17:[20,20,20],18:[21,21,21],19:[22,22,22],20:[23,23,23],21:[24,24,24],22:[26,25,26],23:[27,27,27],24:[28,28,28],25:[29,29,29],26:[30,30,30]};
+const BCOL = {10:[0xd6be8c,0xb89c68],11:[0xa87a44,0x6e4a26],12:[0xf2f6fa,0xd8e2ec],13:[0xb2342a,0x7a2018],14:[0x2a5696,0x18345e],15:[0xd6a828,0x8e6e14],16:[0xaaaaa8,0x8a8a88],17:[0x3e4044,0x2a2c30],18:[0x6e747c,0x4a4e54],19:[0x808080,0x5a5a5a],20:[0xe8dcbe,0xc8b890],21:[0xb05234,0x7e3620],22:[0x468c3c,0x2e6428],23:[0x3c8228,0xffffff],24:[0x3a74c8,0x8ec0ff],25:[0xd8322e,0xffffff],26:[0x8a8a8a,0x6a6a6a],
+  1:[0x5f9f35,0x86603f],2:[0x86603f,0x6b4b30],3:[0x808080,0x666666],4:[0x66513a,0xa0824f],5:[0x3c8228,0x2a5e1c],6:[0xdbcfa3,0xc4b88a],7:[0xb48c55,0x8e6a3c],9:[0x9b4a3a,0xbbbbbb]};
+// hits needed to break a block; 99 means it can't be broken
+const BHP = {5:1,6:1,1:2,2:2,7:2,4:3,9:3,3:3,10:4,11:2,12:1,13:4,14:4,15:4,16:5,17:5,18:99,19:4,20:3,21:2,22:1,23:1,24:1,25:1,26:4};
 
 let seed = 1;
 const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -183,10 +194,10 @@ function vnoise(x, z) {
 }
 
 /* ---------------- pixel textures (drawn in code) ---------------- */
-const atlas = document.createElement('canvas'); atlas.width = 256; atlas.height = 16;
+const atlas = document.createElement('canvas'); atlas.width = 512; atlas.height = 16;
 {
-  const cx = atlas.getContext('2d'), img = cx.createImageData(256, 16), px = img.data;
-  const put = (t, x, y, c) => { const i = ((y * 256) + t * 16 + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
+  const cx = atlas.getContext('2d'), img = cx.createImageData(512, 16), px = img.data;
+  const put = (t, x, y, c) => { const i = ((y * 512) + t * 16 + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
   const jit = (c, a) => { const k = (rand() - .5) * a; return [c[0] + k, c[1] + k, c[2] + k]; };
   seed = 99;
   const tops = []; for (let x = 0; x < 16; x++) tops.push(3 + (rand() < .5 ? 1 : 0) + (rand() < .2 ? 1 : 0));
@@ -202,6 +213,29 @@ const atlas = document.createElement('canvas'); atlas.width = 256; atlas.height 
     { const seam = y % 4 === 3 || (x === ((Math.floor(y / 4) % 2) ? 4 : 11)); put(8, x, y, seam ? [120, 88, 48] : jit([182, 142, 88], 18)); } // planks
     put(9, x, y, jit([62, 62, 66], 70));                                     // bedrock
     { const row = Math.floor(y / 4), off = row % 2 ? 4 : 0, mortar = y % 4 === 3 || (x + off) % 8 === 7; put(10, x, y, mortar ? [190, 186, 176] : jit([160, 74, 56], 30)); } // brick
+    put(11, x, y, y % 5 === 4 ? [184, 158, 110] : jit([216, 192, 142], 16));   // sandstone side
+    put(12, x, y, jit([222, 200, 152], 14));                                    // sandstone top
+    { const edge = x < 2 || x > 13 || y < 2 || y > 13, brace = Math.abs(x - y) < 1.5 || Math.abs(x - (15 - y)) < 1.5;
+      put(13, x, y, edge ? jit([110, 76, 40], 12) : brace ? jit([150, 108, 60], 12) : (y % 4 === 1 ? [140, 100, 56] : jit([176, 130, 76], 16))); } // crate
+    put(14, x, y, jit([240, 245, 250], 12));                                    // snow top
+    put(15, x, y, y < tops[x] ? jit([240, 245, 250], 12) : jit([134, 96, 64], 36)); // snow side
+    { const ridge = x % 4 === 0 || y === 0 || y === 15;
+      put(16, x, y, ridge ? jit([140, 38, 30], 10) : jit([182, 54, 42], 14));   // red container
+      put(17, x, y, ridge ? jit([30, 64, 116], 10) : jit([44, 90, 156], 14));   // blue container
+      put(18, x, y, ridge ? jit([168, 128, 24], 10) : jit([216, 170, 44], 14)); } // yellow container
+    put(19, x, y, (x === 0 || y === 0) ? [150, 150, 148] : jit([172, 172, 170], 10)); // concrete
+    put(20, x, y, rand() < .05 ? [110, 112, 116] : jit([64, 66, 70], 12));      // asphalt
+    { const g = x % 8 === 0 || y % 8 === 0, rivet = x % 8 === 4 && y % 8 === 4; put(21, x, y, rivet ? [180, 186, 194] : g ? [78, 82, 88] : jit([112, 118, 126], 10)); } // metal
+    { const row = Math.floor(y / 4), off = row % 2 ? 4 : 0, mortar = y % 4 === 3 || (x + off) % 8 === 7; put(22, x, y, mortar ? [92, 92, 94] : jit([134, 134, 136], 22)); } // stone brick
+    put(23, x, y, jit([234, 222, 194], 12));                                    // plaster
+    { const off = Math.floor(y / 4) % 2 ? 2 : 0, curve = y % 4 === 3 || (y % 4 === 2 && (x + off) % 4 === 0); put(24, x, y, curve ? [130, 56, 34] : jit([182, 86, 54], 16)); } // roof tiles
+    { const spine = (x * 7 + y * 3) % 11 === 0; put(25, x, y, spine ? [230, 230, 170] : x % 5 === 2 ? jit([54, 110, 46], 10) : jit([74, 146, 62], 14)); } // cactus side
+    { const r = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); put(26, x, y, r > 6.5 ? [54, 110, 46] : jit([110, 170, 90], 14)); } // cactus top
+    put(27, x, y, rand() < .3 ? jit([236, 242, 248], 10) : rand() < .12 ? [30, 72, 20] : jit([52, 112, 44], 40)); // snowy leaves
+    put(28, x, y, (y + Math.round(Math.sin(x * .8) * 1.5) + 5) % 5 === 0 ? [140, 196, 250] : jit([52, 112, 204], 16)); // water
+    put(29, x, y, Math.floor(x / 4) % 2 ? jit([240, 240, 236], 8) : jit([214, 50, 46], 10)); // awning
+    { const off = Math.floor(y / 4) % 2 ? 2 : 0, cell = hash2(Math.floor((x + off) / 4), Math.floor(y / 4)), gap = (x + off) % 4 === 3 || y % 4 === 3;
+      put(30, x, y, gap ? [88, 88, 86] : jit([118 + cell * 44, 118 + cell * 44, 116 + cell * 42], 14)); } // cobblestone
   }
   cx.putImageData(img, 0, 0);
 }
@@ -216,42 +250,229 @@ function getM(x, y, z) { if (y < 0) return BED; if (y >= H || !inB(x, z)) return
 function solid(x, y, z) { if (y < 0 || !inB(x, z)) return true; if (y >= H) return false; return blocks[idx(x, y, z)] !== AIR; }
 function topSolid(x, z) { for (let y = H - 1; y >= 0; y--) if (blocks[idx(x, y, z)]) return y; return 0; }
 
-function genWorld() {
-  blocks.fill(0); seed = 4242 + Math.floor(Math.random() * 1000);
-  const ox = rand() * 100, oz = rand() * 100;
-  for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
-    let h = 6 + vnoise(x / 13 + ox, z / 13 + oz) * 6 + vnoise(x / 5 + oz, z / 5 + ox) * 2;
-    const e = Math.min(x, z, W - 1 - x, D - 1 - z); if (e < 7) h += (7 - e) * 1.4;
-    const dc = Math.hypot(x - W / 2, z - D / 2); if (dc < 7) { const k = dc / 7; h = h * k + 8 * (1 - k); }
-    h = Math.min(Math.floor(h), H - 9);
-    for (let y = 0; y <= h; y++) blocks[idx(x, y, z)] = y === 0 ? BED : y < h - 3 ? STONE : y < h ? DIRT : (h <= 6 ? SAND : GRASS);
-  }
-  // cover walls and little forts
-  for (let i = 0; i < 9; i++) {
-    const x = 8 + Math.floor(rand() * (W - 16)), z = 8 + Math.floor(rand() * (D - 16));
-    if (Math.hypot(x - W / 2, z - D / 2) < 6) continue;
-    const len = 3 + Math.floor(rand() * 4), alongX = rand() < .5, mat = rand() < .5 ? BRICK : PLANK;
-    for (let k = 0; k < len; k++) {
-      const bx = alongX ? x + k : x, bz = alongX ? z : z + k, t = topSolid(bx, bz);
-      for (let y = 1; y <= 2; y++) if (t + y < H) blocks[idx(bx, t + y, bz)] = mat;
-    }
-  }
-  // trees
-  for (let i = 0; i < 70; i++) {
-    const x = 3 + Math.floor(rand() * (W - 6)), z = 3 + Math.floor(rand() * (D - 6)), t = topSolid(x, z);
-    if (blocks[idx(x, t, z)] !== GRASS || Math.hypot(x - W / 2, z - D / 2) < 8 || t > H - 9) continue;
-    const th = 4 + Math.floor(rand() * 2);
-    for (let y = 1; y <= th; y++) blocks[idx(x, t + y, z)] = LOG;
-    for (let dy = th - 2; dy <= th + 1; dy++) {
-      const r = dy > th - 1 ? 1 : 2;
-      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
-        if (Math.abs(dx) === r && Math.abs(dz) === r && rand() < .6) continue;
-        const X = x + dx, Z = z + dz, Y = t + dy;
-        if (inB(X, Z) && Y < H && !blocks[idx(X, Y, Z)]) blocks[idx(X, Y, Z)] = LEAF;
-      }
-    }
+/* ---------------- maps ---------------- */
+const G = 4; // floor height you stand on in the built maps
+function box(x0, y0, z0, x1, y1, z1, b) {
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z++)
+    for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) if (inB(x, z) && y >= 0 && y < H) blocks[idx(x, y, z)] = b;
+}
+const air = (x0, y0, z0, x1, y1, z1) => box(x0, y0, z0, x1, y1, z1, AIR);
+function ground(top, under) { box(0, 0, 0, W - 1, 0, D - 1, BED); box(0, 1, 0, W - 1, G - 2, D - 1, under); box(0, G - 1, 0, W - 1, G - 1, D - 1, top); }
+function ring(h, b) { box(0, G, 0, W - 1, G + h - 1, 0, b); box(0, G, D - 1, W - 1, G + h - 1, D - 1, b); box(0, G, 0, 0, G + h - 1, D - 1, b); box(W - 1, G, 0, W - 1, G + h - 1, D - 1, b); }
+// a building: walls, an empty inside and a flat roof (h includes the roof)
+function house(x0, z0, x1, z1, h, wall, roof = wall) { box(x0, G, z0, x1, G + h - 1, z1, wall); air(x0 + 1, G, z0 + 1, x1 - 1, G + h - 2, z1 - 1); box(x0, G + h - 1, z0, x1, G + h - 1, z1, roof); }
+function door(x0, z0, x1, z1, h = 3, y = G) { air(x0, y, z0, x1, y + h - 1, z1); }
+// stairs climbing one block per step in direction (dx, dz), w blocks wide
+function stairs(x, z, dx, dz, n, w, b, y = G) {
+  for (let i = 0; i < n; i++) for (let j = 0; j < w; j++) { const cx = x + dx * i + (dz ? j : 0), cz = z + dz * i + (dx ? j : 0); box(cx, y, cz, cx, y + i, cz, b); }
+}
+function crates(x, z, sx = 1, sz = 1, h = 1, y = G) { box(x, y, z, x + sx - 1, y + h - 1, z + sz - 1, CRATE); }
+function arch(x0, x1, z, pw, b, h = 4) { box(x0, G, z, x0 + pw - 1, G + h, z + 1, b); box(x1 - pw + 1, G, z, x1, G + h, z + 1, b); box(x0, G + h, z, x1, G + h + 1, z + 1, b); }
+const GLYPH = { A: ['.###.', '#...#', '#####', '#...#', '#...#'], B: ['####.', '#...#', '####.', '#...#', '####.'] };
+function letter(ch, x, z, b, y = G - 1) { GLYPH[ch].forEach((row, r) => [...row].forEach((c, k) => { if (c === '#') box(x + k, y, z + r, x + k, y, z + r, b); })); }
+function palm(x, z, y = G) {
+  box(x, y, z, x, y + 4, z, LOG); box(x, y + 5, z, x, y + 5, z, LEAF);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { box(x + dx, y + 5, z + dz, x + dx * 2, y + 5, z + dz * 2, LEAF); box(x + dx * 3, y + 4, z + dz * 3, x + dx * 3, y + 4, z + dz * 3, LEAF); }
+}
+const cactus = (x, z, h) => box(x, G, z, x, G + h - 1, z, CACTUS);
+function spruce(x, z, y) {
+  const th = 5 + Math.floor(rand() * 2); box(x, y, z, x, y + th - 1, z, LOG);
+  for (const [dy, r] of [[th - 3, 2], [th - 2, 1], [th - 1, 1], [th, 0]]) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+    if (r === 2 && Math.abs(dx) === 2 && Math.abs(dz) === 2) continue;
+    const X = x + dx, Z = z + dz, Y = y + dy; if (inB(X, Z) && Y < H && !blocks[idx(X, Y, Z)]) blocks[idx(X, Y, Z)] = SLEAF;
   }
 }
+// shipping container: 7 long, 3 wide, 3 tall per level; "open" ones have a tunnel through the bottom
+function container(x, z, alongX, b, stack = 1, open = false) {
+  const x1 = alongX ? x + 6 : x + 2, z1 = alongX ? z + 2 : z + 6, cols = Array.isArray(b) ? b : [b];
+  for (let s = 0; s < stack; s++) box(x, G + s * 3, z, x1, G + s * 3 + 2, z1, cols[s % cols.length]);
+  if (open) { if (alongX) air(x, G, z + 1, x1, G + 1, z + 1); else air(x + 1, G, z, x + 1, G + 1, z1); }
+}
+function stall(x, z) { for (const [a, c] of [[0, 0], [2, 0], [0, 2], [2, 2]]) box(x + a, G, z + c, x + a, G + 2, z + c, LOG); box(x, G + 3, z, x + 2, G + 3, z + 2, AWNING); box(x, G, z + 2, x + 2, G, z + 2, PLANK); box(x + 1, G, z + 2, x + 1, G, z + 2, CRATE); }
+
+const MAPS = [
+  {
+    id: 'meadow', name: 'MEADOW', sky: 0x8ccaff, fog: 0x8ccaff, near: 22, far: 52, hemi: [0xffffff, 0x6a7a55, .85], sun: 0xfff3a0,
+    gen() {
+      seed = 4242 + Math.floor(Math.random() * 1000);
+      const ox = rand() * 100, oz = rand() * 100;
+      for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
+        let h = 6 + vnoise(x / 13 + ox, z / 13 + oz) * 6 + vnoise(x / 5 + oz, z / 5 + ox) * 2;
+        const e = Math.min(x, z, W - 1 - x, D - 1 - z); if (e < 7) h += (7 - e) * 1.4;
+        const dc = Math.hypot(x - W / 2, z - D / 2); if (dc < 7) { const k = dc / 7; h = h * k + 8 * (1 - k); }
+        h = Math.min(Math.floor(h), H - 9);
+        for (let y = 0; y <= h; y++) blocks[idx(x, y, z)] = y === 0 ? BED : y < h - 3 ? STONE : y < h ? DIRT : (h <= 6 ? SAND : GRASS);
+      }
+      for (let i = 0; i < 9; i++) { // cover walls
+        const x = 8 + Math.floor(rand() * (W - 16)), z = 8 + Math.floor(rand() * (D - 16));
+        if (Math.hypot(x - W / 2, z - D / 2) < 6) continue;
+        const len = 3 + Math.floor(rand() * 4), alongX = rand() < .5, mat = rand() < .5 ? BRICK : PLANK;
+        for (let k = 0; k < len; k++) {
+          const bx = alongX ? x + k : x, bz = alongX ? z : z + k, t = topSolid(bx, bz);
+          for (let y = 1; y <= 2; y++) if (t + y < H) blocks[idx(bx, t + y, bz)] = mat;
+        }
+      }
+      for (let i = 0; i < 70; i++) { // trees
+        const x = 3 + Math.floor(rand() * (W - 6)), z = 3 + Math.floor(rand() * (D - 6)), t = topSolid(x, z);
+        if (blocks[idx(x, t, z)] !== GRASS || Math.hypot(x - W / 2, z - D / 2) < 8 || t > H - 9) continue;
+        const th = 4 + Math.floor(rand() * 2);
+        for (let y = 1; y <= th; y++) blocks[idx(x, t + y, z)] = LOG;
+        for (let dy = th - 2; dy <= th + 1; dy++) {
+          const r = dy > th - 1 ? 1 : 2;
+          for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+            if (Math.abs(dx) === r && Math.abs(dz) === r && rand() < .6) continue;
+            const X = x + dx, Z = z + dz, Y = t + dy;
+            if (inB(X, Z) && Y < H && !blocks[idx(X, Y, Z)]) blocks[idx(X, Y, Z)] = LEAF;
+          }
+        }
+      }
+    },
+  },
+  {
+    // desert town: tunnels on the left, a long middle street, a big hall and a long lane on the right, A and B zones at the far end
+    id: 'sand', name: 'SAND TOWN', sky: 0xa9d6f5, fog: 0xe6d6b4, near: 24, far: 62, hemi: [0xfff2dc, 0x9a8a60, .9], sun: 0xfff6c8,
+    pSpawn: [28, 51], eSpawn: [[28, 4], [16, 4], [40, 2]],
+    gen() {
+      ground(SAND, SANDSTONE); ring(8, SANDSTONE);
+      // west block with tunnels and stairs up to its roof
+      box(1, G, 18, 15, G + 5, 38, SANDSTONE);
+      air(6, G, 18, 8, G + 2, 38); air(8, G, 28, 15, G + 2, 30); air(10, G, 21, 13, G + 2, 25); air(9, G, 22, 9, G + 2, 24);
+      stairs(12, 44, 0, -1, 6, 2, SANDSTONE);
+      // houses on both sides of the middle street
+      house(19, 18, 23, 38, 5, SANDSTONE); door(19, 26, 19, 27); door(23, 31, 23, 32); door(20, 18, 22, 18); door(21, 38, 22, 38);
+      house(32, 18, 36, 38, 5, SANDSTONE); door(36, 24, 36, 25); door(32, 33, 32, 34); door(33, 18, 35, 18); door(33, 38, 34, 38);
+      // middle doors and the crate in the middle
+      box(24, G, 22, 31, G + 3, 22, SANDSTONE); air(27, G, 22, 28, G + 2, 22);
+      crates(24, 23, 1, 1, 2); crates(31, 21, 1, 1, 1); crates(26, 31, 2, 2, 1); crates(27, 31, 1, 1, 2);
+      // east hall with the long lane beside it
+      house(40, 18, 49, 38, 6, SANDSTONE); door(44, 38, 45, 38); door(43, 18, 45, 18); door(40, 28, 40, 29);
+      crates(42, 22, 2, 2, 2); crates(46, 31, 2, 1, 1); crates(47, 25, 1, 1, 1); crates(52, 27, 1, 2, 1);
+      arch(24, 31, 40, 2, SANDSTONE); arch(24, 31, 14, 2, SANDSTONE); arch(50, 54, 16, 1, SANDSTONE); arch(16, 18, 41, 1, SANDSTONE);
+      // far end: two small houses split the lanes
+      house(19, 5, 23, 12, 4, SANDSTONE); door(21, 12, 22, 12); door(23, 8, 23, 9);
+      house(32, 5, 36, 12, 4, SANDSTONE); door(33, 12, 34, 12); door(32, 7, 32, 8);
+      // B zone
+      letter('B', 8, 7, BRICK);
+      crates(3, 4, 2, 2, 2); crates(12, 3, 2, 1, 1); crates(14, 10, 1, 2, 1); crates(4, 12, 1, 1, 1); crates(11, 13, 2, 1, 2);
+      box(1, G, 15, 4, G + 2, 16, SANDSTONE);
+      // A zone on a low platform
+      box(39, G, 4, 50, G, 12, SANDSTONE); letter('A', 43, 6, BRICK, G);
+      crates(40, 5, 2, 2, 2, G + 1); crates(48, 10, 2, 1, 1, G + 1); crates(47, 5, 1, 1, 1, G + 1);
+      // your base
+      crates(20, 45, 2, 2, 1); crates(34, 46, 2, 1, 2); crates(27, 46, 1, 1, 1); crates(43, 43, 1, 1, 2);
+      palm(5, 48); palm(50, 50); palm(16, 52); palm(38, 3);
+      cactus(44, 50, 3); cactus(9, 42, 2); cactus(31, 53, 2);
+    },
+  },
+  {
+    // port at sunset: container stacks, a crane over the middle, the robots' warehouse at the far end
+    id: 'docks', name: 'CONTAINER DOCKS', sky: 0xffb27a, fog: 0xf0a06e, near: 24, far: 60, hemi: [0xffe0c0, 0x5a4a68, .8], sun: 0xffd27a,
+    pSpawn: [28, 51], eSpawn: [[28, 5], [18, 5], [37, 6]],
+    gen() {
+      ground(ASPHALT, CONCRETE); ring(7, METAL);
+      box(1, G - 1, 1, W - 2, G - 1, 10, CONCRETE); box(1, G - 1, 45, W - 2, G - 1, D - 2, CONCRETE);
+      house(12, 1, 43, 10, 8, CONCRETE, METAL); door(24, 10, 31, 10, 5); door(12, 4, 12, 6); door(43, 4, 43, 6);
+      crates(15, 3, 2, 2, 2); crates(39, 6, 2, 2, 1); crates(21, 7, 1, 1, 1); crates(34, 3, 1, 2, 2);
+      const R = CONT_R, B = CONT_B, Y = CONT_Y;
+      container(3, 13, true, [R, B], 2); container(13, 13, true, B, 1, true); container(34, 13, true, Y, 1); container(45, 13, true, [R, Y], 2);
+      container(8, 20, false, [B, R], 2); container(19, 20, false, R, 1); container(34, 20, false, B, 1, true); container(46, 20, false, Y, 1);
+      container(2, 30, true, Y, 1); container(12, 30, true, [R, B], 2, true); container(37, 30, true, [B, Y], 2); container(46, 30, true, R, 1, true);
+      container(6, 35, false, R, 1); container(17, 35, false, [Y, R], 2); container(37, 35, false, R, 1); container(48, 35, false, [B, R], 2);
+      // crane with a hanging container
+      for (const [x, z] of [[24, 22], [30, 22], [24, 32], [30, 32]]) box(x, G, z, x + 1, G + 13, z + 1, METAL);
+      box(24, G + 13, 22, 31, G + 14, 23, METAL); box(24, G + 13, 32, 31, G + 14, 33, METAL); box(27, G + 13, 22, 28, G + 14, 33, METAL);
+      box(27, G + 11, 27, 28, G + 12, 28, METAL); box(25, G + 8, 26, 30, G + 10, 29, Y);
+      // crate steps up onto some containers, and a metal catwalk between two stacks
+      crates(33, 26, 1, 1, 1); crates(33, 25, 1, 1, 2); crates(22, 26, 1, 1, 1); crates(22, 25, 1, 1, 2);
+      crates(45, 34, 1, 1, 1); crates(45, 33, 1, 1, 2); crates(9, 34, 1, 1, 1); crates(9, 33, 1, 1, 2);
+      box(17, G + 5, 33, 18, G + 5, 34, METAL);
+      // your base: crates and lamp posts
+      crates(22, 46, 2, 1, 1); crates(32, 47, 1, 2, 2); crates(14, 49, 2, 2, 1); crates(41, 48, 2, 1, 1); crates(27, 44, 2, 1, 1);
+      for (const [x, z] of [[11, 44], [44, 44], [23, 12], [32, 12]]) box(x, G, z, x, G + 5, z, METAL);
+    },
+  },
+  {
+    // stone fort on snowy hills, gates on every side, walls you can climb
+    id: 'snow', name: 'SNOW FORT', sky: 0xd2e3f1, fog: 0xe2ebf3, near: 18, far: 50, hemi: [0xffffff, 0x8a9ab0, .95], sun: 0xffffff, snow: true,
+    pSpawn: [28, 51], eSpawn: [[28, 4], [12, 5], [44, 5]],
+    gen() {
+      for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
+        let h = G - 1; const e = Math.min(x, z, W - 1 - x, D - 1 - z);
+        if (e < 6) h += Math.floor((6 - e) * 1.3);
+        const inFort = x >= 14 && x <= 41 && z >= 14 && z <= 41;
+        if (!inFort && e >= 6 && vnoise(x / 7 + 3, z / 7 + 9) > .62) h += 1;
+        for (let y = 0; y <= h; y++) blocks[idx(x, y, z)] = y === 0 ? BED : y < h - 2 ? STONE : y < h ? DIRT : SNOW;
+      }
+      box(17, G, 17, 38, G + 3, 38, SBRICK); air(19, G, 19, 36, G + 3, 36);
+      for (let k = 17; k <= 38; k += 2) { box(k, G + 4, 17, k, G + 4, 17, SBRICK); box(k, G + 4, 38, k, G + 4, 38, SBRICK); box(17, G + 4, k, 17, G + 4, k, SBRICK); box(38, G + 4, k, 38, G + 4, k, SBRICK); }
+      door(26, 17, 29, 18); door(26, 37, 29, 38); door(17, 27, 18, 28); door(37, 27, 38, 28);
+      for (const [x, z] of [[15, 15], [37, 15], [15, 37], [37, 37]]) { box(x, G, z, x + 3, G + 6, z + 3, SBRICK); for (const [a, c] of [[0, 0], [3, 0], [0, 3], [3, 3]]) box(x + a, G + 7, z + c, x + a, G + 7, z + c, SBRICK); }
+      stairs(19, 33, 0, -1, 4, 2, SBRICK); stairs(35, 22, 0, 1, 4, 2, SBRICK);
+      house(24, 24, 31, 31, 5, SBRICK, PLANK); door(27, 24, 28, 24); door(27, 31, 28, 31); door(24, 27, 24, 28); door(31, 27, 31, 28);
+      crates(20, 21, 1, 1, 1); crates(34, 34, 2, 1, 1); crates(21, 34, 1, 1, 2); crates(33, 20, 1, 1, 1);
+      const snowWall = (x, z, len, alongX) => { for (let k = 0; k < len; k++) { const bx = alongX ? x + k : x, bz = alongX ? z : z + k, t = topSolid(bx, bz); box(bx, t + 1, bz, bx, t + 2, bz, SNOW); } };
+      snowWall(8, 44, 5, true); snowWall(42, 44, 5, true); snowWall(22, 46, 4, true); snowWall(31, 45, 3, true); snowWall(10, 25, 4, false); snowWall(45, 27, 4, false);
+      snowWall(8, 10, 5, true); snowWall(42, 10, 5, true); snowWall(24, 9, 7, true); snowWall(6, 33, 3, true); snowWall(47, 20, 3, true);
+      seed = 777;
+      for (let i = 0; i < 60; i++) {
+        const x = 3 + Math.floor(rand() * (W - 6)), z = 3 + Math.floor(rand() * (D - 6));
+        if (x >= 12 && x <= 43 && z >= 12 && z <= 43) continue;
+        if (Math.abs(x - 28) < 8 && (z < 9 || z > 46)) continue;
+        const t = topSolid(x, z); if (blocks[idx(x, t, z)] !== SNOW) continue;
+        spruce(x, z, t + 1);
+      }
+    },
+  },
+  {
+    // old village: cobbled streets, houses with tiled roofs, a church tower, a market and a fountain in the square
+    id: 'village', name: 'OLD VILLAGE', sky: 0x96cdf5, fog: 0xcfe3f0, near: 24, far: 62, hemi: [0xfff0dc, 0x7a6a50, .9], sun: 0xfff0b0,
+    pSpawn: [28, 51], eSpawn: [[28, 3], [10, 3], [45, 3]],
+    gen() {
+      ground(COBBLE, STONE); ring(8, PLASTER);
+      const home = (x0, z0, x1, z1, h, doors) => {
+        house(x0, z0, x1, z1, h, PLASTER, ROOF);
+        const alongX = (x1 - x0) >= (z1 - z0);
+        if (alongX) box(x0, G + h, z0 + 1, x1, G + h, z1 - 1, ROOF); else box(x0 + 1, G + h, z0, x1 - 1, G + h, z1, ROOF);
+        if (Math.min(x1 - x0, z1 - z0) >= 7) { if (alongX) box(x0, G + h + 1, z0 + 2, x1, G + h + 1, z1 - 2, ROOF); else box(x0 + 2, G + h + 1, z0, x1 - 2, G + h + 1, z1, ROOF); }
+        for (const d of doors) door(...d);
+      };
+      home(1, 1, 8, 11, 7, [[4, 11, 5, 11]]);
+      home(1, 14, 8, 24, 6, [[8, 18, 8, 19], [3, 14, 4, 14]]);
+      home(1, 31, 8, 41, 6, [[8, 35, 8, 36]]);
+      home(1, 45, 8, 54, 5, [[4, 45, 5, 45]]);
+      // church and bell tower
+      house(12, 1, 24, 11, 7, SBRICK, ROOF); door(19, 11, 20, 11); door(24, 6, 24, 7);
+      box(13, G, 1, 17, G + 14, 5, SBRICK); air(14, G, 2, 16, G + 5, 4); air(14, G + 10, 2, 16, G + 12, 4);
+      air(13, G + 10, 3, 17, G + 11, 3); air(15, G + 10, 1, 15, G + 11, 5); air(17, G, 3, 17, G + 2, 3);
+      box(13, G + 15, 1, 17, G + 15, 5, ROOF); box(14, G + 16, 2, 16, G + 16, 4, ROOF); box(15, G + 17, 3, 15, G + 17, 3, ROOF);
+      crates(20, 3, 1, 1, 1); crates(21, 8, 2, 1, 1);
+      home(12, 13, 18, 20, 6, [[18, 16, 18, 17]]);
+      home(12, 22, 18, 25, 5, [[18, 23, 18, 23]]);
+      home(12, 30, 18, 37, 6, [[18, 33, 18, 34]]);
+      home(12, 39, 24, 42, 5, [[16, 39, 17, 39]]);
+      home(31, 1, 43, 11, 6, [[31, 5, 31, 6], [36, 11, 37, 11]]);
+      home(37, 13, 43, 20, 6, [[37, 16, 37, 17]]);
+      home(37, 22, 43, 25, 5, [[37, 23, 37, 23]]);
+      home(37, 30, 43, 37, 6, [[37, 33, 37, 34]]);
+      home(31, 39, 43, 42, 5, [[36, 39, 37, 39]]);
+      home(47, 1, 54, 11, 7, [[47, 5, 47, 6], [50, 11, 51, 11]]);
+      home(47, 14, 54, 24, 6, [[47, 18, 47, 19]]);
+      home(47, 31, 54, 41, 6, [[47, 35, 47, 36]]);
+      home(47, 45, 54, 54, 5, [[50, 45, 51, 45]]);
+      // fountain and market in the square
+      box(25, G, 25, 30, G, 30, SBRICK); air(26, G, 26, 29, G, 29); box(26, G - 1, 26, 29, G - 1, 29, WATER); box(27, G, 27, 28, G + 2, 28, SBRICK); box(27, G + 3, 27, 28, G + 3, 28, WATER);
+      stall(20, 22); stall(33, 22); stall(20, 31); stall(33, 31);
+      // arches over the alleys, planters, and cover near your base
+      for (const [x0, x1, z] of [[9, 11, 12], [44, 46, 12], [9, 11, 43], [44, 46, 43]]) box(x0, G + 3, z, x1, G + 4, z, PLASTER);
+      for (const [x, z] of [[25, 15], [29, 19], [25, 38], [29, 35]]) { box(x, G, z, x + 1, G, z, PLANK); box(x, G + 1, z, x + 1, G + 1, z, LEAF); }
+      crates(20, 47, 2, 1, 1); crates(34, 48, 1, 2, 2); crates(27, 45, 2, 1, 1); crates(13, 50, 1, 1, 2); crates(41, 51, 2, 1, 1);
+    },
+  },
+];
+let mapI = 0;
+try { mapI = Math.max(0, MAPS.findIndex(m => m.id === localStorage.getItem('blockbattle.map'))); } catch (e) { }
+let MAP = MAPS[mapI];
+function genWorld() { blocks.fill(0); MAP.gen(); }
 
 /* ---------------- renderer / scene ---------------- */
 const canvas = $('c');
@@ -264,7 +485,7 @@ scene.fog = new T.Fog(SKY, 22, 52);
 const camera = new T.PerspectiveCamera(75, 1, 0.05, 200);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
-scene.add(new T.HemisphereLight(0xffffff, 0x6a7a55, 0.85));
+const hemi = new T.HemisphereLight(0xffffff, 0x6a7a55, 0.85); scene.add(hemi);
 const sunL = new T.DirectionalLight(0xffffff, 0.55); sunL.position.set(0.5, 1, 0.3); scene.add(sunL);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 95 : 75; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -280,6 +501,29 @@ const clouds = new T.Group(); scene.add(clouds);
     const c = new T.Mesh(new T.BoxGeometry(6 + rand() * 12, 1.2, 4 + rand() * 8), cm);
     c.position.set(-40 + rand() * 140, 34 + rand() * 3, -40 + rand() * 140); clouds.add(c);
   }
+}
+// falling snow (Snow Fort)
+const SNOWN = 900, snowPos = new Float32Array(SNOWN * 3);
+for (let i = 0; i < SNOWN; i++) { snowPos[i * 3] = Math.random() * 44 - 22; snowPos[i * 3 + 1] = Math.random() * 24; snowPos[i * 3 + 2] = Math.random() * 44 - 22; }
+const snowGeo = new T.BufferGeometry(); snowGeo.setAttribute('position', new T.BufferAttribute(snowPos, 3));
+const snowPts = new T.Points(snowGeo, new T.PointsMaterial({ color: 0xffffff, size: .14, transparent: true, opacity: .9 }));
+snowPts.frustumCulled = false; snowPts.visible = false; scene.add(snowPts);
+function updateSnow(dt) {
+  if (!snowPts.visible) return;
+  const c = camera.position, t = performance.now() / 1000;
+  for (let i = 0; i < SNOWN; i++) {
+    let x = snowPos[i * 3], y = snowPos[i * 3 + 1], z = snowPos[i * 3 + 2];
+    y -= dt * (1.2 + (i % 5) * .15); x += Math.sin(t + i) * dt * .3;
+    if (y < c.y - 10) y += 24; if (y > c.y + 14) y -= 24;
+    if (x < c.x - 22) x += 44; if (x > c.x + 22) x -= 44; if (z < c.z - 22) z += 44; if (z > c.z + 22) z -= 44;
+    snowPos[i * 3] = x; snowPos[i * 3 + 1] = y; snowPos[i * 3 + 2] = z;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+}
+function applyLook() {
+  scene.background.set(MAP.sky); scene.fog.color.set(MAP.fog); scene.fog.near = MAP.near; scene.fog.far = MAP.far;
+  hemi.color.set(MAP.hemi[0]); hemi.groundColor.set(MAP.hemi[1]); hemi.intensity = MAP.hemi[2];
+  sun.material.color.set(MAP.sun); snowPts.visible = !!MAP.snow;
 }
 
 /* ---------------- chunk meshing ---------------- */
@@ -306,7 +550,7 @@ function buildChunk(cx, cz) {
           const tile = TILES[b][f.n[1] > 0 ? 0 : f.n[1] < 0 ? 2 : 1], base = pos.length / 3;
           for (const c of f.c) {
             pos.push(x + c[0], y + c[1], z + c[2]);
-            uv.push((tile * 16 + .02 + c[3] * 15.96) / 256, .002 + c[4] * .996);
+            uv.push((tile * 16 + .02 + c[3] * 15.96) / 512, .002 + c[4] * .996);
             // ambient occlusion from the 3 neighbours around this corner
             const t = [0, 1, 2].filter(a => f.n[a] === 0), o = [ox, oy, oz];
             const s1 = [...o], s2 = [...o]; s1[t[0]] += c[t[0]] ? 1 : -1; s2[t[1]] += c[t[1]] ? 1 : -1;
@@ -331,7 +575,7 @@ function buildChunk(cx, cz) {
 function buildAll() { for (let cx = 0; cx * CH < W; cx++) for (let cz = 0; cz * CH < D; cz++) buildChunk(cx, cz); }
 function setBlock(x, y, z, b) {
   if (!inB(x, z) || y < 0 || y >= H) return;
-  blocks[idx(x, y, z)] = b;
+  blocks[idx(x, y, z)] = b; navDirty = true;
   const cx = Math.floor(x / CH), cz = Math.floor(z / CH), set = new Set([cx + ',' + cz]);
   for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
     const nx = Math.floor((x + dx) / CH), nz = Math.floor((z + dz) / CH);
@@ -403,6 +647,70 @@ function moveBody(b, dt, autoJump) {
     if (!collides(test, b.hw, b.h)) { b.v.y = JUMP; return true; }
   }
   return false;
+}
+
+/* ---------------- robot path finding: a distance map that leads to the player ---------------- */
+const standable = (x, y, z) => y >= 1 && y < H - 2 && inB(x, z) && solid(x, y - 1, z) && !solid(x, y, z) && !solid(x, y + 1, z);
+function groundNode(p) {
+  const x = Math.floor(p.x), z = Math.floor(p.z); let y = Math.floor(p.y + .01);
+  for (let k = 0; k < 6 && y > 1 && !solid(x, y - 1, z); k++) y--;
+  return [x, y, z];
+}
+function standY(x, z) { for (let y = 1; y < H - 2; y++) if (standable(x, y, z)) return y; return -1; }
+let navDist = null, navQ = null, navT = 0, navDirty = true, navKey = -1;
+const DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+function buildNav(sx, sy, sz) {
+  const N = W * H * D;
+  if (!navDist || navDist.length !== N) { navDist = new Int16Array(N); navQ = new Int32Array(N); }
+  navDist.fill(-1);
+  if (!standable(sx, sy, sz)) return false;
+  let h = 0, t = 0; const s = idx(sx, sy, sz); navDist[s] = 0; navQ[t++] = s;
+  while (h < t) {
+    const i = navQ[h++], x = i % W, z = Math.floor(i / W) % D, y = Math.floor(i / (W * D)), d = navDist[i] + 1;
+    for (const [dx, dz] of DIR4) {
+      const nx = x + dx, nz = z + dz; if (!inB(nx, nz)) continue;
+      // spots next door that can walk here: one block lower (step up) to four blocks higher (drop down)
+      for (let ny = y - 1; ny <= y + 4; ny++) {
+        if (!standable(nx, ny, nz)) continue;
+        const j = idx(nx, ny, nz); if (navDist[j] >= 0) continue;
+        if (ny < y && solid(nx, ny + 2, nz)) continue;                        // no head room to hop up
+        if (ny > y && (solid(x, ny, z) || solid(x, ny + 1, z))) continue;     // must be open to drop down
+        navDist[j] = d; navQ[t++] = j;
+      }
+    }
+  }
+  return true;
+}
+function updateNav(dt) {
+  navT -= dt; if (navT > 0) return;
+  const [x, y, z] = groundNode(player.p);
+  const key = inB(x, z) && y >= 0 && y < H ? idx(x, y, z) : -2;
+  if (key === navKey && !navDirty) return;
+  navT = .3; navDirty = false; navKey = buildNav(x, y, z) ? key : -1;
+}
+function navDir(e) {
+  if (!navDist || navKey < 0) return null;
+  const [x, y, z] = groundNode(e.p);
+  let best = null, bd = standable(x, y, z) ? navDist[idx(x, y, z)] : -1;
+  if (bd < 0) bd = 32767;
+  for (const [dx, dz] of DIR8) {
+    const nx = x + dx, nz = z + dz; if (!inB(nx, nz)) continue;
+    if (dx && dz && (solid(x + dx, y, z) || solid(x, y, z + dz) || solid(x + dx, y + 1, z) || solid(x, y + 1, z + dz))) continue; // no cutting corners
+    for (let ny = y + 1; ny >= y - 4; ny--) {
+      if (!standable(nx, ny, nz)) continue;
+      const d = navDist[idx(nx, ny, nz)];
+      if (d >= 0 && d < bd) { bd = d; best = [nx + .5, nz + .5]; }
+      break;
+    }
+  }
+  if (!best) return null;
+  const vx = best[0] - e.p.x, vz = best[1] - e.p.z, l = Math.hypot(vx, vz) || 1;
+  return [vx / l, vz / l];
+}
+function canSee(e) {
+  const from = new T.Vector3(e.p.x, e.p.y + 1.7 * e.s, e.p.z), to = eyePos(new T.Vector3()).sub(from), len = to.length();
+  if (len > 40) return false; to.normalize(); const h = raycast(from, to, len); return !h || h.t > len - .3;
 }
 
 /* ---------------- sound (made in code) ---------------- */
@@ -622,6 +930,7 @@ function press(k) {
     else if (k === 'Yellow' || k === 'Digit3') player.yaw += Math.PI;
     return;
   }
+  if (state === 'menu' && k === 'KeyM') return loadMap(mapI + 1);
   if (['ArrowLeft', 'ArrowUp'].includes(k)) return navFocus(-1);
   if (['ArrowRight', 'ArrowDown'].includes(k)) return navFocus(1);
   const ok = k === 'Enter' || k === 'Space' || k === 'NumpadEnter' || k === 'Play';
@@ -738,7 +1047,7 @@ function pollPad() {
     if (tin.fire) inp.fire = true; if (tin.place) inp.place = true; if (tin.jump) inp.jump = true;
   }
   for (const i of pressed) {
-    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); }
+    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); if (i === 4) loadMap(mapI - 1); if (i === 5 || i === 3) loadMap(mapI + 1); }
     else if (state === 'play') { if (i === 9) pause(); }
     else if (state === 'pause') { if (i === 0 || i === 9) resume(); if (i === 8 || i === 1) toMenu(); }
     else if (state === 'dead') { if (i === 0 || i === 9) retry(); if (i === 8) toMenu(); }
@@ -751,6 +1060,11 @@ function show(id) {
   tl.classList.toggle('hide', !(touchMode && !id)); if (id) releaseTouch();
   if (id) setTimeout(() => { const b = $(id).querySelector('button'); if (b) b.focus(); }, 30); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
+function loadMap(i) {
+  mapI = (i + MAPS.length) % MAPS.length; MAP = MAPS[mapI]; $('mName').textContent = MAP.name;
+  try { localStorage.setItem('blockbattle.map', MAP.id); } catch (e) { }
+  genWorld(); buildAll(); applyLook(); navDirty = true; navKey = -1; navT = 0;
+}
 function setDiff(d) { diff = d; $('dEasy').setAttribute('aria-pressed', d === 'easy'); $('dNorm').setAttribute('aria-pressed', d === 'normal'); }
 function clearActors() {
   for (const e of enemies) scene.remove(e.g); enemies = [];
@@ -758,19 +1072,20 @@ function clearActors() {
   for (const h of hearts) scene.remove(h.m); hearts = [];
 }
 function spawnPlayer() {
-  const x = Math.floor(W / 2), z = Math.floor(D / 2);
-  player.p.set(x + .5, topSolid(x, z) + 1, z + .5); player.v.set(0, 0, 0);
+  const [x, z] = MAP.pSpawn || [Math.floor(W / 2), Math.floor(D / 2)];
+  const y = MAP.pSpawn ? standY(x, z) : topSolid(x, z) + 1;
+  player.p.set(x + .5, y, z + .5); player.v.set(0, 0, 0);
   player.yaw = 0; player.pitch = 0; player.hp = 10; player.inv = 1.5; player.hurtT = 9;
 }
 function startGame() {
-  wakeAudio(); genWorld(); buildAll(); blockDmg.clear(); clearActors();
+  wakeAudio(); loadMap(mapI); blockDmg.clear(); clearActors();
   score = 0; spawnPlayer(); state = 'play'; show(null); hudCache = '';
   maybeLock();
   startWave(1);
 }
 function startWave(n) {
   wave = n; bossDue = n % 5 === 0; toSpawn = Math.min(2 + n, 14) + (bossDue ? 0 : 0); spawnT = 1.6; betweenT = 0;
-  banner('WAVE ' + n, bossDue ? 'A BIG BOSS BOT IS COMING!' : n === 1 ? 'Blast the robots!' : ''); sfx.wave();
+  banner('WAVE ' + n, bossDue ? 'A BIG BOSS BOT IS COMING!' : n === 1 ? MAP.name : ''); sfx.wave();
 }
 function retry() {
   clearActors(); const keepWorld = true; if (keepWorld) spawnPlayer();
@@ -791,24 +1106,34 @@ $('quit').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
 $('dEasy').addEventListener('click', () => setDiff('easy'));
 $('dNorm').addEventListener('click', () => setDiff('normal'));
 $('rmt').addEventListener('click', () => setRemote(!remote));
+$('mPrev').addEventListener('click', () => loadMap(mapI - 1));
+$('mNext').addEventListener('click', () => loadMap(mapI + 1));
 $('fs').addEventListener('click', () => { try { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => toast('Full screen is not allowed here. Try F11.')); } catch (e) { toast('Full screen is not allowed here. Try F11.'); } });
-for (const id of ['play', 'retry', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs']) $(id).addEventListener('mousedown', e => e.stopPropagation());
+for (const id of ['play', 'retry', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs', 'mPrev', 'mNext']) $(id).addEventListener('mousedown', e => e.stopPropagation());
 
 /* ---------------- enemies ---------------- */
 function spawnEnemy(boss) {
-  for (let tries = 0; tries < 20; tries++) {
-    const a = Math.random() * Math.PI * 2, r = 15 + Math.random() * 8;
-    const x = Math.floor(Math.max(3, Math.min(W - 4, player.p.x + Math.cos(a) * r)));
-    const z = Math.floor(Math.max(3, Math.min(D - 4, player.p.z + Math.sin(a) * r)));
-    if (Math.hypot(x - player.p.x, z - player.p.z) < 11) continue;
-    const y = topSolid(x, z) + 1;
+  const pts = MAP.eSpawn;
+  for (let tries = 0; tries < 36; tries++) {
+    let x, z, y;
+    if (pts && tries < 28) { // from the robots' base
+      const s = pts[Math.floor(Math.random() * pts.length)];
+      x = s[0] + Math.floor(Math.random() * 5) - 2; z = s[1] + Math.floor(Math.random() * 5) - 2;
+      if (!inB(x, z) || (y = standY(x, z)) < 0) continue;
+    } else { // anywhere around the player
+      const a = Math.random() * Math.PI * 2, r = 15 + Math.random() * 8;
+      x = Math.floor(Math.max(3, Math.min(W - 4, player.p.x + Math.cos(a) * r)));
+      z = Math.floor(Math.max(3, Math.min(D - 4, player.p.z + Math.sin(a) * r)));
+      y = pts ? standY(x, z) : topSolid(x, z) + 1; if (y < 0) continue;
+    }
+    if (Math.hypot(x - player.p.x, z - player.p.z) < 10) continue;
     const bot = makeBot(boss), s = bot.s;
     const body = { p: new T.Vector3(x + .5, y, z + .5), v: new T.Vector3(), hw: .34 * s, h: 1.95 * s, onGround: false };
     if (collides(body.p, body.hw, body.h)) continue;
     const dd = DIFF[diff];
     const e = Object.assign(bot, body, {
       boss, hp: boss ? dd.boss : dd.hp, maxHp: boss ? dd.boss : dd.hp, shootT: 1.5 + Math.random() * 2, aimT: 0, flash: 0,
-      walk: Math.random() * 6, strafe: Math.random() < .5 ? 1 : -1, strafeT: 2, stuck: 0, sidestep: 0, spawnFx: .5,
+      walk: Math.random() * 6, strafe: Math.random() < .5 ? 1 : -1, strafeT: 2, stuck: 0, sidestep: 0, spawnFx: .5, los: false, losT: 0,
     });
     e.g.position.copy(e.p); scene.add(e.g); enemies.push(e);
     burst(e.p.clone().setY(e.p.y + .5), [0xffffff, 0xcfe8ff], 14, 3, .14, .6);
@@ -826,11 +1151,14 @@ function updateEnemies(dt) {
     let mx = 0, mz = 0;
     e.strafeT -= dt; if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = 1.5 + Math.random() * 2.5; }
     const want = e.boss ? 6 : 8;
-    if (dist > want + 2) { mx = fx; mz = fz; }
+    e.losT -= dt; if (e.losT <= 0) { e.losT = .25 + Math.random() * .1; e.los = canSee(e); }
+    const nd = (!e.los || dist > 20) ? navDir(e) : null; // can't see you: follow the path through doors and streets
+    if (nd) { mx = nd[0]; mz = nd[1]; }
+    else if (dist > want + 2) { mx = fx; mz = fz; }
     else if (dist < want - 3) { mx = -fx; mz = -fz; }
     else { mx = -fz * e.strafe * .8; mz = fx * e.strafe * .8; }
     if (e.sidestep > 0) { e.sidestep -= dt; mx = -fz * e.strafe; mz = fx * e.strafe; }
-    const sp = (dd.speed + Math.min(wave * .06, .8)) * (e.boss ? .7 : 1) * (e.aimT > 0 ? .3 : 1);
+    const sp = (dd.speed + Math.min(wave * .06, .8)) * (e.boss ? .7 : 1) * (e.aimT > 0 ? .3 : 1) * (nd && dist > 16 ? 1.7 : 1); // hurry while far away
     const k = Math.min(1, dt * (e.onGround ? 8 : 2));
     e.v.x += (mx * sp - e.v.x) * k; e.v.z += (mz * sp - e.v.z) * k;
     const ox = e.p.x, oz = e.p.z;
@@ -916,7 +1244,9 @@ const heartTex = (() => {
 const heartMat = new T.SpriteMaterial({ map: heartTex, fog: false });
 function dropHeart(at) {
   const m = new T.Sprite(heartMat); m.scale.set(.7, .6, 1);
-  const y = topSolid(Math.max(0, Math.min(W - 1, Math.floor(at.x))), Math.max(0, Math.min(D - 1, Math.floor(at.z)))) + 1.6;
+  const hx = Math.max(0, Math.min(W - 1, Math.floor(at.x))), hz = Math.max(0, Math.min(D - 1, Math.floor(at.z)));
+  let fy = Math.min(H - 2, Math.floor(at.y)); while (fy > 1 && !solid(hx, fy - 1, hz)) fy--; while (fy < H - 2 && solid(hx, fy, hz)) fy++;
+  const y = fy + .6;
   m.position.set(at.x, y, at.z); scene.add(m); hearts.push({ m, base: y, t: Math.random() * 6, life: 25 });
 }
 function updateHearts(dt) {
@@ -962,7 +1292,7 @@ function shoot() {
   } else if (bh) {
     const end = camPos.clone().addScaledVector(camDir, bh.t); tracer(muzzle, end);
     const b = getM(bh.x, bh.y, bh.z);
-    if (b === BED || bh.t > 20) { burst(end, [0x999999], 3, 1.5, .06, .3); return; }
+    if (b === BED || (BHP[b] || 2) >= 99 || bh.x <= 0 || bh.z <= 0 || bh.x >= W - 1 || bh.z >= D - 1 || bh.t > 20) { burst(end, [0x999999], 3, 1.5, .06, .3); return; }
     const key = idx(bh.x, bh.y, bh.z), dmg = (blockDmg.get(key) || 0) + 1, cols = BCOL[b] || [0x888888];
     if (dmg >= (BHP[b] || 2)) {
       blockDmg.delete(key); setBlock(bh.x, bh.y, bh.z, AIR); sfx.brk();
@@ -1037,6 +1367,7 @@ function update(dt) {
   if (inp.fire && fireCd <= 0) shoot();
   if (inp.place && placeCd <= 0) placeBlock();
 
+  updateNav(dt);
   updateEnemies(dt);
   updateShots(dt);
   updateHearts(dt);
@@ -1072,10 +1403,11 @@ function placeCamera(dt) {
   if (h && h.t > 0) { outline.visible = true; outline.position.set(h.x + .5, h.y + .5, h.z + .5); } else outline.visible = false;
 }
 function menuCamera(dt) {
+  if (window.__bb && window.__bb.top) { camera.position.set(W / 2, 64, D / 2 + .01); camera.lookAt(W / 2, 0, D / 2); scene.fog.far = 500; scene.fog.near = 400; gun.visible = false; return; }
   menuT += dt * .12;
-  const r = 24, cx = W / 2, cz = D / 2;
-  camera.position.set(cx + Math.cos(menuT) * r, 20, cz + Math.sin(menuT) * r);
-  camera.lookAt(cx, 9, cz); gun.visible = false; outline.visible = false;
+  const r = 26, cx = W / 2, cz = D / 2;
+  camera.position.set(cx + Math.cos(menuT) * r, 22, cz + Math.sin(menuT) * r);
+  camera.lookAt(cx, 6, cz); gun.visible = false; outline.visible = false;
 }
 
 let last = performance.now();
@@ -1085,7 +1417,7 @@ function frame(now) {
   pollPad();
   if (state === 'play') { gun.visible = true; update(dt); if (state === 'play' || state === 'dead') placeCamera(dt); hud(); }
   else if (state === 'menu') menuCamera(dt);
-  updateParts(dt);
+  updateParts(dt); updateSnow(dt);
   for (const t of tracers) if (t.t > 0) { t.t -= dt; t.m.material.opacity = Math.max(0, t.t / .09); if (t.t <= 0) t.m.visible = false; }
   clouds.position.x = (clouds.position.x + dt * .8) % 60;
   sun.position.set(camera.position.x + 60, camera.position.y + 70, camera.position.z - 50); sun.lookAt(camera.position);
@@ -1094,7 +1426,7 @@ function frame(now) {
 
 function boot(d) {
   if (d && d.best > best) best = d.best;
-  genWorld(); buildAll(); setDiff('easy'); setRemote(remote); if (matchMedia('(pointer: coarse)').matches) setTouch(true); show('menu'); try { window.focus(); } catch (e) { }
+  loadMap(mapI); setDiff('easy'); setRemote(remote); if (matchMedia('(pointer: coarse)').matches) setTouch(true); show('menu'); try { window.focus(); } catch (e) { }
   requestAnimationFrame(frame);
 }
 // Android app: the phone's Back button pauses, and leaving the app pauses too
@@ -1105,6 +1437,8 @@ if (capApp) {
   });
   capApp.addListener('pause', () => { if (state === 'play') pause(); });
 }
+// test hook, only with ?bbtest in the address
+if (/[?&]bbtest/.test(location.search)) window.__bb = { loadMap, MAPS, buildNav, standY, idx, nav: () => navDist, map: () => MAP, player, enemies: () => enemies, top: false, W, D, H };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ best }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
