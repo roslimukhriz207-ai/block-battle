@@ -1,6 +1,6 @@
 {
-  "name": "Block Battle",
-  "short_name": "Block Battle",
+  "name": "Perang Robot Kotak",
+  "short_name": "Perang Robot Kotak",
   "description": "A blocky first-person robot battle game.",
   "start_url": "./",
   "scope": "./",

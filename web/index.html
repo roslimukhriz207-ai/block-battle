@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Block Battle</title>
+<title>Perang Robot Kotak</title>
 <meta name="claude:search" content="A blocky first-person battle game with several arenas that runs in the browser with on-screen touch controls on a phone, a game controller, a TV remote, or keyboard and mouse. You roam a sunny pixel-art voxel world, blast waves of cartoon robots that burst into little cubes, and stack blocks to build cover. Styled like block-building sandbox games, played as an arcade wave shooter.">
 <meta name="theme-color" content="#5fa035">
 <link rel="manifest" href="manifest.webmanifest">
@@ -111,7 +111,7 @@ h1 span{color:var(--accent)}
 </style>
 <div id="menu" class="ov">
   <div class="card">
-    <h1>BLOCK<br><span>BATTLE</span></h1>
+    <h1 style="font-size:clamp(22px,min(6vw,9vh),76px)">PERANG<br><span>ROBOT KOTAK</span></h1>
     <p class="sub sh">Ready? The robots are coming!</p>
     <div class="row" style="margin-top:0">
       <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
@@ -1757,7 +1757,7 @@ function openFriends() {
   if (!$('mpName').value) { let n = ''; try { n = localStorage.getItem('blockbattle.name') || ''; } catch (e) { } $('mpName').value = n || 'PLAYER'; }
   $('mpHost').disabled = $('mpJoin').disabled = !LAN;
   $('mpNote').textContent = LAN ? 'Tip: turn on Wi-Fi on every phone and join the same network (or one phone\'s hotspot). The game asks once to find nearby devices: tap Allow.'
-    : 'Playing with friends works in the Block Battle Android app (it can talk to other phones on the Wi-Fi). Get it from the Releases page on GitHub.';
+    : 'Playing with friends works in the Perang Robot Kotak Android app (it can talk to other phones on the Wi-Fi). Get it from the Releases page on GitHub.';
 }
 let lanPerm = false;
 async function lanReady() {
@@ -1767,7 +1767,7 @@ async function lanReady() {
     LAN.addListener('peer', d => onPeer(d)); LAN.addListener('msg', d => onMsg(d)); LAN.addListener('closed', () => onClosed()); LAN.addListener('found', d => onFound(d));
   }
   if (lanPerm) return true;
-  try { const r = await lanCall('permission'); if (r && r.granted === false) { toast('Allow "Nearby devices" for Block Battle in the phone\'s Settings, then try again.'); return false; } } catch (e) { }
+  try { const r = await lanCall('permission'); if (r && r.granted === false) { toast('Allow "Nearby devices" for Perang Robot Kotak in the phone\'s Settings, then try again.'); return false; } } catch (e) { }
   lanPerm = true; return true;
 }
 function beacon() {

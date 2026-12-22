@@ -2,7 +2,7 @@
   "name": "block-battle",
   "version": "1.0.0",
   "private": true,
-  "description": "Block Battle - a blocky first-person robot battle game",
+  "description": "Perang Robot Kotak - a blocky first-person robot battle game",
   "scripts": {
     "sync": "cap sync android",
     "icons": "capacitor-assets generate --android --iconBackgroundColor '#8ccaff' --splashBackgroundColor '#8ccaff'"

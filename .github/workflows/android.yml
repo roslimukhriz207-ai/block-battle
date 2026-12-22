@@ -73,9 +73,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk BlockBattle.apk
+          cp android/app/build/outputs/apk/release/app-release.apk PerangRobotKotak.apk
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" BlockBattle.apk \
-            --title "Block Battle $TAG" \
-            --notes "Open this page on the Android phone, tap BlockBattle.apk to download, then open it to install." \
+          gh release create "$TAG" PerangRobotKotak.apk \
+            --title "Perang Robot Kotak $TAG" \
+            --notes "Open this page on the Android phone, tap PerangRobotKotak.apk to download, then open it to install." \
             --latest
