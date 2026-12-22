@@ -21,6 +21,20 @@ the robots come from their base at the other end and find their way through door
 | Snow Fort | stone fort on snowy hills with four gates, walls and stairs to climb, corner towers and falling snow |
 | Old Village | cobbled streets, tiled roofs, a church bell tower, market stalls and a fountain in the square |
 
+## Play with friends (same Wi-Fi)
+
+In the Android app, tap **PLAY WITH FRIENDS** on the menu (controller: Y).
+
+1. Put every phone on the same Wi-Fi (or on one phone's hotspot).
+2. One phone taps **HOST A GAME**. It picks the game: **TEAM VS BOTS** (everyone together against the robot waves)
+   or **TEAM VS TEAM** (red against blue, first team to 10 points wins; switch on ROBOT HELPERS for two robots on each team).
+3. The other phones tap **JOIN A GAME** and tap the host's game in the list. If it doesn't show up,
+   type the number shown on the host's screen (like `192.168.1.20`).
+4. The host taps **START**. Friends can also join a game that has already started.
+
+On Android 17 and newer the phone asks once to allow *Nearby devices*: tap **Allow**, or the phones can't find each other.
+The browser version can't host or join (browsers can't talk to other phones directly), so use the app for this.
+
 ## Install on an Android phone
 
 1. On the phone, open **[the latest release](../../releases/latest)** and tap **BlockBattle.apk** to download it.
@@ -53,6 +67,9 @@ A Bluetooth game controller paired with the phone also works inside the app.
 
 - `web/` is the whole game: one `index.html` plus three.js, a pixel font and icons. It runs offline.
 - `android/` wraps `web/` into an Android app with [Capacitor](https://capacitorjs.com/).
+  `LanCore.java` and `LanNetPlugin.java` are the small network helper for playing with friends: the host phone listens
+  on TCP port 47800 and announces its game on UDP port 47801; the game talks to it as `Capacitor.Plugins.LanNet`.
+  The host runs the robots and the score; each phone moves its own player and sends where it is.
 - Every push to `main` makes GitHub build a new APK (`.github/workflows/android.yml`) and put it on the
   Releases page, and update the web version on GitHub Pages (`.github/workflows/pages.yml`).
 - The app's signing key lives in the repo's Actions secrets (`BB_KEYSTORE_BASE64`, `BB_KEYSTORE_PASSWORD`),

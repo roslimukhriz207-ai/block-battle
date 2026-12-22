@@ -66,8 +66,8 @@ body.touch #hearts{top:calc(env(safe-area-inset-top) + 2vh);bottom:auto}
 </style>
 <div id="hud" class="hide">
   <div id="top" class="sh">
-    <div>WAVE <b id="wv">1</b><br>BOTS <b id="bl">0</b></div>
-    <div style="text-align:right">SCORE <b id="sc">0</b><br>BEST <b id="bs">0</b></div>
+    <div id="topL">WAVE <b>1</b><br>BOTS <b>0</b></div>
+    <div id="topR" style="text-align:right">SCORE <b>0</b><br>BEST <b>0</b></div>
   </div>
   <div id="cross"></div>
   <div id="hitx"><i></i><i></i></div>
@@ -113,7 +113,10 @@ h1 span{color:var(--accent)}
   <div class="card">
     <h1>BLOCK<br><span>BATTLE</span></h1>
     <p class="sub sh">Ready? The robots are coming!</p>
-    <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
+      <button class="btn" id="friends" style="background:#2a6fd6;box-shadow:inset 0 -8px 0 #1a4590,inset 0 6px 0 #6aa2ff"><span class="pad" style="background:#e0a020">Y</span>PLAY WITH FRIENDS</button>
+    </div>
     <div class="row diff">
       <span>Map:</span>
       <button id="mPrev" aria-label="Previous map">&#9664;</button>
@@ -135,7 +138,7 @@ h1 span{color:var(--accent)}
       <div><h2>Controller</h2>
         <p><kbd>Left stick</kbd> walk</p><p><kbd>Right stick</kbd> look around</p>
         <p><kbd>RT / R1</kbd> blast</p><p><kbd>LT / L1</kbd> build a block</p>
-        <p><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p><kbd>Start</kbd> pause</p></div>
+        <p><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p><kbd>Y</kbd> play with friends · <kbd>Start</kbd> pause</p></div>
       <div><h2>Keyboard + mouse</h2>
         <p><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run</p><p><kbd>Mouse</kbd> look around</p>
         <p><kbd>Left click</kbd> blast</p><p><kbd>Right click / E</kbd> build a block</p>
@@ -161,8 +164,49 @@ h1 span{color:var(--accent)}
   <div class="card">
     <h1 style="font-size:clamp(26px,4.4vw,64px)">THE BOTS<br><span>GOT YOU!</span></h1>
     <p class="sub sh" id="deadtxt"></p>
-    <button class="btn" id="retry"><span class="pad">A</span>TRY AGAIN</button>
-    <p class="note">You start again on the same wave, with full hearts.</p>
+    <div class="row" style="margin-top:0"><button class="btn" id="retry"><span class="pad">A</span>TRY AGAIN</button><button class="btn alt hide" id="deadquit">BACK TO LOBBY</button></div>
+    <p class="note" id="deadnote">You start again on the same wave, with full hearts.</p>
+  </div>
+</div>
+
+<style>
+#mp input{font:inherit;font-size:clamp(11px,1.2vw,18px);color:#fff;background:#1b222c;border:3px solid #000;padding:.6em .8em;width:12em;pointer-events:auto;user-select:text;-webkit-user-select:text}
+#mp input:focus{outline:4px solid var(--accent)}
+.diff button:disabled{opacity:.55;cursor:default}
+.teams{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:1.1em;font-size:clamp(10px,1.1vw,16px)}
+.teams>div{min-width:12em;background:rgba(0,0,0,.28);border:3px solid #000;padding:.7em}
+.teams h3{margin:0 0 .5em;font-weight:400;font-size:1em}
+.teams button{display:block;width:100%;font:inherit;color:#fff;background:transparent;border:0;padding:.35em;text-align:left;cursor:pointer;pointer-events:auto}
+.teams button:disabled{cursor:default}
+.teams button:focus-visible{outline:3px solid var(--accent)}
+.game{font-size:clamp(11px,1.2vw,18px)!important}
+#mpList{flex-direction:column}
+</style>
+<div id="mp" class="ov hide">
+  <div class="card">
+    <h1 style="font-size:clamp(22px,4vw,56px)">PLAY WITH<br><span>FRIENDS</span></h1>
+    <div id="mpStart">
+      <p class="sub sh">Everyone joins the same Wi-Fi. One phone hosts the game, the others join it.</p>
+      <div class="row diff"><label for="mpName">Your name:</label><input id="mpName" maxlength="12" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button class="btn" id="mpHost">HOST A GAME</button><button class="btn" id="mpJoin">JOIN A GAME</button></div>
+      <div class="row"><button class="btn alt" id="mpBack">BACK</button></div>
+      <p class="note" id="mpNote"></p>
+    </div>
+    <div id="mpFind" class="hide">
+      <p class="sub sh" id="mpFindTxt">Looking for games on this Wi-Fi...</p>
+      <div id="mpList" class="row"></div>
+      <div class="row diff"><label for="mpIp">Or type the host's number:</label><input id="mpIp" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"><button id="mpGo">JOIN</button></div>
+      <div class="row"><button class="btn alt" id="mpBack2">BACK</button></div>
+    </div>
+    <div id="mpLobby" class="hide">
+      <p class="sub sh" id="mpInfo"></p>
+      <div class="row diff"><span>Game:</span><button id="mpCoop" aria-pressed="true">TEAM VS BOTS</button><button id="mpTvt" aria-pressed="false">TEAM VS TEAM</button></div>
+      <div class="row diff"><span>Map:</span><button id="mpMPrev" aria-label="Previous map">&#9664;</button><span id="mpMName" class="mname">MEADOW</span><button id="mpMNext" aria-label="Next map">&#9654;</button></div>
+      <div class="row diff"><span>Level:</span><button id="mpEasy" aria-pressed="true">EASY</button><button id="mpNorm" aria-pressed="false">NORMAL</button><button id="mpHelp" aria-pressed="false" class="hide">ROBOT HELPERS: OFF</button></div>
+      <div id="mpPlayers" class="teams"></div>
+      <div class="row"><button class="btn" id="mpGoGame"><span class="pad">A</span>START</button><button class="btn alt" id="mpTeam">SWITCH TEAM</button><button class="btn alt" id="mpLeave">LEAVE</button></div>
+      <p class="note" id="mpTip"></p>
+    </div>
   </div>
 </div>
 
@@ -473,6 +517,9 @@ let mapI = 0;
 try { mapI = Math.max(0, MAPS.findIndex(m => m.id === localStorage.getItem('blockbattle.map'))); } catch (e) { }
 let MAP = MAPS[mapI];
 function genWorld() { blocks.fill(0); MAP.gen(); }
+// the whole world as runs of [block, count], so a host can send it to friends who join
+function packWorld() { const out = []; let v = blocks[0], n = 1; for (let i = 1; i < blocks.length; i++) { if (blocks[i] === v) n++; else { out.push(v, n); v = blocks[i]; n = 1; } } out.push(v, n); return out; }
+function unpackWorld(a) { blocks.fill(0); let k = 0; for (let i = 0; i + 1 < a.length; i += 2) { blocks.fill(a[i], k, Math.min(blocks.length, k + a[i + 1])); k += a[i + 1]; } }
 
 /* ---------------- renderer / scene ---------------- */
 const canvas = $('c');
@@ -576,6 +623,7 @@ function buildAll() { for (let cx = 0; cx * CH < W; cx++) for (let cz = 0; cz * 
 function setBlock(x, y, z, b) {
   if (!inB(x, z) || y < 0 || y >= H) return;
   blocks[idx(x, y, z)] = b; navDirty = true;
+  if (net.role === 'host') ev('blk', x, y, z, b);
   const cx = Math.floor(x / CH), cz = Math.floor(z / CH), set = new Set([cx + ',' + cz]);
   for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
     const nx = Math.floor((x + dx) / CH), nz = Math.floor((z + dz) / CH);
@@ -657,40 +705,48 @@ function groundNode(p) {
   return [x, y, z];
 }
 function standY(x, z) { for (let y = 1; y < H - 2; y++) if (standable(x, y, z)) return y; return -1; }
-let navDist = null, navQ = null, navT = 0, navDirty = true, navKey = -1;
+let navDirty = true;
 const DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-function buildNav(sx, sy, sz) {
+// one distance map per team that robots chase; it starts from everyone on that team at once
+const navs = {};
+function navField(team) { return navs[team] || (navs[team] = { dist: null, q: null, t: 0, key: '', ok: false, seen: 0 }); }
+function buildNav(f, srcs) {
   const N = W * H * D;
-  if (!navDist || navDist.length !== N) { navDist = new Int16Array(N); navQ = new Int32Array(N); }
-  navDist.fill(-1);
-  if (!standable(sx, sy, sz)) return false;
-  let h = 0, t = 0; const s = idx(sx, sy, sz); navDist[s] = 0; navQ[t++] = s;
+  if (!f.dist || f.dist.length !== N) { f.dist = new Int16Array(N); f.q = new Int32Array(N); }
+  const dist = f.dist, q = f.q; dist.fill(-1);
+  let h = 0, t = 0;
+  for (const [sx, sy, sz] of srcs) { if (!standable(sx, sy, sz)) continue; const s = idx(sx, sy, sz); if (dist[s] >= 0) continue; dist[s] = 0; q[t++] = s; }
+  if (!t) return false;
   while (h < t) {
-    const i = navQ[h++], x = i % W, z = Math.floor(i / W) % D, y = Math.floor(i / (W * D)), d = navDist[i] + 1;
+    const i = q[h++], x = i % W, z = Math.floor(i / W) % D, y = Math.floor(i / (W * D)), d = dist[i] + 1;
     for (const [dx, dz] of DIR4) {
       const nx = x + dx, nz = z + dz; if (!inB(nx, nz)) continue;
       // spots next door that can walk here: one block lower (step up) to four blocks higher (drop down)
       for (let ny = y - 1; ny <= y + 4; ny++) {
         if (!standable(nx, ny, nz)) continue;
-        const j = idx(nx, ny, nz); if (navDist[j] >= 0) continue;
+        const j = idx(nx, ny, nz); if (dist[j] >= 0) continue;
         if (ny < y && solid(nx, ny + 2, nz)) continue;                        // no head room to hop up
         if (ny > y && (solid(x, ny, z) || solid(x, ny + 1, z))) continue;     // must be open to drop down
-        navDist[j] = d; navQ[t++] = j;
+        dist[j] = d; q[t++] = j;
       }
     }
   }
   return true;
 }
 function updateNav(dt) {
-  navT -= dt; if (navT > 0) return;
-  const [x, y, z] = groundNode(player.p);
-  const key = inB(x, z) && y >= 0 && y < H ? idx(x, y, z) : -2;
-  if (key === navKey && !navDirty) return;
-  navT = .3; navDirty = false; navKey = buildNav(x, y, z) ? key : -1;
+  const fresh = navDirty; navDirty = false;
+  for (const team in navs) {
+    const f = navs[team]; f.t -= dt; if (f.t > 0 && !fresh) continue;
+    const srcs = actorsOf(team).map(a => groundNode(a.p)).filter(([x, y, z]) => inB(x, z) && y >= 0 && y < H);
+    const key = srcs.map(n => idx(...n)).sort((a, b) => a - b).join();
+    if (key === f.key && !fresh) { f.t = .3; continue; }
+    f.t = .3; f.key = key; f.ok = buildNav(f, srcs);
+  }
 }
 function navDir(e) {
-  if (!navDist || navKey < 0) return null;
+  const f = navs[e.tgtTeam]; if (!f || !f.ok) return null;
+  const navDist = f.dist;
   const [x, y, z] = groundNode(e.p);
   let best = null, bd = standable(x, y, z) ? navDist[idx(x, y, z)] : -1;
   if (bd < 0) bd = 32767;
@@ -708,8 +764,8 @@ function navDir(e) {
   const vx = best[0] - e.p.x, vz = best[1] - e.p.z, l = Math.hypot(vx, vz) || 1;
   return [vx / l, vz / l];
 }
-function canSee(e) {
-  const from = new T.Vector3(e.p.x, e.p.y + 1.7 * e.s, e.p.z), to = eyePos(new T.Vector3()).sub(from), len = to.length();
+function canSee(e, tgt) {
+  const from = new T.Vector3(e.p.x, e.p.y + 1.7 * e.s, e.p.z), to = aimPoint(tgt, new T.Vector3()).sub(from), len = to.length();
   if (len > 40) return false; to.normalize(); const h = raycast(from, to, len); return !h || h.t > len - .3;
 }
 
@@ -827,11 +883,13 @@ gun.scale.setScalar(.62); gun.position.set(.24, -.24, -.5); camera.add(gun);
 const gcache = {};
 const geo = (w, h, d) => gcache[w + ',' + h + ',' + d] || (gcache[w + ',' + h + ',' + d] = new T.BoxGeometry(w, h, d));
 const visorMat = new T.MeshBasicMaterial({ color: 0xff8c1a }), tipMat = new T.MeshBasicMaterial({ color: 0xff3030 });
-function makeBot(boss) {
-  const g = new T.Group();
-  const mBody = new T.MeshLambertMaterial({ color: boss ? 0x8c3f55 : 0x5f80aa });
+// robot colours: the robot army, or a red / blue team helper
+const BOTCOL = { bot: [0x5f80aa, 0xa3b6cf], red: [0xb8423e, 0xe39a92], blue: [0x2f62c8, 0x8fb0ee] };
+function makeBot(boss, team = 'bot') {
+  const g = new T.Group(), bc = BOTCOL[team] || BOTCOL.bot;
+  const mBody = new T.MeshLambertMaterial({ color: boss ? 0x8c3f55 : bc[0] });
   const mDark = new T.MeshLambertMaterial({ color: 0x2d3440 });
-  const mHead = new T.MeshLambertMaterial({ color: boss ? 0xc07b8c : 0xa3b6cf });
+  const mHead = new T.MeshLambertMaterial({ color: boss ? 0xc07b8c : bc[1] });
   const box = (w, h, d, m, x, y, z, p = g) => { const b = new T.Mesh(geo(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
   const leg = x => { const p = new T.Group(); p.position.set(x, .75, 0); g.add(p); box(.24, .75, .26, mDark, 0, -.375, 0, p); return p; };
   const legL = leg(-.17), legR = leg(.17);
@@ -846,12 +904,57 @@ function makeBot(boss) {
   const armL = arm(-.47), armR = arm(.47);
   box(.14, .14, .42, mDark, 0, -.56, .14, armR);
   const s = boss ? 1.7 : 1; g.scale.setScalar(s);
-  return { g, legL, legR, armL, armR, mats: [mBody, mDark, mHead], s };
+  return { g, legL, legR, armL, armR, mats: [mBody, mDark, mHead], s, cols: [bc[0], bc[1], 0x2d3440, 0xff8c1a, 0xffffff] };
+}
+// a friend: a blocky person in their team's shirt, with their name floating above
+const TEAMCOL = { red: 0xd83a3a, blue: 0x2f6fe0 };
+const FRIENDCOL = [0x3fae4a, 0xe0a020, 0x9b4ad8, 0xe05a9b, 0x20b8c8, 0xf07030, 0x8a8a8a, 0xd8d040];
+function nameTag(text, color) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.font = '22px "Press Start 2P", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const w = Math.min(250, x.measureText(text).width + 20);
+  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(128 - w / 2, 12, w, 40);
+  x.fillStyle = '#' + color.toString(16).padStart(6, '0'); x.fillText(text, 128, 33);
+  const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter;
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, fog: false })); sp.scale.set(2, .5, 1); sp.renderOrder = 5; return sp;
+}
+function makeAvatar(name, color) {
+  const g = new T.Group(), L = c => new T.MeshLambertMaterial({ color: c });
+  const shirt = L(color), skin = L(0xd9a273), jeans = L(0x2f3f78), hair = L(0x4a3020), dark = L(0x2f3644);
+  const box = (w, h, d, m, x, y, z, p = g) => { const b = new T.Mesh(geo(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
+  const leg = x => { const p = new T.Group(); p.position.set(x, .72, 0); g.add(p); box(.24, .72, .26, jeans, 0, -.36, 0, p); return p; };
+  const legL = leg(-.13), legR = leg(.13);
+  box(.52, .66, .3, shirt, 0, 1.05, 0);
+  const head = new T.Group(); head.position.set(0, 1.38, 0); g.add(head);
+  box(.46, .46, .46, skin, 0, .23, 0, head); box(.48, .14, .48, hair, 0, .42, 0, head);
+  box(.08, .07, .02, dark, -.1, .26, -.235, head); box(.08, .07, .02, dark, .1, .26, -.235, head);
+  const arm = x => { const p = new T.Group(); p.position.set(x, 1.34, 0); g.add(p); box(.2, .64, .22, shirt, 0, -.28, 0, p); box(.2, .14, .22, skin, 0, -.55, 0, p); return p; };
+  const armL = arm(-.36), armR = arm(.36);
+  box(.12, .12, .4, dark, 0, -.58, -.18, armR); armR.rotation.x = 1.2;
+  const tag = nameTag(name, color); tag.position.set(0, 2.25, 0); g.add(tag);
+  return { g, legL, legR, armL, armR, head, tag, mats: [shirt, skin, jeans], cols: [color, 0xd9a273, 0x2f3f78, 0x4a3020] };
 }
 
 /* ---------------- game state ---------------- */
-const player = { p: new T.Vector3(), v: new T.Vector3(), hw: .3, h: 1.75, onGround: false, yaw: 0, pitch: 0, hp: 10, hurtT: 9, inv: 0, regen: 0 };
+const player = { id: 0, name: 'PLAYER', team: 'you', local: true, p: new T.Vector3(), v: new T.Vector3(), hw: .3, h: 1.75, s: 1, onGround: false, yaw: 0, pitch: 0, hp: 10, hurtT: 9, inv: 0, regen: 0, alive: true, respawnT: 0, kills: 0, rsN: 0 };
 const EYE = 1.6;
+// everyone in the game: you first, then friends on the same Wi-Fi
+let players = [player];
+// multiplayer: 'solo' (just you), 'host' (your phone runs the game) or 'client' (you joined a friend's game)
+const net = { role: 'solo', id: 0, mode: 'coop', helpers: false, roster: [], names: {}, events: [], sendT: 0, stT: 0, inGame: false, over: false, winT: 0,
+  ips: [], found: new Map(), teamScore: { red: 0, blue: 0 }, goal: 10, nextId: 1, listening: false, hostName: '', alive: 0, helperT: { red: 0, blue: 0 }, panel: 'mpStart', findT: 0, pingT: 0, silent: 0 };
+const TEAMS = ['bot', 'red', 'blue', 'you'];
+const r2 = v => Math.round(v * 100) / 100;
+// things that happen on the host and that friends should see too, sent with the next update
+function ev(...a) { if (net.role === 'host' && net.inGame) net.events.push(a); }
+const alivePl = () => players.filter(p => p.alive);
+function actorsOf(team) { return [...players.filter(p => p.alive && p.team === team), ...enemies.filter(e => e.team === team && e.hp > 0)]; }
+function foesOf(team) { return [...players.filter(p => p.alive && p.team !== team), ...enemies.filter(e => e.team !== team && e.hp > 0)]; }
+// where to aim at someone: a robot's chest, a person's eyes
+function aimPoint(a, v) { return a.bot ? v.set(a.p.x, a.p.y + 1.1 * a.s, a.p.z) : v.set(a.p.x, a.p.y + EYE, a.p.z); }
+function center(a, v) { return a.bot ? v.set(a.p.x, a.p.y + 1.1 * a.s, a.p.z) : v.set(a.p.x, a.p.y + 1, a.p.z); }
+const boxH = a => a.bot ? 2.05 * a.s : a.h + .1;
+const peerColor = pl => TEAMCOL[pl.team] || FRIENDCOL[pl.id % FRIENDCOL.length];
 let state = 'menu', diff = 'easy', score = 0, best = 0, wave = 0, toSpawn = 0, spawnT = 0, betweenT = 0, bossDue = false;
 let enemies = [], shots = [], hearts = [];
 let turnHold = 0, fireCd = 0, placeCd = 0, recoil = 0, bob = 0, shake = 0, flashT = 0, menuT = 0;
@@ -872,12 +975,20 @@ function heartSVG(full) {
 }
 let hudCache = '';
 function hud() {
-  const alive = enemies.length + toSpawn;
-  const key = [player.hp, score, wave, alive, best].join();
+  const tvt = net.role !== 'solo' && net.mode === 'tvt';
+  const alive = net.role === 'client' ? net.alive : enemies.length + toSpawn;
+  const key = [player.hp, score, wave, alive, best, net.teamScore.red, net.teamScore.blue, player.team, players.length, player.alive, net.role].join();
   if (key === hudCache) return; hudCache = key;
   $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => heartSVG(i < player.hp)).join('');
   $('hearts').classList.toggle('low', player.hp <= 3);
-  $('sc').textContent = score; $('wv').textContent = wave; $('bl').textContent = alive; $('bs').textContent = best;
+  $('cross').classList.toggle('hide', !player.alive);
+  if (tvt) {
+    $('topL').innerHTML = `<span style="color:#ff8a80">RED</span> <b>${net.teamScore.red}</b><br><span style="color:#8ab4ff">BLUE</span> <b>${net.teamScore.blue}</b>`;
+    $('topR').innerHTML = `FIRST TO <b>${net.goal}</b><br>YOU: <b style="color:${player.team === 'red' ? '#ff8a80' : '#8ab4ff'}">${player.team === 'red' ? 'RED' : 'BLUE'}</b>`;
+  } else {
+    $('topL').innerHTML = `WAVE <b>${wave}</b><br>BOTS <b>${alive}</b>`;
+    $('topR').innerHTML = net.role === 'solo' ? `SCORE <b>${score}</b><br>BEST <b>${best}</b>` : `SCORE <b>${score}</b><br>PLAYERS <b>${players.length}</b>`;
+  }
 }
 let bannerTO = 0, toastTO = 0;
 function banner(txt, small = '', ms = 2200) {
@@ -914,8 +1025,9 @@ function setRemote(on) {
   try { localStorage.setItem('blockbattle.remote', on ? '1' : '0'); } catch (e) { }
 }
 function navFocus(dir) {
-  const ov = ['menu', 'pause', 'dead'].map($).find(o => !o.classList.contains('hide')); if (!ov) return;
-  const bs = [...ov.querySelectorAll('button')]; let i = bs.indexOf(document.activeElement);
+  const ov = ['menu', 'pause', 'dead', 'mp'].map($).find(o => !o.classList.contains('hide')); if (!ov) return;
+  const bs = [...ov.querySelectorAll('button')].filter(b => !b.disabled && !b.closest('.hide')); if (!bs.length) return;
+  let i = bs.indexOf(document.activeElement);
   i = i < 0 ? 0 : (i + dir + bs.length) % bs.length; bs[i].focus();
 }
 function okPress() {
@@ -931,12 +1043,14 @@ function press(k) {
     return;
   }
   if (state === 'menu' && k === 'KeyM') return loadMap(mapI + 1);
+  if (state === 'lobby' && back) return mpBack();
   if (['ArrowLeft', 'ArrowUp'].includes(k)) return navFocus(-1);
   if (['ArrowRight', 'ArrowDown'].includes(k)) return navFocus(1);
   const ok = k === 'Enter' || k === 'Space' || k === 'NumpadEnter' || k === 'Play';
   if (state === 'menu' && ok && !okPress()) startGame();
   else if (state === 'pause' && (back || (ok && !okPress()))) resume();
-  else if (state === 'dead' && ok && !okPress()) retry();
+  else if (state === 'dead' && ok && !okPress()) deadRetry();
+  else if (state === 'lobby' && ok) okPress();
 }
 let touchMode = false, lastTouch = 0, lookDX = 0, lookDY = 0;
 const tin = { mx: 0, mz: 0, fire: false, jump: false, place: false };
@@ -981,6 +1095,7 @@ const inp = { mx: 0, mz: 0, lx: 0, ly: 0, fire: false, place: false, jump: false
 let mouseFire = false, mousePlace = false, padOK = false, padBlocked = false, padPrev = [], lockedOnce = false;
 addEventListener('keydown', e => {
   wakeAudio();
+  if (e.target && e.target.tagName === 'INPUT') { if (keyName(e) === 'Enter' && e.target.id === 'mpIp') joinTyped(); return; } // typing a name or a number
   const k = keyName(e), now = performance.now();
   if (['Space', 'Enter', 'NumpadEnter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Back', ...TVKEYS].includes(k)) e.preventDefault();
   if (TVKEYS.includes(k) || (k === 'Back' && e.keyCode !== 8)) { if (!remote) { setRemote(true); toast('TV remote mode is on'); } }
@@ -1047,23 +1162,25 @@ function pollPad() {
     if (tin.fire) inp.fire = true; if (tin.place) inp.place = true; if (tin.jump) inp.jump = true;
   }
   for (const i of pressed) {
-    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); if (i === 4) loadMap(mapI - 1); if (i === 5 || i === 3) loadMap(mapI + 1); }
+    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); if (i === 4) loadMap(mapI - 1); if (i === 5) loadMap(mapI + 1); if (i === 3) openFriends(); }
     else if (state === 'play') { if (i === 9) pause(); }
-    else if (state === 'pause') { if (i === 0 || i === 9) resume(); if (i === 8 || i === 1) toMenu(); }
-    else if (state === 'dead') { if (i === 0 || i === 9) retry(); if (i === 8) toMenu(); }
+    else if (state === 'pause') { if (i === 0 || i === 9) resume(); if (i === 8 || i === 1) quitGame(); }
+    else if (state === 'dead') { if (i === 0 || i === 9) deadRetry(); if (i === 8) deadQuit(); }
+    else if (state === 'lobby') { if (i === 0) okPress(); if (i === 1 || i === 8) mpBack(); if (i === 12 || i === 14) navFocus(-1); if (i === 13 || i === 15) navFocus(1); if (i === 9 && net.role === 'host' && net.panel === 'mpLobby') mpStartGame(); }
   }
 }
 
 /* ---------------- flow ---------------- */
 function show(id) {
-  for (const o of ['menu', 'pause', 'dead']) $(o).classList.toggle('hide', o !== id); $('hud').classList.toggle('hide', id === 'menu');
+  for (const o of ['menu', 'pause', 'dead', 'mp']) $(o).classList.toggle('hide', o !== id); $('hud').classList.toggle('hide', id === 'menu' || id === 'mp');
   tl.classList.toggle('hide', !(touchMode && !id)); if (id) releaseTouch();
-  if (id) setTimeout(() => { const b = $(id).querySelector('button'); if (b) b.focus(); }, 30); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (id) setTimeout(() => { const b = [...$(id).querySelectorAll('button')].find(b => !b.disabled && !b.closest('.hide')); if (b) b.focus(); }, 30); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
-function loadMap(i) {
-  mapI = (i + MAPS.length) % MAPS.length; MAP = MAPS[mapI]; $('mName').textContent = MAP.name;
-  try { localStorage.setItem('blockbattle.map', MAP.id); } catch (e) { }
-  genWorld(); buildAll(); applyLook(); navDirty = true; navKey = -1; navT = 0;
+function loadMap(i, packed) {
+  mapI = (i + MAPS.length) % MAPS.length; MAP = MAPS[mapI]; $('mName').textContent = MAP.name; $('mpMName').textContent = MAP.name;
+  if (!packed) try { localStorage.setItem('blockbattle.map', MAP.id); } catch (e) { }
+  if (packed) unpackWorld(packed); else genWorld();
+  buildAll(); applyLook(); navDirty = true; for (const k in navs) delete navs[k];
 }
 function setDiff(d) { diff = d; $('dEasy').setAttribute('aria-pressed', d === 'easy'); $('dNorm').setAttribute('aria-pressed', d === 'normal'); }
 function clearActors() {
@@ -1071,93 +1188,172 @@ function clearActors() {
   for (const s of shots) scene.remove(s.m); shots = [];
   for (const h of hearts) scene.remove(h.m); hearts = [];
 }
-function spawnPlayer() {
-  const [x, z] = MAP.pSpawn || [Math.floor(W / 2), Math.floor(D / 2)];
-  const y = MAP.pSpawn ? standY(x, z) : topSolid(x, z) + 1;
-  player.p.set(x + .5, y, z + .5); player.v.set(0, 0, 0);
-  player.yaw = 0; player.pitch = 0; player.hp = 10; player.inv = 1.5; player.hurtT = 9;
+function removePeers() { for (const pl of players) if (pl !== player && pl.av) scene.remove(pl.av.g); players = [player]; }
+// a free spot at a team's base: red / co-op players start at your base, blue at the robots' base
+function spawnSpot(team, k = 0) {
+  let x, z;
+  if (team === 'blue') [x, z] = MAP.eSpawn ? MAP.eSpawn[0] : [Math.floor(W / 2), 7];
+  else if (team === 'red' && !MAP.pSpawn) [x, z] = [Math.floor(W / 2), D - 8];
+  else [x, z] = MAP.pSpawn || [Math.floor(W / 2), Math.floor(D / 2)];
+  const built = team === 'blue' ? !!MAP.eSpawn : !!MAP.pSpawn, yaw = team === 'blue' ? Math.PI : 0;
+  const yAt = (X, Z) => built ? standY(X, Z) : topSolid(X, Z) + 1;
+  const OFF = [[0, 0], [2, 0], [-2, 0], [0, 2], [2, 2], [-2, 2], [4, 0], [-4, 0], [0, -2], [4, 2], [-4, 2], [2, -2]];
+  for (let j = 0; j < OFF.length; j++) {
+    const [ox, oz] = OFF[(k + j) % OFF.length], X = x + ox, Z = z + oz; if (!inB(X, Z)) continue;
+    const y = yAt(X, Z); if (y < 1) continue;
+    const p = new T.Vector3(X + .5, y, Z + .5); if (!collides(p, .3, 1.75)) return { p, yaw };
+  }
+  return { p: new T.Vector3(x + .5, Math.max(1, yAt(x, z)), z + .5), yaw };
 }
+function spawnPl(pl, k = 0) {
+  const s = spawnSpot(pl.team, k);
+  pl.p.copy(s.p); pl.v.set(0, 0, 0); pl.yaw = s.yaw; pl.pitch = 0; pl.hp = 10; pl.inv = 1.5; pl.hurtT = 9; pl.regen = 0; pl.alive = true; pl.respawnT = 0;
+  if (pl !== player) { pl.rsN++; if (pl.tp) pl.tp.copy(pl.p); ev('rs', pl.id, r2(s.p.x), r2(s.p.y), r2(s.p.z), r2(s.yaw), pl.rsN); }
+}
+const spreadIdx = pl => players.filter(o => o.team === pl.team).indexOf(pl) * 3;
+function spawnPlayer() { spawnPl(player, 0); }
 function startGame() {
-  wakeAudio(); loadMap(mapI); blockDmg.clear(); clearActors();
+  if (net.role !== 'solo') return;
+  wakeAudio(); net.mode = 'coop'; removePeers(); player.team = 'you'; player.id = 0;
+  loadMap(mapI); blockDmg.clear(); clearActors();
   score = 0; spawnPlayer(); state = 'play'; show(null); hudCache = '';
   maybeLock();
   startWave(1);
 }
 function startWave(n) {
-  wave = n; bossDue = n % 5 === 0; toSpawn = Math.min(2 + n, 14) + (bossDue ? 0 : 0); spawnT = 1.6; betweenT = 0;
-  banner('WAVE ' + n, bossDue ? 'A BIG BOSS BOT IS COMING!' : n === 1 ? MAP.name : ''); sfx.wave();
+  const np = Math.max(1, players.length);
+  wave = n; bossDue = n % 5 === 0; toSpawn = Math.round(Math.min(2 + n, 14) * (1 + .5 * (np - 1))); spawnT = 1.6; betweenT = 0;
+  bannerAll('WAVE ' + n, bossDue ? 'A BIG BOSS BOT IS COMING!' : n === 1 ? MAP.name : ''); sfxAll('wave');
 }
 function retry() {
   clearActors(); const keepWorld = true; if (keepWorld) spawnPlayer();
   state = 'play'; show(null); hudCache = ''; maybeLock(); startWave(wave);
 }
-function pause() { if (state !== 'play') return; state = 'pause'; show('pause'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock(); }
+function pause() {
+  if (state !== 'play') return; state = 'pause'; show('pause'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
+  $('quit').textContent = net.role === 'host' ? 'END GAME FOR EVERYONE' : net.role === 'client' ? 'LEAVE GAME' : 'BACK TO MENU (SELECT)';
+}
 function resume() { if (state !== 'pause') return; state = 'play'; show(null); maybeLock(); }
 function toMenu() { saveBest(); clearActors(); state = 'menu'; show('menu'); if (document.pointerLockElement) document.exitPointerLock(); }
+function quitGame() { if (net.role === 'host') mpEndMatch(); else if (net.role === 'client') leaveMp(); else toMenu(); }
 function die() {
   state = 'dead'; saveBest(); hudCache = ''; hud();
   $('deadtxt').textContent = `You reached wave ${wave} with ${score} points.`;
+  $('retry').classList.remove('hide'); $('deadquit').classList.add('hide'); $('deadnote').textContent = 'You start again on the same wave, with full hearts.';
   show('dead'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
 }
+// the whole team is down in a game with friends
+function showOver() {
+  state = 'dead'; hudCache = ''; hud();
+  $('deadtxt').textContent = `Your team reached wave ${wave} with ${score} points.`;
+  const host = net.role === 'host';
+  $('retry').classList.toggle('hide', !host); $('deadquit').classList.remove('hide');
+  $('deadquit').textContent = host ? 'BACK TO LOBBY' : 'LEAVE GAME';
+  $('deadnote').textContent = host ? 'Everyone starts again on the same wave, with full hearts.' : 'Waiting for the host to try again...';
+  show('dead'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
+}
+function deadRetry() { if (net.role === 'solo') retry(); else if (net.role === 'host') retryMP(); }
+function deadQuit() { if (net.role === 'host') mpEndMatch(); else if (net.role === 'client') leaveMp(); else toMenu(); }
 $('play').addEventListener('click', e => { e.stopPropagation(); startGame(); });
-$('retry').addEventListener('click', e => { e.stopPropagation(); retry(); });
+$('friends').addEventListener('click', e => { e.stopPropagation(); openFriends(); });
+$('retry').addEventListener('click', e => { e.stopPropagation(); deadRetry(); });
+$('deadquit').addEventListener('click', e => { e.stopPropagation(); deadQuit(); });
 $('resume').addEventListener('click', e => { e.stopPropagation(); resume(); });
-$('quit').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
+$('quit').addEventListener('click', e => { e.stopPropagation(); quitGame(); });
 $('dEasy').addEventListener('click', () => setDiff('easy'));
 $('dNorm').addEventListener('click', () => setDiff('normal'));
 $('rmt').addEventListener('click', () => setRemote(!remote));
 $('mPrev').addEventListener('click', () => loadMap(mapI - 1));
 $('mNext').addEventListener('click', () => loadMap(mapI + 1));
 $('fs').addEventListener('click', () => { try { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => toast('Full screen is not allowed here. Try F11.')); } catch (e) { toast('Full screen is not allowed here. Try F11.'); } });
-for (const id of ['play', 'retry', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs', 'mPrev', 'mNext']) $(id).addEventListener('mousedown', e => e.stopPropagation());
+for (const id of ['play', 'friends', 'retry', 'deadquit', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs', 'mPrev', 'mNext']) $(id).addEventListener('mousedown', e => e.stopPropagation());
+
+/* ---------------- effects everyone sees ---------------- */
+// by = the player who already showed this on their own screen (they skip it), -1 = show it to everyone
+function fx(by, pos, cols, n, sp, sz, life, snd) {
+  if (by !== player.id) { burst(pos, cols, n, sp, sz, life); if (snd) sfx[snd](); }
+  ev('bu', by, r2(pos.x), r2(pos.y), r2(pos.z), cols, n, sp, sz, life, snd || 0);
+}
+function tracerAll(by, a, b) { if (by !== player.id) tracer(a, b); ev('tr', by, r2(a.x), r2(a.y), r2(a.z), r2(b.x), r2(b.y), r2(b.z)); }
+function bannerAll(txt, small = '', ms = 2200) { banner(txt, small, ms); ev('ban', txt, small, ms); }
+function sfxAll(n) { sfx[n](); ev('sfx', n); }
+function toastAll(t) { toast(t); ev('toast', t); }
 
 /* ---------------- enemies ---------------- */
+// a robot: the robot army ('bot') or a helper on the red or blue team
+function addBot(boss, team, p) {
+  const bot = makeBot(boss, team), s = bot.s, dd = DIFF[diff], np = Math.max(1, players.length);
+  const hp = team === 'bot' ? (boss ? Math.round(dd.boss * (1 + .5 * (np - 1))) : dd.hp) : 4;
+  const e = Object.assign(bot, { p, v: new T.Vector3(), hw: .34 * s, h: 1.95 * s, onGround: false }, {
+    id: net.nextId++, bot: true, team, tgtTeam: team === 'red' ? 'blue' : team === 'blue' ? 'red' : 'you', tgt: null, pickT: 0, lastBy: -1, lastTeam: '',
+    boss, hp, maxHp: hp, shootT: 1.5 + Math.random() * 2, aimT: 0, flash: 0,
+    walk: Math.random() * 6, strafe: Math.random() < .5 ? 1 : -1, strafeT: 2, stuck: 0, sidestep: 0, spawnFx: .5, los: false, losT: 0,
+  });
+  e.g.position.copy(e.p); scene.add(e.g); enemies.push(e);
+  fx(-1, e.p.clone().setY(e.p.y + .5), [0xffffff, 0xcfe8ff], 14, 3, .14, .6);
+  return e;
+}
 function spawnEnemy(boss) {
-  const pts = MAP.eSpawn;
+  const pts = MAP.eSpawn, s = boss ? 1.7 : 1, live = alivePl(), near = live.length ? live : [player];
   for (let tries = 0; tries < 36; tries++) {
     let x, z, y;
     if (pts && tries < 28) { // from the robots' base
-      const s = pts[Math.floor(Math.random() * pts.length)];
-      x = s[0] + Math.floor(Math.random() * 5) - 2; z = s[1] + Math.floor(Math.random() * 5) - 2;
+      const sp = pts[Math.floor(Math.random() * pts.length)];
+      x = sp[0] + Math.floor(Math.random() * 5) - 2; z = sp[1] + Math.floor(Math.random() * 5) - 2;
       if (!inB(x, z) || (y = standY(x, z)) < 0) continue;
-    } else { // anywhere around the player
-      const a = Math.random() * Math.PI * 2, r = 15 + Math.random() * 8;
-      x = Math.floor(Math.max(3, Math.min(W - 4, player.p.x + Math.cos(a) * r)));
-      z = Math.floor(Math.max(3, Math.min(D - 4, player.p.z + Math.sin(a) * r)));
+    } else { // anywhere around a player
+      const who = near[Math.floor(Math.random() * near.length)], a = Math.random() * Math.PI * 2, r = 15 + Math.random() * 8;
+      x = Math.floor(Math.max(3, Math.min(W - 4, who.p.x + Math.cos(a) * r)));
+      z = Math.floor(Math.max(3, Math.min(D - 4, who.p.z + Math.sin(a) * r)));
       y = pts ? standY(x, z) : topSolid(x, z) + 1; if (y < 0) continue;
     }
-    if (Math.hypot(x - player.p.x, z - player.p.z) < 10) continue;
-    const bot = makeBot(boss), s = bot.s;
-    const body = { p: new T.Vector3(x + .5, y, z + .5), v: new T.Vector3(), hw: .34 * s, h: 1.95 * s, onGround: false };
-    if (collides(body.p, body.hw, body.h)) continue;
-    const dd = DIFF[diff];
-    const e = Object.assign(bot, body, {
-      boss, hp: boss ? dd.boss : dd.hp, maxHp: boss ? dd.boss : dd.hp, shootT: 1.5 + Math.random() * 2, aimT: 0, flash: 0,
-      walk: Math.random() * 6, strafe: Math.random() < .5 ? 1 : -1, strafeT: 2, stuck: 0, sidestep: 0, spawnFx: .5, los: false, losT: 0,
-    });
-    e.g.position.copy(e.p); scene.add(e.g); enemies.push(e);
-    burst(e.p.clone().setY(e.p.y + .5), [0xffffff, 0xcfe8ff], 14, 3, .14, .6);
+    if (near.some(pl => Math.hypot(x - pl.p.x, z - pl.p.z) < 10)) continue;
+    const p = new T.Vector3(x + .5, y, z + .5);
+    if (collides(p, .34 * s, 1.95 * s)) continue;
+    addBot(boss, 'bot', p);
     return true;
   }
   return false;
 }
-const tv = new T.Vector3(), tv2 = new T.Vector3();
+// team vs team: each team can have two robot helpers that come back a while after they pop
+function tvtHelpers(dt) {
+  if (!net.helpers || net.over) return;
+  for (const team of ['red', 'blue']) {
+    net.helperT[team] -= dt;
+    if (net.helperT[team] > 0 || enemies.filter(e => e.team === team).length >= 2) continue;
+    const sp = spawnSpot(team, 5 + Math.floor(Math.random() * 6));
+    if (!collides(sp.p, .34, 1.95)) addBot(false, team, sp.p);
+    net.helperT[team] = enemies.filter(e => e.team === team).length >= 2 ? 6 : .5;
+  }
+}
+const tv = new T.Vector3(), tv2 = new T.Vector3(), tv3 = new T.Vector3();
 function eyePos(v) { return v.set(player.p.x, player.p.y + EYE, player.p.z); }
+const stillHere = a => a && (a.bot ? a.hp > 0 && enemies.includes(a) : a.alive && players.includes(a));
+function closestFoe(e) {
+  let best = null, bd = Infinity;
+  for (const f of foesOf(e.team)) { const d = Math.hypot(f.p.x - e.p.x, f.p.z - e.p.z) + (f.bot ? 4 : 0); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
 function updateEnemies(dt) {
-  const dd = DIFF[diff], pe = eyePos(new T.Vector3());
+  const dd = DIFF[diff];
   for (const e of enemies) {
-    const dx = player.p.x - e.p.x, dzz = player.p.z - e.p.z, dist = Math.hypot(dx, dzz) || .001;
-    const fx = dx / dist, fz = dzz / dist;
-    let mx = 0, mz = 0;
-    e.strafeT -= dt; if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = 1.5 + Math.random() * 2.5; }
-    const want = e.boss ? 6 : 8;
-    e.losT -= dt; if (e.losT <= 0) { e.losT = .25 + Math.random() * .1; e.los = canSee(e); }
-    const nd = (!e.los || dist > 20) ? navDir(e) : null; // can't see you: follow the path through doors and streets
-    if (nd) { mx = nd[0]; mz = nd[1]; }
-    else if (dist > want + 2) { mx = fx; mz = fz; }
-    else if (dist < want - 3) { mx = -fx; mz = -fz; }
-    else { mx = -fz * e.strafe * .8; mz = fx * e.strafe * .8; }
-    if (e.sidestep > 0) { e.sidestep -= dt; mx = -fz * e.strafe; mz = fx * e.strafe; }
+    e.pickT -= dt;
+    if (e.pickT <= 0 || !stillHere(e.tgt)) { e.pickT = .6; const t = closestFoe(e); if (t !== e.tgt) e.losT = 0; e.tgt = t; }
+    const tgt = e.tgt, pe = tgt ? aimPoint(tgt, new T.Vector3()) : null;
+    let mx = 0, mz = 0, dx = 0, dzz = 1, dist = 99, nd = null;
+    if (tgt) {
+      dx = tgt.p.x - e.p.x; dzz = tgt.p.z - e.p.z; dist = Math.hypot(dx, dzz) || .001;
+      const fx = dx / dist, fz = dzz / dist;
+      e.strafeT -= dt; if (e.strafeT <= 0) { e.strafe *= -1; e.strafeT = 1.5 + Math.random() * 2.5; }
+      const want = e.boss ? 6 : 8;
+      e.losT -= dt; if (e.losT <= 0) { e.losT = .25 + Math.random() * .1; e.los = canSee(e, tgt); }
+      nd = (!e.los || dist > 20) ? navDir(e) : null; // can't see them: follow the path through doors and streets
+      if (nd) { mx = nd[0]; mz = nd[1]; }
+      else if (dist > want + 2) { mx = fx; mz = fz; }
+      else if (dist < want - 3) { mx = -fx; mz = -fz; }
+      else { mx = -fz * e.strafe * .8; mz = fx * e.strafe * .8; }
+      if (e.sidestep > 0) { e.sidestep -= dt; mx = -fz * e.strafe; mz = fx * e.strafe; }
+    }
     const sp = (dd.speed + Math.min(wave * .06, .8)) * (e.boss ? .7 : 1) * (e.aimT > 0 ? .3 : 1) * (nd && dist > 16 ? 1.7 : 1); // hurry while far away
     const k = Math.min(1, dt * (e.onGround ? 8 : 2));
     e.v.x += (mx * sp - e.v.x) * k; e.v.z += (mz * sp - e.v.z) * k;
@@ -1173,15 +1369,15 @@ function updateEnemies(dt) {
     e.walk += moved * dt * 3.2;
     const sw = Math.sin(e.walk) * Math.min(1, moved / 2) * .7;
     e.legL.rotation.x = sw; e.legR.rotation.x = -sw; e.armL.rotation.x = -sw * .8;
-    e.g.position.copy(e.p); e.g.rotation.y = Math.atan2(dx, dzz);
+    e.g.position.copy(e.p); if (tgt) e.g.rotation.y = Math.atan2(dx, dzz);
     // shooting: raise arm, then fire a slow glowing cube
     e.shootT -= dt;
     if (e.aimT > 0) {
       e.aimT -= dt; e.armR.rotation.x += (-Math.PI / 2 - e.armR.rotation.x) * Math.min(1, dt * 12);
-      if (e.aimT <= 0) fireEnemy(e, pe, dd);
+      if (e.aimT <= 0 && pe) fireEnemy(e, pe, dd);
     } else {
       e.armR.rotation.x += (sw * .8 - e.armR.rotation.x) * Math.min(1, dt * 8);
-      if (e.shootT <= 0) {
+      if (e.shootT <= 0 && pe) {
         e.shootT = dd.shootGap + Math.random() * dd.rand;
         const from = tv2.set(e.p.x, e.p.y + 1.7 * e.s, e.p.z), dir = tv.copy(pe).sub(from), len = dir.length();
         if (len < 28) { dir.normalize(); const h = raycast(from, dir, len); if (!h || h.t > len - .3) e.aimT = .55; }
@@ -1194,6 +1390,8 @@ function updateEnemies(dt) {
 const shotGeo = new T.BoxGeometry(.24, .24, .24), shotGlowGeo = new T.BoxGeometry(.44, .44, .44);
 const shotMat = new T.MeshBasicMaterial({ color: 0xffc04a, fog: false });
 const shotGlowMat = new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: .35, depthWrite: false, fog: false });
+function shotMesh(pos) { const m = new T.Mesh(shotGeo, shotMat); m.add(new T.Mesh(shotGlowGeo, shotGlowMat)); m.position.copy(pos); scene.add(m); return m; }
+function zapAt(pos) { const dist = pos.distanceTo(player.p); sfx.zap(Math.max(.2, 1 - dist / 30)); }
 function fireEnemy(e, target, dd) {
   const s = e.s, from = new T.Vector3(e.p.x + Math.sin(e.g.rotation.y) * .7 * s, e.p.y + 1.45 * s, e.p.z + Math.cos(e.g.rotation.y) * .7 * s);
   const n = e.boss ? 3 : 1;
@@ -1202,35 +1400,64 @@ function fireEnemy(e, target, dd) {
     dir.x += (Math.random() - .5) * dd.spread * 2; dir.y += (Math.random() - .5) * dd.spread; dir.z += (Math.random() - .5) * dd.spread * 2;
     if (n > 1) dir.applyAxisAngle(new T.Vector3(0, 1, 0), (i - 1) * .2);
     dir.normalize();
-    const m = new T.Mesh(shotGeo, shotMat); m.add(new T.Mesh(shotGlowGeo, shotGlowMat));
-    m.position.copy(from); scene.add(m);
-    shots.push({ m, v: dir.multiplyScalar(dd.shotSpeed * (e.boss ? .85 : 1)), life: 5 });
+    const v = dir.multiplyScalar(dd.shotSpeed * (e.boss ? .85 : 1)), id = net.nextId++;
+    shots.push({ id, m: shotMesh(from), v, life: 5, team: e.team, by: e.id });
+    ev('sh', id, r2(from.x), r2(from.y), r2(from.z), r2(v.x), r2(v.y), r2(v.z));
   }
-  const dist = from.distanceTo(player.p); sfx.zap(Math.max(.2, 1 - dist / 30));
+  zapAt(from); ev('zap', r2(from.x), r2(from.y), r2(from.z));
 }
+const inBox = (q, a, pad) => Math.abs(q.x - a.p.x) < a.hw + pad && Math.abs(q.z - a.p.z) < a.hw + pad && q.y > a.p.y - pad && q.y < a.p.y + (a.bot ? 1.95 * a.s : a.h) + pad;
 function updateShots(dt) {
-  const p = player.p, pad = .14;
+  const pad = .14;
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i]; s.life -= dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += dt * 6; s.m.rotation.y += dt * 4;
     const q = s.m.position; let gone = s.life <= 0;
     if (!gone && getM(Math.floor(q.x), Math.floor(q.y), Math.floor(q.z)) !== AIR) { burst(q, [0xffc04a, 0xff7a1a], 5, 2, .08, .4); gone = true; }
-    if (!gone && state === 'play' && Math.abs(q.x - p.x) < player.hw + pad && Math.abs(q.z - p.z) < player.hw + pad && q.y > p.y - pad && q.y < p.y + player.h + pad) {
-      gone = true; hurt(1);
+    if (!gone) for (const pl of players) {
+      if (!pl.alive || pl.team === s.team || !inBox(q, pl, pad)) continue;
+      if (pl === player && state !== 'play' && net.role === 'solo') continue;
+      gone = true; ev('shx', s.id); damagePlayer(pl, 1, s.by, s.team); break;
+    }
+    if (!gone && s.team !== 'bot') for (const e of enemies) {
+      if (e.team === s.team || e.hp <= 0 || !inBox(q, e, pad)) continue;
+      gone = true; ev('shx', s.id); e.hp--; e.lastBy = -1; e.lastTeam = s.team; e.flash = .12; for (const m of e.mats) m.emissive.setHex(0x888888); break;
     }
     if (gone) { scene.remove(s.m); shots.splice(i, 1); }
   }
 }
-function hurt(n) {
-  if (player.inv > 0) return;
-  player.hp = Math.max(0, player.hp - n); player.inv = .45; player.hurtT = 0; shake = .35; ouch(); sfx.hurt();
-  if (player.hp <= 0) die();
+function hurtFx() { shake = .35; ouch(); sfx.hurt(); }
+function hurt(n) { damagePlayer(player, n, -1, 'bot'); }
+function damagePlayer(pl, n, by, byTeam) {
+  if (!pl.alive || pl.inv > 0) return;
+  pl.hp = Math.max(0, pl.hp - n); pl.inv = .45; pl.hurtT = 0;
+  if (pl === player) hurtFx(); else ev('hurt', pl.id);
+  if (pl.hp <= 0) playerDown(pl, by, byTeam);
+}
+// someone ran out of hearts in a game with friends: they come back at their base after a few seconds
+function playerDown(pl, by, byTeam) {
+  if (net.role === 'solo') return die();
+  pl.alive = false; pl.hp = 0; pl.respawnT = net.mode === 'tvt' ? 4 : 8; pl.shownT = 0;
+  const c = pl.p.clone(); c.y += 1;
+  fx(-1, c, [peerColor(pl), 0xd9a273, 0x2f3f78, 0xffffff], 26, 6, .16, 1.3, 'pop');
+  const killer = players.find(o => o.id === by);
+  if (net.mode === 'tvt') {
+    if (byTeam && byTeam !== pl.team && net.teamScore[byTeam] !== undefined) net.teamScore[byTeam]++;
+    if (killer && killer !== pl) killer.kills++;
+    toastAll(killer && killer !== pl ? `${killer.name} blasted ${pl.name}!` : `A robot got ${pl.name}!`);
+    if (Math.random() < .5) dropHeart(c);
+  } else toastAll(`${pl.name} is down!`);
+  if (pl === player) banner('YOU ARE DOWN!', `Back in ${Math.ceil(pl.respawnT)}...`, 1500); else ev('down', pl.id, pl.respawnT);
+  if (net.mode === 'coop' && !alivePl().length) mpGameOver();
 }
 function killEnemy(e) {
   const c = e.g.position.clone(); c.y += 1.1 * e.s;
-  burst(c, [0x5f80aa, 0xa3b6cf, 0x2d3440, 0xff8c1a, 0xffffff], e.boss ? 80 : 28, e.boss ? 9 : 6, e.boss ? .26 : .17, 1.4);
+  fx(-1, c, e.cols, e.boss ? 80 : 28, e.boss ? 9 : 6, e.boss ? .26 : .17, 1.4, e.boss ? 'boom' : 'pop');
   scene.remove(e.g); enemies.splice(enemies.indexOf(e), 1);
-  score += e.boss ? 1000 : 100; e.boss ? sfx.boom() : sfx.pop();
-  if (e.boss || Math.random() < (player.hp <= 4 ? .6 : .25)) dropHeart(c);
+  const killer = players.find(o => o.id === e.lastBy); if (killer) killer.kills++;
+  if (e.team === 'bot') {
+    score += e.boss ? 1000 : 100;
+    if (e.boss || Math.random() < (players.some(p => p.alive && p.hp <= 4) ? .6 : .25)) dropHeart(c);
+  } else if (net.mode === 'tvt' && e.lastTeam && e.lastTeam !== e.team && net.teamScore[e.lastTeam] !== undefined) net.teamScore[e.lastTeam]++;
   if (e.boss) shake = .5;
 }
 
@@ -1242,20 +1469,30 @@ const heartTex = (() => {
   const t = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; return t;
 })();
 const heartMat = new T.SpriteMaterial({ map: heartTex, fog: false });
+function heartAt(id, x, y, z, life = 25) {
+  const m = new T.Sprite(heartMat); m.scale.set(.7, .6, 1); m.position.set(x, y, z); scene.add(m);
+  const h = { id, m, base: y, t: Math.random() * 6, life }; hearts.push(h); return h;
+}
 function dropHeart(at) {
-  const m = new T.Sprite(heartMat); m.scale.set(.7, .6, 1);
   const hx = Math.max(0, Math.min(W - 1, Math.floor(at.x))), hz = Math.max(0, Math.min(D - 1, Math.floor(at.z)));
   let fy = Math.min(H - 2, Math.floor(at.y)); while (fy > 1 && !solid(hx, fy - 1, hz)) fy--; while (fy < H - 2 && solid(hx, fy, hz)) fy++;
-  const y = fy + .6;
-  m.position.set(at.x, y, at.z); scene.add(m); hearts.push({ m, base: y, t: Math.random() * 6, life: 25 });
+  const h = heartAt(net.nextId++, at.x, fy + .6, at.z);
+  ev('ht', h.id, r2(at.x), r2(h.base), r2(at.z));
 }
-function updateHearts(dt) {
+function removeHeart(i) { scene.remove(hearts[i].m); hearts.splice(i, 1); }
+function updateHearts(dt, pickup = true) {
   for (let i = hearts.length - 1; i >= 0; i--) {
     const h = hearts[i]; h.t += dt; h.life -= dt; h.m.position.y = h.base + Math.sin(h.t * 3) * .15;
     h.m.material.rotation = 0;
-    const d = Math.hypot(h.m.position.x - player.p.x, h.m.position.z - player.p.z), dy = Math.abs(h.base - (player.p.y + 1));
-    if (d < 1.1 && dy < 1.6 && player.hp < 10) { player.hp = Math.min(10, player.hp + 3); sfx.heart(); toast('+3 hearts!'); scene.remove(h.m); hearts.splice(i, 1); continue; }
-    if (h.life <= 0) { scene.remove(h.m); hearts.splice(i, 1); }
+    if (pickup) {
+      const who = players.find(pl => pl.alive && pl.hp < 10 && Math.hypot(h.m.position.x - pl.p.x, h.m.position.z - pl.p.z) < 1.1 && Math.abs(h.base - (pl.p.y + 1)) < 1.6);
+      if (who) {
+        who.hp = Math.min(10, who.hp + 3);
+        if (who === player) { sfx.heart(); toast('+3 hearts!'); } else ev('hp+', who.id);
+        ev('htx', h.id); removeHeart(i); continue;
+      }
+    }
+    if (h.life <= 0) removeHeart(i);
     else h.m.visible = h.life > 4 || Math.floor(h.life * 6) % 2 === 0;
   }
 }
@@ -1263,42 +1500,76 @@ function updateHearts(dt) {
 /* ---------------- shooting and building ---------------- */
 const camPos = new T.Vector3(), camDir = new T.Vector3(), muzzle = new T.Vector3();
 function aimRay() { camera.getWorldPosition(camPos); camera.getWorldDirection(camDir); }
+const breakable = (x, y, z, t) => { const b = getM(x, y, z); return !(b === BED || b === AIR || (BHP[b] || 2) >= 99 || x <= 0 || z <= 0 || x >= W - 1 || z >= D - 1 || t > 20); };
+// a laser hit someone (host): robots and players on the other team lose health
+function hitActor(shooter, a, dir, end) {
+  const by = shooter === player ? -1 : shooter.id;
+  fx(by, end, [0xffffff, 0x6ff3ff], 4, 2.5, .07, .35, 'hit');
+  if (a.bot) {
+    if (!enemies.includes(a) || a.team === shooter.team) return;
+    a.hp--; a.flash = .12; for (const m of a.mats) m.emissive.setHex(0x888888);
+    a.v.x += dir.x * 4; a.v.z += dir.z * 4; if (a.onGround && !a.boss) a.v.y = 3;
+    a.lastBy = shooter.id; a.lastTeam = shooter.team;
+    if (a.hp <= 0) killEnemy(a);
+  } else if (players.includes(a) && a.team !== shooter.team) damagePlayer(a, 1, shooter.id, shooter.team);
+}
+// a laser hit a block (host): it cracks, and breaks after a few hits
+function hitBlock(shooter, x, y, z, end) {
+  const by = shooter === player ? -1 : shooter.id;
+  if (!breakable(x, y, z, 0)) { fx(by, end, [0x999999], 3, 1.5, .06, .3); return; }
+  const b = getM(x, y, z), key = idx(x, y, z), dmg = (blockDmg.get(key) || 0) + 1, cols = BCOL[b] || [0x888888];
+  if (dmg >= (BHP[b] || 2)) {
+    blockDmg.delete(key); setBlock(x, y, z, AIR);
+    fx(-1, new T.Vector3(x + .5, y + .5, z + .5), cols, 14, 4, .14, .9, 'brk');
+  } else { blockDmg.set(key, dmg); fx(by, end, cols, 4, 2, .08, .5, 'crack'); }
+}
 function shoot() {
   fireCd = .19; recoil = 1; flashT = .05; sfx.shoot();
   aimRay();
-  const bh = raycast(camPos, camDir, 45), maxT = bh ? bh.t : 45;
+  const bh = raycast(camPos, camDir, 45), maxT = bh ? bh.t : 45, foes = foesOf(player.team);
   let best = null, bestT = maxT;
-  for (const e of enemies) {
-    const t = rayBox(camPos, camDir, tv.set(e.p.x - e.hw - .05, e.p.y, e.p.z - e.hw - .05), tv2.set(e.p.x + e.hw + .05, e.p.y + 2.05 * e.s, e.p.z + e.hw + .05));
+  for (const e of foes) {
+    const t = rayBox(camPos, camDir, tv.set(e.p.x - e.hw - .05, e.p.y, e.p.z - e.hw - .05), tv2.set(e.p.x + e.hw + .05, e.p.y + boxH(e), e.p.z + e.hw + .05));
     if (t !== null && t < bestT) { bestT = t; best = e; }
   }
-  if (!best) { // gentle aim help: shots curve onto a robot that is close to the crosshair
+  if (!best) { // gentle aim help: shots curve onto a robot (or a player on the other team) close to the crosshair
     let bestA = remote ? Math.max(.2, DIFF[diff].assist) : touchMode ? Math.max(.17, DIFF[diff].assist) : DIFF[diff].assist;
-    for (const e of enemies) {
-      const c = new T.Vector3(e.p.x, e.p.y + 1.1 * e.s, e.p.z), to = c.clone().sub(camPos), d = to.length();
+    for (const e of foes) {
+      const c = center(e, new T.Vector3()), to = c.clone().sub(camPos), d = to.length();
       if (d > 40) continue; to.normalize(); const a = Math.acos(Math.max(-1, Math.min(1, to.dot(camDir))));
       if (a < bestA) { const h = raycast(camPos, to, d); if (!h || h.t > d - .6) { bestA = a; best = e; bestT = d; } }
     }
   }
   gun.updateMatrixWorld(); muzzle.set(0, .01, -.55); gun.localToWorld(muzzle);
+  const client = net.role === 'client', a3 = v => [r2(v.x), r2(v.y), r2(v.z)];
   if (best) {
-    const end = new T.Vector3(best.p.x, best.p.y + 1.1 * best.s, best.p.z);
+    const end = center(best, new T.Vector3());
     if (bestT < maxT) end.copy(camPos).addScaledVector(camDir, bestT);
-    tracer(muzzle, end);
-    best.hp--; best.flash = .12; for (const m of best.mats) m.emissive.setHex(0x888888);
-    best.v.x += camDir.x * 4; best.v.z += camDir.z * 4; if (best.onGround && !best.boss) best.v.y = 3;
-    burst(end, [0xffffff, 0x6ff3ff], 4, 2.5, .07, .35); sfx.hit(); hitMark();
-    if (best.hp <= 0) killEnemy(best);
+    hitMark();
+    if (client) {
+      tracer(muzzle, end); burst(end, [0xffffff, 0x6ff3ff], 4, 2.5, .07, .35); sfx.hit();
+      sendHost({ t: 'shot', a: a3(muzzle), b: a3(end), d: a3(camDir), h: best.id, k: best.bot ? 1 : 0 });
+    } else { tracerAll(-1, muzzle, end); hitActor(player, best, camDir, end); }
   } else if (bh) {
-    const end = camPos.clone().addScaledVector(camDir, bh.t); tracer(muzzle, end);
-    const b = getM(bh.x, bh.y, bh.z);
-    if (b === BED || (BHP[b] || 2) >= 99 || bh.x <= 0 || bh.z <= 0 || bh.x >= W - 1 || bh.z >= D - 1 || bh.t > 20) { burst(end, [0x999999], 3, 1.5, .06, .3); return; }
-    const key = idx(bh.x, bh.y, bh.z), dmg = (blockDmg.get(key) || 0) + 1, cols = BCOL[b] || [0x888888];
-    if (dmg >= (BHP[b] || 2)) {
-      blockDmg.delete(key); setBlock(bh.x, bh.y, bh.z, AIR); sfx.brk();
-      burst(new T.Vector3(bh.x + .5, bh.y + .5, bh.z + .5), cols, 14, 4, .14, .9);
-    } else { blockDmg.set(key, dmg); sfx.crack(); burst(end, cols, 4, 2, .08, .5); }
-  } else tracer(muzzle, camPos.clone().addScaledVector(camDir, 45));
+    const end = camPos.clone().addScaledVector(camDir, bh.t);
+    if (client) {
+      tracer(muzzle, end);
+      if (breakable(bh.x, bh.y, bh.z, bh.t)) { const cols = BCOL[getM(bh.x, bh.y, bh.z)] || [0x888888]; burst(end, cols, 4, 2, .08, .5); sfx.crack(); sendHost({ t: 'shot', a: a3(muzzle), b: a3(end), x: bh.x, y: bh.y, z: bh.z }); }
+      else { burst(end, [0x999999], 3, 1.5, .06, .3); sendHost({ t: 'shot', a: a3(muzzle), b: a3(end) }); }
+    } else {
+      tracerAll(-1, muzzle, end);
+      if (breakable(bh.x, bh.y, bh.z, bh.t)) hitBlock(player, bh.x, bh.y, bh.z, end); else fx(-1, end, [0x999999], 3, 1.5, .06, .3);
+    }
+  } else {
+    const end = camPos.clone().addScaledVector(camDir, 45);
+    if (client) { tracer(muzzle, end); sendHost({ t: 'shot', a: a3(muzzle), b: a3(end) }); } else tracerAll(-1, muzzle, end);
+  }
+}
+// can a block go here? not inside a block, a player or a robot
+function canPlace(x, y, z) {
+  if (!inB(x, z) || y < 1 || y >= H - 1 || getM(x, y, z) !== AIR) return false;
+  const hits = b => x + 1 > b.p.x - b.hw && x < b.p.x + b.hw && z + 1 > b.p.z - b.hw && z < b.p.z + b.hw && y + 1 > b.p.y && y < b.p.y + b.h;
+  return !(players.some(pl => pl.alive && hits(pl)) || enemies.some(hits));
 }
 function placeBlock() {
   placeCd = .22; aimRay();
@@ -1309,20 +1580,21 @@ function placeBlock() {
     for (let k = 0; k < 3 && getM(x, y, z) !== AIR; k++) y++;
     while (y > 1 && getM(x, y - 1, z) === AIR) y--;
   } else { if (!h || h.t === 0) return; x = h.x + h.nx; y = h.y + h.ny; z = h.z + h.nz; }
-  if (!inB(x, z) || y < 1 || y >= H - 1 || getM(x, y, z) !== AIR) return;
-  const hits = b => x + 1 > b.p.x - b.hw && x < b.p.x + b.hw && z + 1 > b.p.z - b.hw && z < b.p.z + b.hw && y + 1 > b.p.y && y < b.p.y + b.h;
-  if (hits(player) || enemies.some(hits)) return;
-  setBlock(x, y, z, PLANK); sfx.place(); recoil = .5;
+  if (!canPlace(x, y, z)) return;
+  if (net.role === 'client') sendHost({ t: 'place', x, y, z }); else setBlock(x, y, z, PLANK);
+  sfx.place(); recoil = .5;
 }
 
 /* ---------------- per-frame update ---------------- */
-function update(dt) {
-  const dd = DIFF[diff];
+// you: look around, walk, blast and build (on every phone)
+function localUpdate(dt) {
+  if (!player.alive) { gun.visible = false; return; }
   // look with the right stick (with a little help near robots)
   aimRay();
+  const foes = foesOf(player.team);
   let near = null, nearA = .14;
-  for (const e of enemies) {
-    const to = tv.set(e.p.x, e.p.y + 1.1 * e.s, e.p.z).sub(camPos); const d = to.length(); if (d > 35) continue;
+  for (const e of foes) {
+    const to = center(e, tv); to.sub(camPos); const d = to.length(); if (d > 35) continue;
     to.normalize(); const a = Math.acos(Math.max(-1, Math.min(1, to.dot(camDir)))); if (a < nearA) { nearA = a; near = e; }
   }
   const curve = v => Math.sign(v) * Math.pow(Math.abs(v), 1.6);
@@ -1337,17 +1609,17 @@ function update(dt) {
   if (!remote) { if (held('ArrowUp')) player.pitch += 1.8 * dt; if (held('ArrowDown')) player.pitch -= 1.8 * dt; }
   if (remote) { // no second stick on a remote: aim up and down at the nearest robot in front automatically
     let tp = -.06, bestA = .5;
-    for (const e of enemies) {
+    for (const e of foes) {
       const tx = e.p.x - player.p.x, tz = e.p.z - player.p.z, hd = Math.hypot(tx, tz); if (hd > 32) continue;
       let da = Math.atan2(-tx, -tz) - player.yaw; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
-      if (da < bestA) { bestA = da; tp = Math.atan2(e.p.y + 1.1 * e.s - (player.p.y + EYE), hd); }
+      if (da < bestA) { bestA = da; tp = Math.atan2(center(e, tv).y - (player.p.y + EYE), hd); }
     }
     player.pitch += (tp - player.pitch) * Math.min(1, dt * 5);
   }
   if (near && (diff === 'easy' || remote) && (Math.abs(inp.lx) > .1 || Math.hypot(inp.mx, inp.mz) > .1 || tl || tr || ((remote || touchMode) && inp.fire))) { // soft pull towards the robot
     const tx = near.p.x - camPos.x, tz = near.p.z - camPos.z, targetYaw = Math.atan2(-tx, -tz);
     let dy = targetYaw - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); player.yaw += dy * Math.min(1, dt * (remote ? 3 : 2.2));
-    if (touchMode && !remote) { const tp = Math.atan2(near.p.y + 1.1 * near.s - camPos.y, Math.hypot(tx, tz)); player.pitch += (tp - player.pitch) * Math.min(1, dt * 1.8); }
+    if (touchMode && !remote) { const tp = Math.atan2(center(near, tv).y - camPos.y, Math.hypot(tx, tz)); player.pitch += (tp - player.pitch) * Math.min(1, dt * 1.8); }
   }
   player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch));
 
@@ -1359,35 +1631,67 @@ function update(dt) {
   player.v.x += (mx * speed - player.v.x) * k; player.v.z += (mz * speed - player.v.z) * k;
   if (inp.jump && player.onGround) { player.v.y = JUMP; sfx.jump(); }
   if (moveBody(player, dt, true)) { }
-  if (player.p.y < -3) spawnPlayer();
+  if (player.p.y < -3) { if (net.role === 'client') { const s = spawnSpot(player.team, 0); player.p.copy(s.p); player.v.set(0, 0, 0); } else spawnPl(player, 0); }
   bob += Math.hypot(player.v.x, player.v.z) * dt * 2.2 * (player.onGround ? 1 : 0);
 
   // act
   fireCd -= dt; placeCd -= dt;
   if (inp.fire && fireCd <= 0) shoot();
   if (inp.place && placeCd <= 0) placeBlock();
-
+}
+// friends' characters glide to where their phones say they are
+function animPeer(pl, dt) {
+  if (!pl.av) return;
+  const k = 1 - Math.exp(-dt * 14), ox = pl.p.x, oz = pl.p.z;
+  if (pl.p.distanceTo(pl.tp) > 4) pl.p.copy(pl.tp); else pl.p.lerp(pl.tp, k);
+  let dy = pl.tyaw - pl.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); pl.yaw += dy * k;
+  const moved = Math.hypot(pl.p.x - ox, pl.p.z - oz) / Math.max(dt, 1e-4);
+  pl.walk += moved * dt * 3; const sw = Math.sin(pl.walk) * Math.min(1, moved / 2) * .8;
+  const a = pl.av; a.legL.rotation.x = sw; a.legR.rotation.x = -sw; a.armL.rotation.x = -sw * .8;
+  a.head.rotation.x = pl.pitch * .6; a.g.position.copy(pl.p); a.g.rotation.y = pl.yaw; a.g.visible = pl.alive;
+}
+// the host runs the robots, their shots, hearts, waves and scores for everyone
+function hostSim(dt) {
+  const mp = net.role === 'host';
+  if (mp && net.mode === 'tvt') tvtHelpers(dt);
+  for (const e of enemies) navField(e.tgtTeam);
   updateNav(dt);
   updateEnemies(dt);
   updateShots(dt);
   updateHearts(dt);
-
-  // hearts slowly come back when you stay safe
-  player.inv -= dt; player.hurtT += dt;
-  if (player.hp < 10 && player.hurtT > 6) { player.regen += dt; if (player.regen > 2.5) { player.regen = 0; player.hp++; } } else player.regen = 0;
-
-  // waves
+  for (const pl of players) {
+    if (pl !== player) animPeer(pl, dt);
+    if (!pl.alive) {
+      if (net.over) continue;
+      pl.respawnT -= dt;
+      if (pl === player && Math.ceil(pl.respawnT) !== pl.shownT && pl.respawnT > 0) { pl.shownT = Math.ceil(pl.respawnT); banner('YOU ARE DOWN!', `Back in ${pl.shownT}...`, 1200); }
+      if (pl.respawnT <= 0) { spawnPl(pl, spreadIdx(pl)); if (pl === player) banner('GO!', '', 700); }
+      continue;
+    }
+    // hearts slowly come back when you stay safe
+    pl.inv -= dt; pl.hurtT += dt;
+    if (pl.hp < 10 && pl.hurtT > 6) { pl.regen += dt; if (pl.regen > 2.5) { pl.regen = 0; pl.hp++; } } else pl.regen = 0;
+  }
+  if (!mp || net.mode === 'coop') { if (!net.over) waves(dt); }
+  else if (!net.over) { for (const t of ['red', 'blue']) if (net.teamScore[t] >= net.goal) { mpWin(t); break; } }
+  if (net.over && net.winT > 0) { net.winT -= dt; if (net.winT <= 0) mpEndMatch(); }
+  for (const e of [...enemies]) if (e.hp <= 0) killEnemy(e);
+}
+function waves(dt) {
+  const np = Math.max(1, players.length), cap = Math.min(13, 7 + 3 * (np - 1));
   if (toSpawn > 0) {
     spawnT -= dt;
-    if (spawnT <= 0 && enemies.length < 7) {
-      const boss = bossDue && toSpawn === 1; if (boss) { bossDue = false; banner('BOSS BOT!', '', 1600); }
-      if (spawnEnemy(boss)) toSpawn--; spawnT = 1.1;
+    if (spawnT <= 0 && enemies.length < cap) {
+      const boss = bossDue && toSpawn === 1; if (boss) { bossDue = false; bannerAll('BOSS BOT!', '', 1600); }
+      if (spawnEnemy(boss)) toSpawn--; spawnT = 1.1 / (1 + .3 * (np - 1));
     }
   } else if (!enemies.length) {
-    if (betweenT === 0) { betweenT = 3.5; score += 50 * wave; banner('WAVE ' + wave + ' CLEAR!', '+' + (50 * wave) + ' bonus'); sfx.clear(); saveBest(); }
+    if (betweenT === 0) {
+      betweenT = 3.5; score += 50 * wave; bannerAll('WAVE ' + wave + ' CLEAR!', '+' + (50 * wave) + ' bonus'); sfxAll('clear'); saveBest();
+      for (const pl of players) if (!pl.alive) spawnPl(pl, spreadIdx(pl)); // everyone who was down comes back
+    }
     else { betweenT -= dt; if (betweenT <= 0) startWave(wave + 1); }
   }
-  for (const e of [...enemies]) if (e.hp <= 0) killEnemy(e);
 }
 function placeCamera(dt) {
   shake = Math.max(0, shake - dt);
@@ -1399,7 +1703,7 @@ function placeCamera(dt) {
   gun.rotation.x = recoil * .12;
   flashT -= dt; flash.visible = flashT > 0;
   // highlight the block you are looking at
-  aimRay(); const h = raycast(camPos, camDir, 6);
+  aimRay(); const h = player.alive ? raycast(camPos, camDir, 6) : null;
   if (h && h.t > 0) { outline.visible = true; outline.position.set(h.x + .5, h.y + .5, h.z + .5); } else outline.visible = false;
 }
 function menuCamera(dt) {
@@ -1415,13 +1719,433 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   pollPad();
-  if (state === 'play') { gun.visible = true; update(dt); if (state === 'play' || state === 'dead') placeCamera(dt); hud(); }
-  else if (state === 'menu') menuCamera(dt);
+  const mp = net.role !== 'solo' && net.inGame;
+  if (state === 'play' || (mp && (state === 'pause' || state === 'dead'))) {
+    if (state === 'play') { gun.visible = true; localUpdate(dt); }
+    if (net.role === 'client') clientSim(dt);
+    else if (state === 'play' || mp) hostSim(dt);
+    if (state === 'play' || state === 'dead') placeCamera(dt);
+    if (net.inGame || net.role === 'solo') hud();
+  }
+  else if (state === 'menu' || state === 'lobby') menuCamera(dt);
+  netTick(dt);
   updateParts(dt); updateSnow(dt);
   for (const t of tracers) if (t.t > 0) { t.t -= dt; t.m.material.opacity = Math.max(0, t.t / .09); if (t.t <= 0) t.m.visible = false; }
   clouds.position.x = (clouds.position.x + dt * .8) % 60;
   sun.position.set(camera.position.x + 60, camera.position.y + 70, camera.position.z - 50); sun.lookAt(camera.position);
   renderer.render(scene, camera);
+}
+
+/* ---------------- playing with friends on the same Wi-Fi ---------------- */
+// The Android app has a small built-in network helper (LanNet): one phone hosts, the others connect to it.
+// The host runs the robots and the score; every phone moves its own player and tells the host where it is.
+const LAN = window.__bbLan || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LanNet) || null;
+const lanCall = (fn, arg) => { try { return Promise.resolve(LAN[fn](arg || {})); } catch (e) { return Promise.reject(e); } };
+function sendTo(id, obj) { if (LAN) lanCall('send', { to: id, data: JSON.stringify(obj) }).catch(() => { }); }
+const sendAll = obj => sendTo(-1, obj);
+const sendHost = obj => sendTo(0, obj);
+const cleanName = n => String(n || '').replace(/[^\w .!?'-]/g, '').trim().slice(0, 12).toUpperCase() || 'PLAYER';
+function myName() { return cleanName($('mpName').value); }
+function saveName() { player.name = myName(); try { localStorage.setItem('blockbattle.name', player.name); } catch (e) { } }
+function showPanel(id) {
+  net.panel = id; for (const p of ['mpStart', 'mpFind', 'mpLobby']) $(p).classList.toggle('hide', p !== id);
+  setTimeout(() => { const b = [...$(id).querySelectorAll('button')].find(b => !b.disabled && !b.closest('.hide')); if (b) b.focus(); }, 30);
+}
+function openFriends() {
+  if (net.role !== 'solo') return;
+  state = 'lobby'; show('mp'); showPanel('mpStart');
+  if (!$('mpName').value) { let n = ''; try { n = localStorage.getItem('blockbattle.name') || ''; } catch (e) { } $('mpName').value = n || 'PLAYER'; }
+  $('mpHost').disabled = $('mpJoin').disabled = !LAN;
+  $('mpNote').textContent = LAN ? 'Tip: turn on Wi-Fi on every phone and join the same network (or one phone\'s hotspot). The game asks once to find nearby devices: tap Allow.'
+    : 'Playing with friends works in the Block Battle Android app (it can talk to other phones on the Wi-Fi). Get it from the Releases page on GitHub.';
+}
+let lanPerm = false;
+async function lanReady() {
+  if (!LAN) return false;
+  if (!net.listening) {
+    net.listening = true;
+    LAN.addListener('peer', d => onPeer(d)); LAN.addListener('msg', d => onMsg(d)); LAN.addListener('closed', () => onClosed()); LAN.addListener('found', d => onFound(d));
+  }
+  if (lanPerm) return true;
+  try { const r = await lanCall('permission'); if (r && r.granted === false) { toast('Allow "Nearby devices" for Block Battle in the phone\'s Settings, then try again.'); return false; } } catch (e) { }
+  lanPerm = true; return true;
+}
+function beacon() {
+  if (net.role !== 'host') return;
+  lanCall('beacon', { info: JSON.stringify({ n: player.name, m: net.mode, c: net.roster.length, g: net.inGame ? 1 : 0 }) }).catch(() => { });
+}
+async function mpHost() {
+  saveName(); if (!(await lanReady())) return;
+  try { const r = await lanCall('host'); net.ips = (r && r.ips) || []; } catch (e) { toast('Could not start a game on this phone. Is Wi-Fi on?'); return; }
+  net.role = 'host'; net.id = 0; player.id = 0; net.nextId = 1; net.inGame = false; net.mode = net.mode || 'coop';
+  net.roster = [{ id: 0, name: player.name, team: 'red' }];
+  showPanel('mpLobby'); broadcastLobby();
+}
+async function mpFind() {
+  saveName(); if (!(await lanReady())) return;
+  net.found.clear(); renderFound(); showPanel('mpFind'); $('mpIp').value = '';
+  lanCall('discover', { on: true }).catch(() => { });
+}
+async function joinIp(ip) {
+  ip = String(ip || '').trim();
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { toast('Type the number shown on the host\'s screen, like 192.168.1.20'); return; }
+  lanCall('discover', { on: false }).catch(() => { });
+  $('mpFindTxt').textContent = 'Joining ' + ip + '...';
+  try { await lanCall('join', { ip }); } catch (e) { $('mpFindTxt').textContent = 'Looking for games on this Wi-Fi...'; toast('Could not reach that game. Are both phones on the same Wi-Fi?'); lanCall('discover', { on: true }).catch(() => { }); return; }
+  net.role = 'client'; net.id = -1; net.inGame = false; net.roster = []; net.hostName = ''; net.silent = 0;
+  sendHost({ t: 'hello', name: player.name, v: 1 });
+  showPanel('mpLobby'); renderLobby();
+}
+const joinTyped = () => joinIp($('mpIp').value);
+function renderFound() {
+  const list = $('mpList'); list.textContent = '';
+  const now = performance.now();
+  for (const [ip, g] of net.found) {
+    if (now - g.t > 5000) { net.found.delete(ip); continue; }
+    const b = document.createElement('button'); b.className = 'btn game';
+    b.textContent = `${g.n}'s game · ${g.m === 'tvt' ? 'TEAM VS TEAM' : 'TEAM VS BOTS'} · ${g.c} ${g.c === 1 ? 'player' : 'players'}${g.g ? ' · playing now' : ''}`;
+    b.addEventListener('click', () => joinIp(ip)); list.appendChild(b);
+  }
+  $('mpFindTxt').textContent = net.found.size ? 'Tap a game to join it:' : 'Looking for games on this Wi-Fi...';
+}
+function onFound(d) {
+  if (net.role !== 'solo' || net.panel !== 'mpFind' || !d || !d.ip) return;
+  let g = {}; try { g = JSON.parse(d.info); } catch (e) { return; }
+  const fresh = !net.found.has(d.ip);
+  const old = net.found.get(d.ip), now = { n: cleanName(g.n), m: g.m === 'tvt' ? 'tvt' : 'coop', c: Math.max(1, Math.min(99, +g.c || 1)), g: !!g.g, t: performance.now() };
+  net.found.set(d.ip, now);
+  if (fresh || old.n !== now.n || old.m !== now.m || old.c !== now.c || old.g !== now.g) renderFound();
+}
+// leave multiplayer completely and go back to the main menu
+function leaveMp(msg) {
+  lanCall('stop').catch(() => { });
+  const wasGame = net.inGame;
+  net.role = 'solo'; net.inGame = false; net.over = false; net.roster = []; net.events = []; net.found.clear();
+  clearActors(); removePeers(); player.id = 0; player.team = 'you'; player.alive = true; player.hp = 10;
+  if (wasGame) loadMap(mapI);
+  state = 'menu'; show('menu'); if (document.pointerLockElement) document.exitPointerLock();
+  if (msg) toast(msg);
+}
+function mpBack() {
+  if (net.panel === 'mpFind' && net.role === 'solo') { lanCall('discover', { on: false }).catch(() => { }); showPanel('mpStart'); return; }
+  if (net.panel === 'mpStart' && net.role === 'solo') { state = 'menu'; show('menu'); return; }
+  leaveMp(); openFriends();
+}
+/* ----- lobby ----- */
+function teamCount(t) { return net.roster.filter(r => r.team === t).length; }
+function broadcastLobby() {
+  if (net.role !== 'host') return;
+  sendAll({ t: 'lobby', roster: net.roster, mode: net.mode, map: mapI, diff, helpers: net.helpers, host: player.name, g: net.inGame ? 1 : 0 });
+  renderLobby(); beacon();
+}
+function renderLobby() {
+  const host = net.role === 'host', tvt = net.mode === 'tvt';
+  $('mpInfo').textContent = host
+    ? (net.ips.length ? `Friends tap JOIN A GAME and pick ${player.name}'s game, or type ${net.ips.join(' or ')}` : 'Friends tap JOIN A GAME and pick your game.')
+    : net.hostName ? `You are in ${net.hostName}'s game. Waiting for ${net.hostName} to start...` : 'Joining...';
+  $('mpCoop').setAttribute('aria-pressed', !tvt); $('mpTvt').setAttribute('aria-pressed', tvt);
+  $('mpEasy').setAttribute('aria-pressed', diff === 'easy'); $('mpNorm').setAttribute('aria-pressed', diff === 'normal');
+  $('mpHelp').classList.toggle('hide', !tvt); $('mpHelp').setAttribute('aria-pressed', net.helpers); $('mpHelp').textContent = 'ROBOT HELPERS: ' + (net.helpers ? 'ON' : 'OFF');
+  $('mpMName').textContent = MAP.name;
+  for (const id of ['mpCoop', 'mpTvt', 'mpEasy', 'mpNorm', 'mpHelp', 'mpMPrev', 'mpMNext']) $(id).disabled = !host;
+  $('mpGoGame').classList.toggle('hide', !host); $('mpTeam').classList.toggle('hide', !tvt || (!host && net.id < 0));
+  $('mpTip').textContent = tvt ? `Red team against blue team. First team to ${net.helpers ? 20 : 10} points wins. ${host ? 'Tap a name to move that player to the other team.' : ''}`
+    : 'Everyone is on one team against waves of robots. If you run out of hearts, you are back in a few seconds.';
+  const box = $('mpPlayers'); box.textContent = '';
+  const col = (title, color, list) => {
+    const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = title; h.style.color = color; d.appendChild(h);
+    for (const r of list) {
+      const b = document.createElement('button'); b.textContent = (r.id === net.id ? '> ' : '') + r.name + (r.id === 0 ? ' (HOST)' : '');
+      b.disabled = !(host && tvt); b.addEventListener('click', () => { if (net.role === 'host') { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } });
+      d.appendChild(b);
+    }
+    box.appendChild(d);
+  };
+  if (tvt) { col('RED TEAM', '#ff8a80', net.roster.filter(r => r.team === 'red')); col('BLUE TEAM', '#8ab4ff', net.roster.filter(r => r.team === 'blue')); }
+  else col(`PLAYERS (${net.roster.length})`, '#ffcf2e', net.roster);
+}
+function lobbySet(fn) { if (net.role !== 'host' || net.inGame) return; fn(); broadcastLobby(); }
+$('mpHost').addEventListener('click', () => mpHost());
+$('mpJoin').addEventListener('click', () => mpFind());
+$('mpBack').addEventListener('click', () => mpBack());
+$('mpBack2').addEventListener('click', () => mpBack());
+$('mpGo').addEventListener('click', () => joinTyped());
+$('mpLeave').addEventListener('click', () => mpBack());
+$('mpCoop').addEventListener('click', () => lobbySet(() => { net.mode = 'coop'; }));
+$('mpTvt').addEventListener('click', () => lobbySet(() => { net.mode = 'tvt'; }));
+$('mpEasy').addEventListener('click', () => lobbySet(() => setDiff('easy')));
+$('mpNorm').addEventListener('click', () => lobbySet(() => setDiff('normal')));
+$('mpHelp').addEventListener('click', () => lobbySet(() => { net.helpers = !net.helpers; }));
+$('mpMPrev').addEventListener('click', () => lobbySet(() => loadMap(mapI - 1)));
+$('mpMNext').addEventListener('click', () => lobbySet(() => loadMap(mapI + 1)));
+$('mpGoGame').addEventListener('click', () => mpStartGame());
+$('mpTeam').addEventListener('click', () => {
+  if (net.role === 'host') { const r = net.roster.find(r => r.id === 0); if (r) { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } }
+  else if (net.role === 'client') sendHost({ t: 'team' });
+});
+/* ----- starting and ending a game ----- */
+function peerTeam(r) { return net.mode === 'tvt' ? r.team : 'you'; }
+function makePeer(id, name, team) {
+  const pl = { id, name, team, local: false, p: new T.Vector3(), v: new T.Vector3(), tp: new T.Vector3(), hw: .3, h: 1.75, s: 1, yaw: 0, tyaw: 0, pitch: 0,
+    hp: 10, inv: 0, hurtT: 9, regen: 0, alive: true, respawnT: 0, kills: 0, rsN: 0, walk: 0, av: null, lookKey: '' };
+  setPeerLook(pl); return pl;
+}
+function setPeerLook(pl) {
+  if (pl.av) scene.remove(pl.av.g);
+  pl.av = makeAvatar(pl.name, peerColor(pl)); pl.lookKey = pl.team + '|' + pl.name; pl.av.g.position.copy(pl.p); scene.add(pl.av.g);
+}
+function startMsg(pl, packed) {
+  return { t: 'start', mode: net.mode, map: mapI, diff, helpers: net.helpers, goal: net.goal, blocks: packed, wave, score, ts: [net.teamScore.red, net.teamScore.blue],
+    me: { team: pl.team, x: r2(pl.p.x), y: r2(pl.p.y), z: r2(pl.p.z), yaw: r2(pl.yaw), rs: pl.rsN },
+    hearts: hearts.map(h => [h.id, r2(h.m.position.x), r2(h.base), r2(h.m.position.z), Math.round(h.life)]) };
+}
+function mpStartGame() {
+  if (net.role !== 'host' || net.inGame) return;
+  wakeAudio(); loadMap(mapI); blockDmg.clear(); clearActors(); removePeers();
+  net.inGame = true; net.over = false; net.winT = 0; net.events = []; net.teamScore = { red: 0, blue: 0 }; net.goal = net.helpers ? 20 : 10; net.helperT = { red: 0, blue: 0 };
+  score = 0; wave = 0; toSpawn = 0; bossDue = false;
+  const me = net.roster.find(r => r.id === 0); player.team = peerTeam(me || { team: 'red' }); player.kills = 0; player.name = me ? me.name : player.name;
+  for (const r of net.roster) if (r.id !== 0) players.push(makePeer(r.id, r.name, peerTeam(r)));
+  for (const pl of players) spawnPl(pl, spreadIdx(pl));
+  const packed = packWorld();
+  for (const pl of players) if (pl !== player) sendTo(pl.id, startMsg(pl, packed));
+  net.events = [];
+  state = 'play'; show(null); hudCache = ''; maybeLock();
+  if (net.mode === 'coop') startWave(1);
+  else { bannerAll('TEAM VS TEAM', `First team to ${net.goal} points wins!`, 2600); sfxAll('wave'); }
+  broadcastLobby();
+}
+function addLatePeer(r) {
+  if (players.some(p => p.id === r.id)) return;
+  const pl = makePeer(r.id, r.name, peerTeam(r)); players.push(pl); spawnPl(pl, spreadIdx(pl));
+  sendTo(r.id, startMsg(pl, packWorld()));
+  toastAll(`${r.name} joined the game!`);
+}
+function retryMP() {
+  if (net.role !== 'host' || !net.over) return;
+  net.over = false; clearActors(); ev('retry');
+  for (const pl of players) spawnPl(pl, spreadIdx(pl));
+  state = 'play'; show(null); hudCache = ''; maybeLock(); startWave(Math.max(1, wave));
+}
+function mpGameOver() { if (net.over) return; net.over = true; saveBest(); ev('over', wave, score); showOver(); }
+function mpWin(team) {
+  net.over = true; net.winT = 7;
+  const top = [...players].sort((a, b) => b.kills - a.kills)[0];
+  bannerAll(team === 'red' ? 'RED TEAM WINS!' : 'BLUE TEAM WINS!', top && top.kills ? `Top blaster: ${top.name} (${top.kills})` : '', 6500); sfxAll('clear');
+}
+function mpEndMatch() {
+  if (net.role !== 'host') return;
+  sendAll({ t: 'end' }); endMatchLocal(); broadcastLobby();
+}
+function endMatchLocal() {
+  net.inGame = false; net.over = false; net.events = []; saveBest(); clearActors(); removePeers();
+  player.alive = true; player.hp = 10; player.team = 'you';
+  state = 'lobby'; show('mp'); showPanel('mpLobby'); renderLobby(); if (document.pointerLockElement) document.exitPointerLock();
+}
+/* ----- messages ----- */
+function onPeer(d) {
+  if (net.role !== 'host' || !d) return;
+  if (d.ev === 'leave') {
+    const r = net.roster.find(r => r.id === d.id); net.roster = net.roster.filter(r => r.id !== d.id);
+    const pl = players.find(p => p.id === d.id);
+    if (pl) { if (pl.av) scene.remove(pl.av.g); players = players.filter(p => p !== pl); }
+    if (r) { if (net.inGame) toastAll(`${r.name} left the game`); broadcastLobby(); }
+    if (net.inGame && net.mode === 'coop' && !net.over && !alivePl().length) mpGameOver();
+  }
+}
+function onClosed() { if (net.role === 'client') leaveMp('The game has ended: the host left.'); }
+function onMsg(d) {
+  if (!d || typeof d.data !== 'string') return;
+  let m; try { m = JSON.parse(d.data); } catch (e) { return; }
+  if (!m || typeof m !== 'object') return;
+  if (net.role === 'host') { const r = net.roster.find(r => r.id === d.from); if (r) r.silent = 0; hostMsg(d.from, m); }
+  else if (net.role === 'client') { net.silent = 0; clientMsg(m); }
+}
+const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
+const vec = a => new T.Vector3(num(a && a[0], -10, W + 10), num(a && a[1], -10, H + 10), num(a && a[2], -10, D + 10));
+function hostMsg(from, m) {
+  const pl = players.find(p => p.id === from);
+  switch (m.t) {
+    case 'hello': {
+      if (net.roster.some(r => r.id === from)) return;
+      const r = { id: from, name: cleanName(m.name), team: teamCount('red') <= teamCount('blue') ? 'red' : 'blue' };
+      net.roster.push(r); sendTo(from, { t: 'welcome', id: from });
+      broadcastLobby(); if (net.inGame) addLatePeer(r); else toast(`${r.name} joined!`);
+      return;
+    }
+    case 'team': { if (net.inGame) return; const r = net.roster.find(r => r.id === from); if (r) { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } return; }
+  }
+  if (!pl || !net.inGame) return;
+  switch (m.t) {
+    case 'st': // where a friend is
+      if (m.rs !== pl.rsN || !pl.alive) return;
+      pl.tp.copy(vec(m.p)); pl.tyaw = num(m.y, -1e4, 1e4); pl.pitch = num(m.pi, -1.6, 1.6);
+      if (pl.tp.y < -3) spawnPl(pl, spreadIdx(pl));
+      break;
+    case 'shot': { // a friend fired their blaster
+      if (!pl.alive) return;
+      const a = vec(m.a), b = vec(m.b); tracerAll(pl.id, a, b);
+      if (m.h !== undefined) {
+        const tgt = m.k ? enemies.find(e => e.id === m.h) : players.find(p => p.id === m.h);
+        const dir = b.clone().sub(a).normalize();
+        if (tgt && (tgt.bot ? tgt.hp > 0 : tgt.alive)) hitActor(pl, tgt, dir, b);
+      } else if (m.x !== undefined) hitBlock(pl, num(m.x, 0, W - 1) | 0, num(m.y, 0, H - 1) | 0, num(m.z, 0, D - 1) | 0, b);
+      break;
+    }
+    case 'place': { // a friend built a block
+      if (!pl.alive) return;
+      const x = num(m.x, 0, W - 1) | 0, y = num(m.y, 0, H - 1) | 0, z = num(m.z, 0, D - 1) | 0;
+      if (Math.hypot(x + .5 - pl.p.x, z + .5 - pl.p.z) < 8 && canPlace(x, y, z)) setBlock(x, y, z, PLANK);
+      break;
+    }
+  }
+}
+function clientMsg(m) {
+  switch (m.t) {
+    case 'welcome': net.id = player.id = +m.id; renderLobby(); break;
+    case 'lobby': {
+      net.roster = Array.isArray(m.roster) ? m.roster.map(r => ({ id: +r.id, name: cleanName(r.name), team: r.team === 'blue' ? 'blue' : 'red' })) : [];
+      net.names = {}; for (const r of net.roster) net.names[r.id] = r.name;
+      net.hostName = cleanName(m.host); net.helpers = !!m.helpers;
+      if (!net.inGame) {
+        net.mode = m.mode === 'tvt' ? 'tvt' : 'coop'; setDiff(m.diff === 'normal' ? 'normal' : 'easy');
+        const mi = num(m.map, 0, MAPS.length - 1) | 0; if (mi !== mapI) loadMap(mi);
+        renderLobby();
+      } else for (const pl of players) if (pl !== player && net.names[pl.id] && net.names[pl.id] !== pl.name) { pl.name = net.names[pl.id]; setPeerLook(pl); }
+      break;
+    }
+    case 'start': startMatchClient(m); break;
+    case 'snap': if (net.inGame) applySnap(m); break;
+    case 'end': if (net.inGame) endMatchLocal(); break;
+  }
+}
+function startMatchClient(m) {
+  lanCall('discover', { on: false }).catch(() => { });
+  net.inGame = true; net.over = false; net.mode = m.mode === 'tvt' ? 'tvt' : 'coop'; net.helpers = !!m.helpers; net.goal = num(m.goal, 1, 999) | 0;
+  setDiff(m.diff === 'normal' ? 'normal' : 'easy');
+  clearActors(); removePeers(); loadMap(num(m.map, 0, MAPS.length - 1) | 0, Array.isArray(m.blocks) ? m.blocks : null);
+  const me = m.me || {};
+  player.team = me.team === 'red' || me.team === 'blue' ? me.team : 'you';
+  player.p.copy(vec([me.x, me.y, me.z])); player.v.set(0, 0, 0); player.yaw = num(me.yaw, -10, 10); player.pitch = 0;
+  player.hp = 10; player.alive = true; player.rsN = +me.rs || 0; player.kills = 0; player.inv = 0;
+  wave = +m.wave || 0; score = +m.score || 0; net.teamScore = { red: +(m.ts && m.ts[0]) || 0, blue: +(m.ts && m.ts[1]) || 0 }; net.alive = 0;
+  if (Array.isArray(m.hearts)) for (const h of m.hearts) heartAt(h[0], num(h[1], 0, W), num(h[2], 0, H), num(h[3], 0, D), num(h[4], 0, 25));
+  state = 'play'; show(null); hudCache = ''; maybeLock();
+}
+// the host's update: where everyone and every robot is, plus what just happened
+function applySnap(m) {
+  if (Array.isArray(m.ev)) for (const e of m.ev) { try { applyEv(e); } catch (er) { } }
+  wave = +m.w || 0; net.alive = +m.a || 0; score = +m.s || 0;
+  if (Array.isArray(m.ts)) { net.teamScore.red = +m.ts[0] || 0; net.teamScore.blue = +m.ts[1] || 0; }
+  const seen = new Set([player]);
+  for (const row of (Array.isArray(m.pl) ? m.pl : [])) {
+    const [id, x, y, z, yaw, pitch, hp, alive, ti, kills] = row;
+    if (id === net.id) { player.hp = num(hp, 0, 10); player.alive = !!alive; player.kills = +kills || 0; continue; }
+    const team = TEAMS[ti] || 'you';
+    let pl = players.find(p => p.id === id);
+    if (!pl) { pl = makePeer(id, net.names[id] || 'FRIEND', team); pl.p.copy(vec([x, y, z])); players.push(pl); }
+    if (pl.team !== team) { pl.team = team; setPeerLook(pl); }
+    pl.tp.copy(vec([x, y, z])); pl.tyaw = num(yaw, -1e4, 1e4); pl.pitch = num(pitch, -1.6, 1.6); pl.hp = num(hp, 0, 10); pl.alive = !!alive; pl.kills = +kills || 0;
+    seen.add(pl);
+  }
+  for (const pl of players) if (!seen.has(pl)) { if (pl.av) scene.remove(pl.av.g); }
+  players = players.filter(p => seen.has(p));
+  const live = new Set();
+  for (const row of (Array.isArray(m.bt) ? m.bt : [])) {
+    const [id, x, y, z, ry, boss, ti, flash, aim] = row;
+    let e = enemies.find(o => o.id === id);
+    if (!e) {
+      const team = TEAMS[ti] || 'bot', bot = makeBot(!!boss, team);
+      e = Object.assign(bot, { id, bot: true, team, boss: !!boss, hp: 1, p: vec([x, y, z]), tp: vec([x, y, z]), v: new T.Vector3(), hw: .34 * bot.s, h: 1.95 * bot.s, ry: +ry || 0, walk: 0, aim: 0, flash: 0 });
+      e.g.position.copy(e.p); e.g.rotation.y = e.ry; scene.add(e.g); enemies.push(e);
+    }
+    e.tp.copy(vec([x, y, z])); e.ry = +ry || 0; e.aim = aim; if (flash && e.flash <= 0) { e.flash = .12; for (const mm of e.mats) mm.emissive.setHex(0x888888); }
+    live.add(e);
+  }
+  for (const e of enemies) if (!live.has(e)) scene.remove(e.g);
+  enemies = enemies.filter(e => live.has(e));
+}
+function applyEv(e) {
+  const [k] = e, V = (a, b, c) => vec([a, b, c]);
+  switch (k) {
+    case 'blk': setBlock(e[1] | 0, e[2] | 0, e[3] | 0, num(e[4], 0, 26) | 0); break;
+    case 'bu': if (e[1] !== net.id) { burst(V(e[2], e[3], e[4]), Array.isArray(e[5]) ? e[5] : [0xffffff], num(e[6], 0, 90) | 0, num(e[7], 0, 12), num(e[8], 0, .5), num(e[9], 0, 3)); if (e[10] && typeof sfx[e[10]] === 'function' && e[10] !== 'zap') sfx[e[10]](); } break;
+    case 'tr': if (e[1] !== net.id) { tracer(V(e[2], e[3], e[4]), V(e[5], e[6], e[7])); } break;
+    case 'sh': shots.push({ id: e[1], m: shotMesh(V(e[2], e[3], e[4])), v: new T.Vector3(num(e[5], -30, 30), num(e[6], -30, 30), num(e[7], -30, 30)), life: 5 }); break;
+    case 'shx': { const i = shots.findIndex(s => s.id === e[1]); if (i >= 0) { scene.remove(shots[i].m); shots.splice(i, 1); } break; }
+    case 'zap': zapAt(V(e[1], e[2], e[3])); break;
+    case 'ban': banner(String(e[1]), String(e[2] || ''), num(e[3], 300, 9000)); break;
+    case 'toast': toast(String(e[1])); break;
+    case 'sfx': if (typeof sfx[e[1]] === 'function' && e[1] !== 'zap') sfx[e[1]](); break;
+    case 'ht': heartAt(e[1], num(e[2], 0, W), num(e[3], 0, H), num(e[4], 0, D)); break;
+    case 'htx': { const i = hearts.findIndex(h => h.id === e[1]); if (i >= 0) removeHeart(i); break; }
+    case 'hp+': if (e[1] === net.id) { sfx.heart(); toast('+3 hearts!'); } break;
+    case 'hurt': if (e[1] === net.id) hurtFx(); break;
+    case 'down': if (e[1] === net.id) { player.alive = false; player.respawnT = num(e[2], 0, 30); player.shownT = 0; } break;
+    case 'rs': {
+      const p = V(e[2], e[3], e[4]);
+      if (e[1] === net.id) { player.p.copy(p); player.v.set(0, 0, 0); player.yaw = num(e[5], -10, 10); player.pitch = 0; player.alive = true; player.hp = 10; player.rsN = +e[6] || 0; if (state === 'play') banner('GO!', '', 700); }
+      else { const pl = players.find(o => o.id === e[1]); if (pl) { pl.p.copy(p); pl.tp.copy(p); pl.alive = true; } }
+      break;
+    }
+    case 'over': if (state !== 'dead') showOver(); break;
+    case 'retry': state = 'play'; show(null); hudCache = ''; maybeLock(); break;
+  }
+}
+// a joined phone: smooth out everyone else's movement, move robot shots, count down when you are down
+function clientSim(dt) {
+  const k = 1 - Math.exp(-dt * 14);
+  for (const e of enemies) {
+    const ox = e.p.x, oz = e.p.z;
+    if (e.p.distanceTo(e.tp) > 5) e.p.copy(e.tp); else e.p.lerp(e.tp, k);
+    let d = e.ry - e.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); e.g.rotation.y += d * k;
+    const moved = Math.hypot(e.p.x - ox, e.p.z - oz) / Math.max(dt, 1e-4);
+    e.walk += moved * dt * 3.2; const sw = Math.sin(e.walk) * Math.min(1, moved / 2) * .7;
+    e.legL.rotation.x = sw; e.legR.rotation.x = -sw; e.armL.rotation.x = -sw * .8;
+    e.armR.rotation.x += ((e.aim ? -Math.PI / 2 : sw * .8) - e.armR.rotation.x) * Math.min(1, dt * 10);
+    e.g.position.copy(e.p);
+    if (e.flash > 0) { e.flash -= dt; if (e.flash <= 0) for (const mm of e.mats) mm.emissive.setHex(0); }
+  }
+  for (const pl of players) if (pl !== player) animPeer(pl, dt);
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i]; s.life -= dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += dt * 6; s.m.rotation.y += dt * 4;
+    const q = s.m.position; let gone = s.life <= 0;
+    if (!gone && getM(Math.floor(q.x), Math.floor(q.y), Math.floor(q.z)) !== AIR) { burst(q, [0xffc04a, 0xff7a1a], 5, 2, .08, .4); gone = true; }
+    if (gone) { scene.remove(s.m); shots.splice(i, 1); }
+  }
+  updateHearts(dt, false);
+  if (!player.alive && !net.over) {
+    player.respawnT = Math.max(0, (player.respawnT || 0) - dt);
+    const n = Math.ceil(player.respawnT); if (n > 0 && n !== player.shownT) { player.shownT = n; banner('YOU ARE DOWN!', `Back in ${n}...`, 1200); }
+  }
+}
+function netTick(dt) {
+  if (net.role === 'host' && net.inGame) {
+    net.sendT -= dt;
+    if (net.sendT <= 0) {
+      net.sendT = 1 / 15;
+      if (players.length > 1) sendAll({
+        t: 'snap', w: wave, a: enemies.length + toSpawn, s: score, ts: [net.teamScore.red, net.teamScore.blue],
+        pl: players.map(p => [p.id, r2(p.p.x), r2(p.p.y), r2(p.p.z), r2(p.yaw), r2(p.pitch), p.hp, p.alive ? 1 : 0, TEAMS.indexOf(p.team), p.kills]),
+        bt: enemies.map(e => [e.id, r2(e.p.x), r2(e.p.y), r2(e.p.z), r2(e.g.rotation.y), e.boss ? 1 : 0, TEAMS.indexOf(e.team), e.flash > 0 ? 1 : 0, e.aimT > 0 ? 1 : 0]),
+        ev: net.events,
+      });
+      net.events = [];
+    }
+  }
+  if (net.role === 'client' && net.inGame && player.alive) {
+    net.stT -= dt;
+    if (net.stT <= 0) { net.stT = 1 / 15; sendHost({ t: 'st', p: [r2(player.p.x), r2(player.p.y), r2(player.p.z)], y: r2(player.yaw), pi: r2(player.pitch), rs: player.rsN }); }
+  }
+  if (state === 'lobby' && net.panel === 'mpFind' && net.role === 'solo') { net.findT -= dt; if (net.findT <= 0) { net.findT = 1; renderFound(); } }
+  // a phone that left the Wi-Fi without saying goodbye: drop it after a while (time only counts while this phone is running the game)
+  if (net.role === 'host') {
+    net.pingT -= dt; if (net.pingT <= 0) { net.pingT = 2; if (!net.inGame) sendAll({ t: 'ping' }); }
+    for (const r of net.roster) if (r.id !== 0) { r.silent = (r.silent || 0) + dt; if (r.silent > 12) { r.silent = -1e9; lanCall('kick', { id: r.id }).catch(() => { }); } }
+  } else if (net.role === 'client') {
+    net.pingT -= dt; if (net.pingT <= 0) { net.pingT = 2; sendHost({ t: 'ping' }); }
+    net.silent += dt; if (net.silent > 10) leaveMp('Lost the connection to the host. Check that both phones are on the same Wi-Fi.');
+  }
 }
 
 function boot(d) {
@@ -1433,12 +2157,14 @@ function boot(d) {
 const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
 if (capApp) {
   capApp.addListener('backButton', () => {
-    if (state === 'play') pause(); else if (state === 'pause') resume(); else if (state === 'dead') toMenu(); else capApp.exitApp();
+    if (state === 'play') pause(); else if (state === 'pause') resume(); else if (state === 'dead') { if (net.role === 'solo') toMenu(); }
+    else if (state === 'lobby') mpBack(); else capApp.exitApp();
   });
   capApp.addListener('pause', () => { if (state === 'play') pause(); });
 }
 // test hook, only with ?bbtest in the address
-if (/[?&]bbtest/.test(location.search)) window.__bb = { loadMap, MAPS, buildNav, standY, idx, nav: () => navDist, map: () => MAP, player, enemies: () => enemies, top: false, W, D, H };
+if (/[?&]bbtest/.test(location.search)) window.__bb = { loadMap, MAPS, buildNav, navField, navs, standY, idx, map: () => MAP, player, enemies: () => enemies, top: false, W, D, H,
+  net, canPlace, damage: pl => damagePlayer(pl, 1, -1, "bot"), players: () => players, shots: () => shots, hearts: () => hearts, st: () => state, inp, tin, blocks, getM, setBlock, startGame, openFriends, mpHost, mpFind, joinIp, mpStartGame, mpEndMatch, leaveMp, retryMP, $, setDiff, wave: () => wave, score: () => score, frame: n => frame(n), sc: () => ({ wave, score, toSpawn }) };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ best }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
