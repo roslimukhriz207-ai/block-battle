@@ -21,19 +21,21 @@ the robots come from their base at the other end and find their way through door
 | Snow Fort | stone fort on snowy hills with four gates, walls and stairs to climb, corner towers and falling snow |
 | Old Village | cobbled streets, tiled roofs, a church bell tower, market stalls and a fountain in the square |
 
-## Play with friends (same Wi-Fi)
+## Play with friends
 
-In the Android app, tap **PLAY WITH FRIENDS** on the menu (controller: Y).
+Tap **PLAY WITH FRIENDS** on the menu (controller: Y). It works in the Android app and in the browser version,
+and app and browser players can be in the same game.
 
-1. Put every phone on the same Wi-Fi (or on one phone's hotspot).
-2. One phone taps **HOST A GAME**. It picks the game: **TEAM VS BOTS** (everyone together against the robot waves)
+1. One player taps **HOST A GAME** and picks the game: **TEAM VS BOTS** (everyone together against the robot waves)
    or **TEAM VS TEAM** (red against blue, first team to 10 points wins; switch on ROBOT HELPERS for two robots on each team).
-3. The other phones tap **JOIN A GAME** and tap the host's game in the list. If it doesn't show up,
-   type the number shown on the host's screen (like `192.168.1.20`).
-4. The host taps **START**. Friends can also join a game that has already started.
+   The host's screen shows a 4-letter **game code**.
+2. The others tap **JOIN A GAME**:
+   - in a browser, type the game code (this needs internet on every device);
+   - in the app on the same Wi-Fi, tap the host's game in the list (no internet needed), or type the game code.
+3. The host taps **START**. Friends can also join a game that has already started.
 
-On Android 17 and newer the phone asks once to allow *Nearby devices*: tap **Allow**, or the phones can't find each other.
-The browser version can't host or join (browsers can't talk to other phones directly), so use the app for this.
+On Android 17 and newer the app asks once to allow *Nearby devices*: tap **Allow**, or the phones can't find each other on the Wi-Fi.
+Game codes use the free [PeerJS](https://peerjs.com/) service to connect devices; the game itself then goes directly between them.
 
 ## Install on an Android phone
 
@@ -82,5 +84,6 @@ A Bluetooth game controller paired with the phone also works inside the app.
 ## Credits
 
 - [three.js](https://threejs.org/) r128, MIT licence.
+- [PeerJS](https://peerjs.com/) 1.5.5, MIT licence (`web/peerjs-LICENSE.txt`), for game codes.
 - [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) font by CodeMan38, SIL Open Font Licence 1.1.
 - All textures, robots, sounds and the icon are drawn in code for this game.
