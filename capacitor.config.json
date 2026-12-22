@@ -1,6 +1,6 @@
 {
   "appId": "io.github.roslimukhriz207ai.blockbattle",
-  "appName": "Block Battle",
+  "appName": "Perang Robot Kotak",
   "webDir": "web",
   "android": {
     "backgroundColor": "#8ccaff"

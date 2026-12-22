@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * Same-Wi-Fi networking for Block Battle, in plain Java so it can be tested off the phone.
+ * Same-Wi-Fi networking for Perang Robot Kotak (first called Block Battle), in plain Java so it can be tested off the phone.
  * One phone hosts: it listens for friends on a TCP port and shouts "a game is here" on a UDP port once a second.
  * The other phones listen for that shout, then connect. Messages are lines of text (JSON from the game).
  */
@@ -45,6 +45,7 @@ public class LanCore {
 
     public static final int TCP_PORT = 47800;
     public static final int UDP_PORT = 47801;
+    // Kept from the game's old name on purpose, so older and newer versions still find each other on the Wi-Fi.
     private static final String BEACON = "BLOCKBATTLE1 ";
     private static final String STOP = "\u0000stop";
 

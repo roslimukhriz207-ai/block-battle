@@ -1,12 +1,12 @@
-<p align="center"><img src="docs/icon.png" width="96" alt="Block Battle icon"></p>
+<p align="center"><img src="docs/icon.png" width="96" alt="Perang Robot Kotak icon"></p>
 
-# Block Battle
+# Perang Robot Kotak
 
 A blocky first-person game: walk around a pixel-art block world, blast waves of cartoon robots
 (they burst into little cubes) and stack blocks to build cover. Every 5th wave brings a boss robot.
 Made to be friendly for young players: easy mode, slow robot shots you can dodge, aim help and hearts that refill.
 
-![Block Battle screenshot](docs/screenshot.png)
+![Perang Robot Kotak screenshot](docs/screenshot.png)
 
 ## Maps
 
@@ -37,13 +37,15 @@ The browser version can't host or join (browsers can't talk to other phones dire
 
 ## Install on an Android phone
 
-1. On the phone, open **[the latest release](../../releases/latest)** and tap **BlockBattle.apk** to download it.
+1. On the phone, open **[the latest release](../../releases/latest)** and tap **PerangRobotKotak.apk** to download it.
 2. Open the downloaded file. If the phone asks, allow your browser to *install unknown apps*.
-3. Tap **Install**, then open **Block Battle** from the home screen.
+3. Tap **Install**, then open **Perang Robot Kotak** from the home screen.
 
-Direct download link: `https://github.com/roslimukhriz207-ai/block-battle/releases/latest/download/BlockBattle.apk`
+Direct download link: `https://github.com/roslimukhriz207-ai/block-battle/releases/latest/download/PerangRobotKotak.apk`
 
-To update, download and install the newest release the same way; it replaces the old one.
+To update, download and install the newest release the same way; it replaces the old one and keeps your best score.
+
+The game was first called *Block Battle*. Versions up to v1.0.9 still show that name; it is the same app, so a newer version installs over it.
 
 ## Play in a browser instead
 
