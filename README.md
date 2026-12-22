@@ -41,7 +41,7 @@ The browser version can't host or join (browsers can't talk to other phones dire
 2. Open the downloaded file. If the phone asks, allow your browser to *install unknown apps*.
 3. Tap **Install**, then open **Perang Robot Kotak** from the home screen.
 
-Direct download link: `https://github.com/roslimukhriz207-ai/block-battle/releases/latest/download/PerangRobotKotak.apk`
+Direct download link: `https://github.com/roslimukhriz207-ai/perang-robot-kotak/releases/latest/download/PerangRobotKotak.apk`
 
 To update, download and install the newest release the same way; it replaces the old one and keeps your best score.
 
@@ -49,8 +49,10 @@ The game was first called *Block Battle*. Versions up to v1.0.9 still show that 
 
 ## Play in a browser instead
 
-Open **https://roslimukhriz207-ai.github.io/block-battle/**. In Chrome on Android, use the menu > **Install app**
+Open **https://roslimukhriz207-ai.github.io/perang-robot-kotak/**. In Chrome on Android, use the menu > **Install app**
 (or **Add to Home screen**) to get an icon that also works offline.
+
+The browser version used to be at `roslimukhriz207-ai.github.io/block-battle/`. That address no longer works, so add the new one to the home screen again.
 
 ## Controls
 
