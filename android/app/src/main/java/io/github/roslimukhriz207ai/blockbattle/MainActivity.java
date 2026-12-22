@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // the game's same-Wi-Fi helper for playing with friends (LanNetPlugin.java)
+        registerPlugin(LanNetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // keep the screen awake while playing
