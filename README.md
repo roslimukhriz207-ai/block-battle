@@ -38,7 +38,9 @@ Tap **PLAY WITH FRIENDS** on the menu (controller: Y). It works in the Android a
 and app and browser players can be in the same game.
 
 1. One player taps **HOST A GAME** and picks the game: **TEAM VS BOTS** (everyone together against the robot waves)
-   or **TEAM VS TEAM** (red against blue, first team to 10 points wins; switch on ROBOT HELPERS for two robots on each team).
+   or **TEAM VS TEAM** (red against blue). For team vs team the host also picks the **ROUND** time (5, 10, 15, 20 or 30 minutes;
+   the team with the most points when time runs out wins, equal points is a draw), how many players can be on each team
+   (**PER TEAM**: 1 to 8, or any number), and ROBOT HELPERS for two robots on each team (their points count too).
    The host's screen shows a 4-letter **game code**.
 2. The others tap **JOIN A GAME**:
    - in a browser, type the game code (this needs internet on every device);
