@@ -116,6 +116,7 @@ h1 span{color:var(--accent)}
     <div class="row" style="margin-top:0">
       <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
       <button class="btn" id="friends" style="background:#2a6fd6;box-shadow:inset 0 -8px 0 #1a4590,inset 0 6px 0 #6aa2ff"><span class="pad" style="background:#e0a020">Y</span>PLAY WITH FRIENDS</button>
+      <button class="btn look" id="myLook">MY LOOK</button>
     </div>
     <div class="row diff">
       <span>Map:</span>
@@ -138,11 +139,11 @@ h1 span{color:var(--accent)}
       <div><h2>Controller</h2>
         <p><kbd>Left stick</kbd> walk</p><p><kbd>Right stick</kbd> look around</p>
         <p><kbd>RT / R1</kbd> blast</p><p><kbd>LT / L1</kbd> build a block</p>
-        <p><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p><kbd>Y</kbd> play with friends · <kbd>Start</kbd> pause</p></div>
+        <p><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p><kbd>Y</kbd> play with friends · <kbd>Start</kbd> pause</p><p><kbd>Back / Select</kbd> my look</p></div>
       <div><h2>Keyboard + mouse</h2>
         <p><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run</p><p><kbd>Mouse</kbd> look around</p>
         <p><kbd>Left click</kbd> blast</p><p><kbd>Right click / E</kbd> build a block</p>
-        <p><kbd>Space</kbd> jump · <kbd>M</kbd> map</p><p><kbd>Esc</kbd> pause</p></div>
+        <p><kbd>Space</kbd> jump · <kbd>M</kbd> map</p><p><kbd>Esc</kbd> pause · <kbd>L</kbd> my look</p></div>
       <div><h2>TV remote</h2>
         <p><kbd>&#9650; &#9660;</kbd> walk · <kbd>&#9664; &#9654;</kbd> turn</p><p><kbd>OK</kbd> blast (aims up and down for you)</p>
         <p><span class="dot" style="background:#e3262f"></span>or <kbd>1</kbd> build a block</p><p><span class="dot" style="background:#2bb24c"></span>or <kbd>2</kbd> jump</p>
@@ -170,6 +171,35 @@ h1 span{color:var(--accent)}
 </div>
 
 <style>
+.btn.look{background:#b04ad8;box-shadow:inset 0 -8px 0 #6e2590,inset 0 6px 0 #d98cff}
+.btn.look:hover,.btn.look:focus-visible{background:#c25ee8}
+#look .card{width:min(1060px,100%)}
+.lwrap{display:flex;gap:clamp(10px,2.5vw,36px);align-items:center;justify-content:center;flex-wrap:wrap;margin-top:.8em}
+#lookView{width:clamp(150px,min(30vw,52vh),380px);aspect-ratio:3/4;display:block;background:radial-gradient(circle at 50% 40%,rgba(140,202,255,.35),rgba(0,0,0,.25) 70%);border:4px solid #000;touch-action:none;cursor:grab}
+.lrows{display:grid;grid-template-columns:auto auto minmax(9.5em,1fr) auto;gap:clamp(4px,1vh,10px) .6em;align-items:center;font-size:clamp(9px,min(1.15vw,2.3vh),17px);text-align:left}
+.lrows .lk{color:var(--accent)}
+.lrows button{font:inherit;color:#fff;background:#333a46;border:3px solid #000;padding:.55em .8em;cursor:pointer;pointer-events:auto}
+.lrows button:focus-visible,.lrows button:hover{outline:4px solid var(--accent);outline-offset:1px}
+.lrows .lv{display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.lrows .lv i{display:inline-block;width:1.3em;height:1.3em;border:3px solid #000;flex:none}
+#look .btn{font-size:clamp(12px,min(1.7vw,3vh),26px)}
+@media (orientation:portrait){#lookView{width:min(46vw,30vh)}}
+@media (max-height:520px){#look h1,#look .note{display:none}#look .lwrap{margin-top:0}#look .row{margin-top:.6em}#lookView{width:min(30vw,48vh)}.lrows{gap:3px .5em}.lrows button{padding:.4em .8em}#look .btn{padding:.5em 1.2em .65em}}
+.lrows .lv{cursor:pointer}
+</style>
+<div id="look" class="ov hide">
+  <div class="card">
+    <h1 style="font-size:clamp(20px,min(4vw,7vh),56px)">MY <span>LOOK</span></h1>
+    <div class="lwrap">
+      <canvas id="lookView" aria-label="Your player, turning around. Drag to spin."></canvas>
+      <div class="lrows" id="lookRows"></div>
+    </div>
+    <div class="row"><button class="btn" id="lookDone"><span class="pad">A</span>DONE</button><button class="btn look" id="lookRand">SURPRISE ME!</button></div>
+    <p class="note">Your look is saved on this phone. Friends see it when you play together. In TEAM VS TEAM you also wear a red or blue team vest.</p>
+  </div>
+</div>
+
+<style>
 #mp input{font:inherit;font-size:clamp(11px,1.2vw,18px);color:#fff;background:#1b222c;border:3px solid #000;padding:.6em .8em;width:12em;pointer-events:auto;user-select:text;-webkit-user-select:text}
 #mp input:focus{outline:4px solid var(--accent)}
 .diff button:disabled{opacity:.55;cursor:default}
@@ -189,7 +219,7 @@ h1 span{color:var(--accent)}
       <p class="sub sh">Everyone joins the same Wi-Fi. One phone hosts the game, the others join it.</p>
       <div class="row diff"><label for="mpName">Your name:</label><input id="mpName" maxlength="12" autocomplete="off" spellcheck="false"></div>
       <div class="row"><button class="btn" id="mpHost">HOST A GAME</button><button class="btn" id="mpJoin">JOIN A GAME</button></div>
-      <div class="row"><button class="btn alt" id="mpBack">BACK</button></div>
+      <div class="row"><button class="btn alt" id="mpLook">MY LOOK</button><button class="btn alt" id="mpBack">BACK</button></div>
       <p class="note" id="mpNote"></p>
     </div>
     <div id="mpFind" class="hide">
@@ -866,6 +896,7 @@ outline.visible = false; scene.add(outline);
 
 /* ---------------- the player's blaster (view model) ---------------- */
 const gun = new T.Group();
+let gunArm = null, gunHand = null;
 {
   const L = c => new T.MeshLambertMaterial({ color: c });
   const add = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); gun.add(b); return b; };
@@ -873,7 +904,8 @@ const gun = new T.Group();
   add(.09, .09, .3, L(0x5c6677), 0, .01, -.38);        // barrel
   add(.135, .03, .4, new T.MeshBasicMaterial({ color: 0x5cf2ff }), 0, .085, -.02); // glow strip
   add(.1, .18, .12, L(0x232833), 0, -.14, .12);        // grip
-  add(.17, .17, .5, L(0xd9a273), .02, -.17, .34);      // blocky arm
+  gunArm = add(.17, .17, .4, L(0x3fae4a), .02, -.17, .4);  // blocky arm in your shirt colour
+  gunHand = add(.15, .14, .15, L(0xd9a273), 0, -.15, .13); // your hand on the grip
   add(.08, .05, .14, L(0x5c6677), 0, .1, .12);         // sight
 }
 const flash = new T.Mesh(new T.BoxGeometry(.16, .16, .16), new T.MeshBasicMaterial({ color: 0xbaffff, fog: false }));
@@ -907,38 +939,113 @@ function makeBot(boss, team = 'bot') {
   const s = boss ? 1.7 : 1; g.scale.setScalar(s);
   return { g, legL, legR, armL, armR, mats: [mBody, mDark, mHead], s, cols: [bc[0], bc[1], 0x2d3440, 0xff8c1a, 0xffffff] };
 }
-// a friend: a blocky person in their team's shirt, with their name floating above
+// a person: a blocky character with the look its player picked, and their name floating above
 const TEAMCOL = { red: 0xd83a3a, blue: 0x2f6fe0 };
 const FRIENDCOL = [0x3fae4a, 0xe0a020, 0x9b4ad8, 0xe05a9b, 0x20b8c8, 0xf07030, 0x8a8a8a, 0xd8d040];
+// everything a player can change on the MY LOOK screen; a look is a list of 8 numbers, one choice per row
+const LOOKS = [
+  { key: 'shirt', label: 'SHIRT', color: true, items: [['GREEN', 0x3fae4a], ['YELLOW', 0xe0a020], ['PURPLE', 0x9b4ad8], ['PINK', 0xe05a9b], ['SKY BLUE', 0x20b8c8], ['ORANGE', 0xf07030], ['GREY', 0x8a8a8a], ['LEMON', 0xd8d040], ['RED', 0xd83a3a], ['BLUE', 0x2f6fe0], ['WHITE', 0xeeeeee], ['BLACK', 0x2a2a2e]] },
+  { key: 'pattern', label: 'PICTURE', items: [['PLAIN'], ['STRIPES'], ['STAR'], ['HEART'], ['LIGHTNING'], ['ROBOT'], ['NUMBER 7']] },
+  { key: 'pants', label: 'PANTS', color: true, items: [['JEANS', 0x2f3f78], ['BLACK', 0x26262b], ['SAND', 0xb59a6a], ['GREY', 0x6c6c74], ['RED', 0xa83232], ['GREEN', 0x3c6e3a], ['WHITE', 0xdedede]] },
+  { key: 'skin', label: 'SKIN', color: true, items: [['LIGHT', 0xf1c7a0], ['MEDIUM', 0xd9a273], ['TAN', 0xb57b4f], ['BROWN', 0x8d5a36], ['DARK', 0x5e3a22], ['ROBOT METAL', 0xa9b4c2], ['ALIEN GREEN', 0x7ed957]] },
+  { key: 'hair', label: 'HAIR', items: [['SHORT'], ['SPIKY'], ['LONG'], ['MOHAWK'], ['NO HAIR']] },
+  { key: 'hairColor', label: 'HAIR COLOUR', color: true, items: [['BROWN', 0x4a3020], ['BLACK', 0x1d1a1a], ['BLONDE', 0xe8c25a], ['GINGER', 0xc0502a], ['BLUE', 0x3a6be0], ['PINK', 0xe86aa8], ['GREEN', 0x46b64a], ['WHITE', 0xeeeeee]] },
+  { key: 'hat', label: 'HAT', items: [['NO HAT'], ['CAP'], ['CROWN'], ['HELMET'], ['BEANIE'], ['PARTY HAT'], ['ROBOT ANTENNA']] },
+  { key: 'face', label: 'FACE', items: [['NOTHING'], ['SUNGLASSES'], ['GOGGLES'], ['ROBOT VISOR'], ['MOUSTACHE']] },
+];
+// a friend who hasn't picked a look (or plays an older version) gets the shirt colour that goes with their player number
+const defaultLook = (id = 0) => [Math.abs(id | 0) % 8, 0, 0, 1, 0, 0, 0, 0];
+function cleanLook(a, id) {
+  if (!Array.isArray(a)) return defaultLook(id);
+  return LOOKS.map((r, i) => { const v = Math.floor(+a[i]); return Number.isFinite(v) ? Math.max(0, Math.min(r.items.length - 1, v)) : defaultLook(id)[i]; });
+}
+const lookCol = (look, i) => LOOKS[i].items[look[i]][1];
+const lookKey = look => look.join('.');
+const lum = c => ((c >> 16 & 255) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) / 255;
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+// pictures on the front of a shirt, 8 x 8 pixels ('#' = drawn)
+const SHIRTPIC = {
+  STAR: ['...#....', '...#....', '..###...', '#######.', '.#####..', '..###...', '.##.##..', '.#...#..'],
+  HEART: ['........', '.##.##..', '#######.', '#######.', '.#####..', '..###...', '...#....', '........'],
+  LIGHTNING: ['....##..', '...##...', '..##....', '.#####..', '...##...', '..##....', '.##.....', '.#......'],
+  ROBOT: ['...#....', '.#####..', '.#.#.#..', '.#####..', '.#...#..', '.#####..', '#.#.#.#.', '..#.#...'],
+  'NUMBER 7': ['........', '.#####..', '.....#..', '....#...', '...#....', '...#....', '...#....', '........'],
+};
+const shirtTex = {};
+// one side of a shirt with its picture: front, back or side
+function shirtMat(color, pattern, side) {
+  const name = LOOKS[1].items[pattern][0], ink = lum(color) > .62 ? 0x23324a : 0xffffff;
+  const pic = side === 'front' && SHIRTPIC[name], stripes = name === 'STRIPES';
+  if (!pic && !stripes) return new T.MeshLambertMaterial({ color });
+  const k = color + '|' + name + '|' + side;
+  if (!shirtTex[k]) {
+    const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d');
+    x.fillStyle = hex(color); x.fillRect(0, 0, 16, 16); x.fillStyle = hex(ink);
+    if (stripes) for (let y = 2; y < 16; y += 5) x.fillRect(0, y, 16, 2);
+    if (pic) pic.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') x.fillRect(4 + q, 3 + r, 1, 1); }));
+    const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; shirtTex[k] = t;
+  }
+  return new T.MeshLambertMaterial({ map: shirtTex[k] });
+}
 function nameTag(text, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
   x.font = '22px "Press Start 2P", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const w = Math.min(250, x.measureText(text).width + 20);
   x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(128 - w / 2, 12, w, 40);
-  x.fillStyle = '#' + color.toString(16).padStart(6, '0'); x.fillText(text, 128, 33);
+  x.fillStyle = hex(lum(color) < .25 ? 0xdddddd : color); x.fillText(text, 128, 33);
   const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter;
   const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, fog: false })); sp.scale.set(2, .5, 1); sp.renderOrder = 5; return sp;
 }
-function makeAvatar(name, color) {
+// team: 'red' or 'blue' in TEAM VS TEAM (the player wears a team vest over their shirt), otherwise null
+function makeAvatar(name, look, team = null, tag = true) {
+  look = cleanLook(look);
   const g = new T.Group(), L = c => new T.MeshLambertMaterial({ color: c });
-  const shirt = L(color), skin = L(0xd9a273), jeans = L(0x2f3f78), hair = L(0x4a3020), dark = L(0x2f3644);
+  const sc = lookCol(look, 0), pc = lookCol(look, 2), kc = lookCol(look, 3), hc = lookCol(look, 5), tc = team ? TEAMCOL[team] : 0;
+  const shirt = L(sc), skin = L(kc), jeans = L(pc), hair = L(hc), dark = L(0x2f3644), shoe = L(0x1f2228);
   const box = (w, h, d, m, x, y, z, p = g) => { const b = new T.Mesh(geo(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
-  const leg = x => { const p = new T.Group(); p.position.set(x, .72, 0); g.add(p); box(.24, .72, .26, jeans, 0, -.36, 0, p); return p; };
+  const leg = x => { const p = new T.Group(); p.position.set(x, .72, 0); g.add(p); box(.24, .62, .26, jeans, 0, -.31, 0, p); box(.25, .11, .3, shoe, 0, -.665, -.02, p); return p; };
   const legL = leg(-.13), legR = leg(.13);
-  box(.52, .66, .3, shirt, 0, 1.05, 0);
+  // body: box sides are +x, -x, top, bottom, back (+z), front (-z)
+  const side = shirtMat(sc, look[1], 'side');
+  box(.52, .66, .3, [side, side, shirt, shirt, shirtMat(sc, look[1], 'back'), shirtMat(sc, look[1], 'front')], 0, 1.05, 0);
+  if (team) { const v = L(tc); box(.54, .46, .32, v, 0, 1.13, 0); box(.3, .05, .325, L(0xffffff), 0, 1.3, 0); }
   const head = new T.Group(); head.position.set(0, 1.38, 0); g.add(head);
-  box(.46, .46, .46, skin, 0, .23, 0, head); box(.48, .14, .48, hair, 0, .42, 0, head);
+  box(.46, .46, .46, skin, 0, .23, 0, head);
   box(.08, .07, .02, dark, -.1, .26, -.235, head); box(.08, .07, .02, dark, .1, .26, -.235, head);
-  const arm = x => { const p = new T.Group(); p.position.set(x, 1.34, 0); g.add(p); box(.2, .64, .22, shirt, 0, -.28, 0, p); box(.2, .14, .22, skin, 0, -.55, 0, p); return p; };
+  // hair
+  const hs = LOOKS[4].items[look[4]][0], hat = LOOKS[6].items[look[6]][0], face = LOOKS[7].items[look[7]][0];
+  if (hs === 'SHORT') box(.48, .14, .48, hair, 0, .42, 0, head);
+  if (hs === 'SPIKY') { box(.48, .1, .48, hair, 0, .41, 0, head); for (const [x, z] of [[-.14, -.12], [.1, -.14], [-.06, .08], [.15, .12], [-.17, .16]]) box(.12, .16, .12, hair, x, .52, z, head); }
+  if (hs === 'LONG') { box(.48, .14, .48, hair, 0, .42, 0, head); box(.48, .5, .1, hair, 0, .2, .2, head); box(.06, .34, .4, hair, -.245, .26, .02, head); box(.06, .34, .4, hair, .245, .26, .02, head); }
+  if (hs === 'MOHAWK') box(.12, .2, .46, hair, 0, .55, .01, head);
+  // hats
+  const metal = L(0xf2c230);
+  if (hat === 'CAP') { const c = L(sc === 0xeeeeee ? 0x2f6fe0 : 0xeeeeee); box(.5, .14, .5, c, 0, .46, 0, head); box(.44, .04, .22, c, 0, .4, -.33, head); }
+  if (hat === 'CROWN') { box(.5, .12, .5, metal, 0, .47, 0, head); for (const [x, z] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2], [0, -.2]]) box(.1, .12, .1, metal, x, .59, z, head); box(.08, .06, .02, L(0xe0303a), 0, .47, -.255, head); }
+  if (hat === 'HELMET') { const h = L(0x4f6b3a); box(.54, .2, .54, h, 0, .44, 0, head); box(.56, .06, .56, h, 0, .34, 0, head); }
+  if (hat === 'BEANIE') { const b = L(0xd83a3a); box(.5, .2, .5, b, 0, .45, 0, head); box(.52, .07, .52, L(0xeeeeee), 0, .36, 0, head); box(.12, .1, .12, L(0xeeeeee), 0, .6, 0, head); }
+  if (hat === 'PARTY HAT') { const cs = [0xe05a9b, 0x20b8c8, 0xf2c230, 0x3fae4a]; [.36, .26, .17, .09].forEach((w, i) => box(w, .1, w, L(cs[i]), 0, .5 + i * .1, 0, head)); box(.08, .08, .08, L(0xffffff), 0, .9, 0, head); }
+  if (hat === 'ROBOT ANTENNA') { box(.05, .3, .05, dark, .12, .6, 0, head); box(.1, .1, .1, L(0xff3030), .12, .78, 0, head); box(.16, .05, .16, dark, .12, .47, 0, head); }
+  // faces
+  if (face === 'SUNGLASSES') { box(.38, .1, .03, L(0x111111), 0, .26, -.245, head); }
+  if (face === 'GOGGLES') { const gl = new T.MeshBasicMaterial({ color: 0x7fe6ff }); box(.47, .05, .47, L(0x3a3a3a), 0, .26, 0, head); box(.13, .11, .04, gl, -.1, .26, -.25, head); box(.13, .11, .04, gl, .1, .26, -.25, head); }
+  if (face === 'ROBOT VISOR') box(.42, .1, .03, visorMat, 0, .27, -.245, head);
+  if (face === 'MOUSTACHE') { const m = L(hc === 0xeeeeee ? 0x8a8a8a : hc); box(.22, .05, .03, m, 0, .15, -.245, head); box(.05, .05, .03, m, -.13, .12, -.245, head); box(.05, .05, .03, m, .13, .12, -.245, head); }
+  // arms: shirt sleeves and hands (a team band on the sleeve in TEAM VS TEAM)
+  const arm = x => { const p = new T.Group(); p.position.set(x, 1.34, 0); g.add(p); box(.2, .5, .22, shirt, 0, -.21, 0, p); box(.2, .14, .22, skin, 0, -.53, 0, p); if (team) box(.21, .08, .23, L(tc), 0, -.12, 0, p); return p; };
   const armL = arm(-.36), armR = arm(.36);
   box(.12, .12, .4, dark, 0, -.58, -.18, armR); armR.rotation.x = 1.2;
-  const tag = nameTag(name, color); tag.position.set(0, 2.25, 0); g.add(tag);
-  return { g, legL, legR, armL, armR, head, tag, mats: [shirt, skin, jeans], cols: [color, 0xd9a273, 0x2f3f78, 0x4a3020] };
+  let sp = null; if (tag) { sp = nameTag(name, team ? tc : sc); sp.position.set(0, 2.25, 0); g.add(sp); }
+  return { g, legL, legR, armL, armR, head, tag: sp, mats: [shirt, skin, jeans], cols: [team ? tc : sc, kc, pc, hc] };
 }
 
 /* ---------------- game state ---------------- */
 const player = { id: 0, name: 'PLAYER', team: 'you', local: true, p: new T.Vector3(), v: new T.Vector3(), hw: .3, h: 1.75, s: 1, onGround: false, yaw: 0, pitch: 0, hp: 10, hurtT: 9, inv: 0, regen: 0, alive: true, respawnT: 0, kills: 0, rsN: 0 };
 const EYE = 1.6;
+// your look, saved on this phone (MY LOOK on the menu)
+const SAVEDLOOK = 'blockbattle.look';
+function loadLook() { try { const v = localStorage.getItem(SAVEDLOOK); return v ? cleanLook(JSON.parse(v), 0) : defaultLook(0); } catch (e) { return defaultLook(0); } }
+player.look = loadLook();
 // everyone in the game: you first, then friends on the same Wi-Fi
 let players = [player];
 // multiplayer: 'solo' (just you), 'host' (your phone runs the game) or 'client' (you joined a friend's game)
@@ -955,7 +1062,8 @@ function foesOf(team) { return [...players.filter(p => p.alive && p.team !== tea
 function aimPoint(a, v) { return a.bot ? v.set(a.p.x, a.p.y + 1.1 * a.s, a.p.z) : v.set(a.p.x, a.p.y + EYE, a.p.z); }
 function center(a, v) { return a.bot ? v.set(a.p.x, a.p.y + 1.1 * a.s, a.p.z) : v.set(a.p.x, a.p.y + 1, a.p.z); }
 const boxH = a => a.bot ? 2.05 * a.s : a.h + .1;
-const peerColor = pl => TEAMCOL[pl.team] || FRIENDCOL[pl.id % FRIENDCOL.length];
+const peerColor = pl => TEAMCOL[pl.team] || lookCol(pl.look || defaultLook(pl.id), 0);
+const plCols = pl => { const l = pl.look || defaultLook(pl.id); return [peerColor(pl), lookCol(l, 3), lookCol(l, 2), 0xffffff]; };
 let state = 'menu', diff = 'easy', score = 0, best = 0, wave = 0, toSpawn = 0, spawnT = 0, betweenT = 0, bossDue = false;
 let enemies = [], shots = [], hearts = [];
 let turnHold = 0, fireCd = 0, placeCd = 0, recoil = 0, bob = 0, shake = 0, flashT = 0, menuT = 0;
@@ -1026,7 +1134,7 @@ function setRemote(on) {
   try { localStorage.setItem('blockbattle.remote', on ? '1' : '0'); } catch (e) { }
 }
 function navFocus(dir) {
-  const ov = ['menu', 'pause', 'dead', 'mp'].map($).find(o => !o.classList.contains('hide')); if (!ov) return;
+  const ov = ['menu', 'pause', 'dead', 'mp', 'look'].map($).find(o => !o.classList.contains('hide')); if (!ov) return;
   const bs = [...ov.querySelectorAll('button')].filter(b => !b.disabled && !b.closest('.hide')); if (!bs.length) return;
   let i = bs.indexOf(document.activeElement);
   i = i < 0 ? 0 : (i + dir + bs.length) % bs.length; bs[i].focus();
@@ -1044,6 +1152,8 @@ function press(k) {
     return;
   }
   if (state === 'menu' && k === 'KeyM') return loadMap(mapI + 1);
+  if (state === 'menu' && k === 'KeyL') return openLook();
+  if (state === 'look' && (back || k === 'KeyL')) return closeLook();
   if (state === 'lobby' && back) return mpBack();
   if (['ArrowLeft', 'ArrowUp'].includes(k)) return navFocus(-1);
   if (['ArrowRight', 'ArrowDown'].includes(k)) return navFocus(1);
@@ -1051,7 +1161,7 @@ function press(k) {
   if (state === 'menu' && ok && !okPress()) startGame();
   else if (state === 'pause' && (back || (ok && !okPress()))) resume();
   else if (state === 'dead' && ok && !okPress()) deadRetry();
-  else if (state === 'lobby' && ok) okPress();
+  else if ((state === 'lobby' || state === 'look') && ok) okPress();
 }
 let touchMode = false, lastTouch = 0, lookDX = 0, lookDY = 0;
 const tin = { mx: 0, mz: 0, fire: false, jump: false, place: false };
@@ -1163,7 +1273,8 @@ function pollPad() {
     if (tin.fire) inp.fire = true; if (tin.place) inp.place = true; if (tin.jump) inp.jump = true;
   }
   for (const i of pressed) {
-    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); if (i === 4) loadMap(mapI - 1); if (i === 5) loadMap(mapI + 1); if (i === 3) openFriends(); }
+    if (state === 'menu') { if (i === 0 || i === 9) startGame(); if (i === 2 || i === 14 || i === 15) setDiff(diff === 'easy' ? 'normal' : 'easy'); if (i === 4) loadMap(mapI - 1); if (i === 5) loadMap(mapI + 1); if (i === 3) openFriends(); if (i === 8) openLook(); }
+    else if (state === 'look') { if (i === 0) okPress(); if (i === 1 || i === 8) closeLook(); if (i === 12 || i === 14) navFocus(-1); if (i === 13 || i === 15) navFocus(1); if (i === 9) closeLook(); }
     else if (state === 'play') { if (i === 9) pause(); }
     else if (state === 'pause') { if (i === 0 || i === 9) resume(); if (i === 8 || i === 1) quitGame(); }
     else if (state === 'dead') { if (i === 0 || i === 9) deadRetry(); if (i === 8) deadQuit(); }
@@ -1173,7 +1284,7 @@ function pollPad() {
 
 /* ---------------- flow ---------------- */
 function show(id) {
-  for (const o of ['menu', 'pause', 'dead', 'mp']) $(o).classList.toggle('hide', o !== id); $('hud').classList.toggle('hide', id === 'menu' || id === 'mp');
+  for (const o of ['menu', 'pause', 'dead', 'mp', 'look']) $(o).classList.toggle('hide', o !== id); $('hud').classList.toggle('hide', id === 'menu' || id === 'mp' || id === 'look');
   tl.classList.toggle('hide', !(touchMode && !id)); if (id) releaseTouch();
   if (id) setTimeout(() => { const b = [...$(id).querySelectorAll('button')].find(b => !b.disabled && !b.closest('.hide')); if (b) b.focus(); }, 30); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -1257,6 +1368,7 @@ function deadRetry() { if (net.role === 'solo') retry(); else if (net.role === '
 function deadQuit() { if (net.role === 'host') mpEndMatch(); else if (net.role === 'client') leaveMp(); else toMenu(); }
 $('play').addEventListener('click', e => { e.stopPropagation(); startGame(); });
 $('friends').addEventListener('click', e => { e.stopPropagation(); openFriends(); });
+$('myLook').addEventListener('click', e => { e.stopPropagation(); openLook(); });
 $('retry').addEventListener('click', e => { e.stopPropagation(); deadRetry(); });
 $('deadquit').addEventListener('click', e => { e.stopPropagation(); deadQuit(); });
 $('resume').addEventListener('click', e => { e.stopPropagation(); resume(); });
@@ -1267,7 +1379,72 @@ $('rmt').addEventListener('click', () => setRemote(!remote));
 $('mPrev').addEventListener('click', () => loadMap(mapI - 1));
 $('mNext').addEventListener('click', () => loadMap(mapI + 1));
 $('fs').addEventListener('click', () => { try { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => toast('Full screen is not allowed here. Try F11.')); } catch (e) { toast('Full screen is not allowed here. Try F11.'); } });
-for (const id of ['play', 'friends', 'retry', 'deadquit', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs', 'mPrev', 'mNext']) $(id).addEventListener('mousedown', e => e.stopPropagation());
+for (const id of ['play', 'friends', 'myLook', 'retry', 'deadquit', 'resume', 'quit', 'dEasy', 'dNorm', 'rmt', 'fs', 'mPrev', 'mNext']) $(id).addEventListener('mousedown', e => e.stopPropagation());
+
+/* ---------------- MY LOOK screen ---------------- */
+let lookBack = 'menu', pv = null;
+function applyGunLook() { if (gunArm) gunArm.material.color.setHex(lookCol(player.look, 0)); if (gunHand) gunHand.material.color.setHex(lookCol(player.look, 3)); }
+function saveLook() { try { localStorage.setItem(SAVEDLOOK, JSON.stringify(player.look)); } catch (e) { } applyGunLook(); }
+function lookValue(i) {
+  const [name, col] = LOOKS[i].items[player.look[i]], v = $('lv' + i); v.textContent = '';
+  if (col !== undefined) { const sw = document.createElement('i'); sw.style.background = hex(col); v.appendChild(sw); }
+  v.append(name);
+}
+function stepLook(i, d) {
+  const n = LOOKS[i].items.length; player.look[i] = (player.look[i] + d + n) % n;
+  lookValue(i); saveLook(); tone(500 + player.look[i] * 40, 700 + player.look[i] * 40, .06, 'square', .06);
+}
+function buildLookRows() {
+  const box = $('lookRows'); if (box.childElementCount) return;
+  LOOKS.forEach((r, i) => {
+    const lab = document.createElement('span'); lab.className = 'lk'; lab.textContent = r.label;
+    const mk = (txt, d, what) => { const b = document.createElement('button'); b.innerHTML = txt; b.setAttribute('aria-label', what + ' ' + r.label.toLowerCase()); b.addEventListener('click', e => { e.stopPropagation(); stepLook(i, d); }); return b; };
+    const v = document.createElement('span'); v.className = 'lv'; v.id = 'lv' + i; v.setAttribute('aria-live', 'polite'); v.addEventListener('click', e => { e.stopPropagation(); stepLook(i, 1); });
+    box.append(lab, mk('&#9664;', -1, 'Previous'), v, mk('&#9654;', 1, 'Next'));
+  });
+}
+function openLook() {
+  if (state === 'menu') lookBack = 'menu';
+  else if (state === 'lobby' && net.role === 'solo' && net.panel === 'mpStart') { lookBack = 'lobby'; saveName(); }
+  else return;
+  wakeAudio(); buildLookRows(); LOOKS.forEach((r, i) => lookValue(i));
+  state = 'look'; show('look'); if (pv) pv.spin = 0;
+}
+function closeLook() {
+  if (state !== 'look') return;
+  if (lookBack === 'lobby') { state = 'lobby'; show('mp'); showPanel('mpStart'); } else { state = 'menu'; show('menu'); }
+}
+// the turning player on the MY LOOK screen has its own small 3D view
+function lookPreview() {
+  if (pv) return pv;
+  const cv = $('lookView'); let r;
+  try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { pv = { failed: true }; return pv; }
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, .75, .1, 50);
+  cam.position.set(0, 1.5, -5.2); cam.lookAt(0, 1.05, 0);
+  sc.add(new T.HemisphereLight(0xffffff, 0x6a7a55, .95)); const sl = new T.DirectionalLight(0xffffff, .6); sl.position.set(-.6, 1, -.9); sc.add(sl);
+  const stand = new T.Group(); sc.add(stand);
+  const dirt = new T.MeshLambertMaterial({ color: 0x86603f }), grass = new T.MeshLambertMaterial({ color: 0x5fa035 });
+  const blk = new T.Mesh(new T.BoxGeometry(1.3, .5, 1.3), [dirt, dirt, grass, dirt, dirt, dirt]); blk.position.y = -.25; stand.add(blk);
+  pv = { r, sc, cam, stand, av: null, key: '', spin: 0, drag: null, w: 0, h: 0 };
+  cv.addEventListener('pointerdown', e => { pv.drag = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (er) { } });
+  cv.addEventListener('pointermove', e => { if (pv.drag === null) return; pv.spin += (e.clientX - pv.drag) * .015; pv.drag = e.clientX; });
+  const up = () => { pv.drag = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  return pv;
+}
+function drawLook(dt) {
+  const v = lookPreview(); if (v.failed) return;
+  const cv = $('lookView'), w = cv.clientWidth, h = cv.clientHeight;
+  if (w && h && (w !== v.w || h !== v.h)) { v.w = w; v.h = h; v.r.setSize(w, h, false); v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); }
+  const key = lookKey(player.look);
+  if (key !== v.key) { if (v.av) v.stand.remove(v.av.g); v.av = makeAvatar('', player.look, null, false); v.av.armR.rotation.x = .3; v.stand.add(v.av.g); v.key = key; }
+  if (v.drag === null) v.spin += dt * .7;
+  v.stand.rotation.y = v.spin; v.av.armL.rotation.x = Math.sin(v.spin * 3) * .15;
+  v.r.render(v.sc, v.cam);
+}
+$('lookDone').addEventListener('click', e => { e.stopPropagation(); closeLook(); });
+$('lookRand').addEventListener('click', e => { e.stopPropagation(); player.look = LOOKS.map(r => Math.floor(Math.random() * r.items.length)); LOOKS.forEach((r, i) => lookValue(i)); saveLook(); sfx.heart(); });
+applyGunLook();
 
 /* ---------------- effects everyone sees ---------------- */
 // by = the player who already showed this on their own screen (they skip it), -1 = show it to everyone
@@ -1439,7 +1616,7 @@ function playerDown(pl, by, byTeam) {
   if (net.role === 'solo') return die();
   pl.alive = false; pl.hp = 0; pl.respawnT = net.mode === 'tvt' ? 4 : 8; pl.shownT = 0;
   const c = pl.p.clone(); c.y += 1;
-  fx(-1, c, [peerColor(pl), 0xd9a273, 0x2f3f78, 0xffffff], 26, 6, .16, 1.3, 'pop');
+  fx(-1, c, plCols(pl), 26, 6, .16, 1.3, 'pop');
   const killer = players.find(o => o.id === by);
   if (net.mode === 'tvt') {
     if (byTeam && byTeam !== pl.team && net.teamScore[byTeam] !== undefined) net.teamScore[byTeam]++;
@@ -1728,7 +1905,7 @@ function frame(now) {
     if (state === 'play' || state === 'dead') placeCamera(dt);
     if (net.inGame || net.role === 'solo') hud();
   }
-  else if (state === 'menu' || state === 'lobby') menuCamera(dt);
+  else if (state === 'menu' || state === 'lobby' || state === 'look') { menuCamera(dt); if (state === 'look') drawLook(dt); }
   netTick(dt);
   updateParts(dt); updateSnow(dt);
   for (const t of tracers) if (t.t > 0) { t.t -= dt; t.m.material.opacity = Math.max(0, t.t / .09); if (t.t <= 0) t.m.visible = false; }
@@ -1874,7 +2051,7 @@ async function mpHost() {
   if (LAN) try { const r = await lanCall('host'); net.ips = (r && r.ips) || []; lanOk = true; } catch (e) { }
   if (!lanOk && !RTC) { toast('Could not start a game on this phone. Is Wi-Fi on?'); return; }
   net.role = 'host'; net.id = 0; player.id = 0; net.nextId = 1; net.inGame = false; net.mode = net.mode || 'coop';
-  net.roster = [{ id: 0, name: player.name, team: 'red' }];
+  net.roster = [{ id: 0, name: player.name, team: 'red', look: player.look }];
   showPanel('mpLobby'); broadcastLobby();
   if (RTC) rtcCall('host').then(r => { if (net.role !== 'host') return; net.code = r.code; net.codeState = 'ok'; renderLobby(); })
     .catch(() => { if (net.role !== 'host') return; net.codeState = 'fail'; renderLobby(); if (!lanOk) toast('Could not get a game code. Is the internet on?'); });
@@ -1904,7 +2081,7 @@ async function joinIp(ip) {
   if (net.role !== 'solo' || state !== 'lobby') { netStop(); return; } // pressed BACK while joining
   net.via = isIp ? 'lan' : 'rtc';
   net.role = 'client'; net.id = -1; net.inGame = false; net.roster = []; net.hostName = ''; net.silent = 0;
-  sendHost({ t: 'hello', name: player.name, v: 1 });
+  sendHost({ t: 'hello', name: player.name, v: 1, look: player.look });
   showPanel('mpLobby'); renderLobby();
 }
 const joinTyped = () => joinIp($('mpIp').value);
@@ -1967,7 +2144,8 @@ function renderLobby() {
   const col = (title, color, list) => {
     const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = title; h.style.color = color; d.appendChild(h);
     for (const r of list) {
-      const b = document.createElement('button'); b.textContent = (r.id === net.id ? '> ' : '') + r.name + (r.id === 0 ? ' (HOST)' : '');
+      const b = document.createElement('button'), sw = document.createElement('span'); sw.className = 'dot'; sw.style.background = hex(lookCol(r.look || defaultLook(r.id), 0));
+      b.append((r.id === net.id ? '> ' : ''), sw, r.name + (r.id === 0 ? ' (HOST)' : ''));
       b.disabled = !(host && tvt); b.addEventListener('click', () => { if (net.role === 'host') { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } });
       d.appendChild(b);
     }
@@ -1980,6 +2158,7 @@ function lobbySet(fn) { if (net.role !== 'host' || net.inGame) return; fn(); bro
 $('mpHost').addEventListener('click', () => mpHost());
 $('mpJoin').addEventListener('click', () => mpFind());
 $('mpBack').addEventListener('click', () => mpBack());
+$('mpLook').addEventListener('click', () => openLook());
 $('mpBack2').addEventListener('click', () => mpBack());
 $('mpGo').addEventListener('click', () => joinTyped());
 $('mpLeave').addEventListener('click', () => mpBack());
@@ -1997,14 +2176,16 @@ $('mpTeam').addEventListener('click', () => {
 });
 /* ----- starting and ending a game ----- */
 function peerTeam(r) { return net.mode === 'tvt' ? r.team : 'you'; }
-function makePeer(id, name, team) {
-  const pl = { id, name, team, local: false, p: new T.Vector3(), v: new T.Vector3(), tp: new T.Vector3(), hw: .3, h: 1.75, s: 1, yaw: 0, tyaw: 0, pitch: 0,
+const lookOf = id => { const r = net.roster.find(r => r.id === id); return r ? r.look : defaultLook(id); };
+function makePeer(id, name, team, look) {
+  const pl = { id, name, team, look: cleanLook(look, id), local: false, p: new T.Vector3(), v: new T.Vector3(), tp: new T.Vector3(), hw: .3, h: 1.75, s: 1, yaw: 0, tyaw: 0, pitch: 0,
     hp: 10, inv: 0, hurtT: 9, regen: 0, alive: true, respawnT: 0, kills: 0, rsN: 0, walk: 0, av: null, lookKey: '' };
   setPeerLook(pl); return pl;
 }
 function setPeerLook(pl) {
   if (pl.av) scene.remove(pl.av.g);
-  pl.av = makeAvatar(pl.name, peerColor(pl)); pl.lookKey = pl.team + '|' + pl.name; pl.av.g.position.copy(pl.p); scene.add(pl.av.g);
+  const vest = net.mode === 'tvt' && TEAMCOL[pl.team] ? pl.team : null;
+  pl.av = makeAvatar(pl.name, pl.look, vest); pl.lookKey = pl.team + '|' + pl.name + '|' + lookKey(pl.look); pl.av.g.position.copy(pl.p); scene.add(pl.av.g);
 }
 function startMsg(pl, packed) {
   return { t: 'start', mode: net.mode, map: mapI, diff, helpers: net.helpers, goal: net.goal, blocks: packed, wave, score, ts: [net.teamScore.red, net.teamScore.blue],
@@ -2017,7 +2198,7 @@ function mpStartGame() {
   net.inGame = true; net.over = false; net.winT = 0; net.events = []; net.teamScore = { red: 0, blue: 0 }; net.goal = net.helpers ? 20 : 10; net.helperT = { red: 0, blue: 0 };
   score = 0; wave = 0; toSpawn = 0; bossDue = false;
   const me = net.roster.find(r => r.id === 0); player.team = peerTeam(me || { team: 'red' }); player.kills = 0; player.name = me ? me.name : player.name;
-  for (const r of net.roster) if (r.id !== 0) players.push(makePeer(r.id, r.name, peerTeam(r)));
+  for (const r of net.roster) if (r.id !== 0) players.push(makePeer(r.id, r.name, peerTeam(r), r.look));
   for (const pl of players) spawnPl(pl, spreadIdx(pl));
   const packed = packWorld();
   for (const pl of players) if (pl !== player) sendTo(pl.id, startMsg(pl, packed));
@@ -2029,7 +2210,7 @@ function mpStartGame() {
 }
 function addLatePeer(r) {
   if (players.some(p => p.id === r.id)) return;
-  const pl = makePeer(r.id, r.name, peerTeam(r)); players.push(pl); spawnPl(pl, spreadIdx(pl));
+  const pl = makePeer(r.id, r.name, peerTeam(r), r.look); players.push(pl); spawnPl(pl, spreadIdx(pl));
   sendTo(r.id, startMsg(pl, packWorld()));
   toastAll(`${r.name} joined the game!`);
 }
@@ -2080,7 +2261,7 @@ function hostMsg(from, m) {
   switch (m.t) {
     case 'hello': {
       if (net.roster.some(r => r.id === from)) return;
-      const r = { id: from, name: cleanName(m.name), team: teamCount('red') <= teamCount('blue') ? 'red' : 'blue' };
+      const r = { id: from, name: cleanName(m.name), team: teamCount('red') <= teamCount('blue') ? 'red' : 'blue', look: cleanLook(m.look, from) };
       net.roster.push(r); sendTo(from, { t: 'welcome', id: from });
       broadcastLobby(); if (net.inGame) addLatePeer(r); else toast(`${r.name} joined!`);
       return;
@@ -2116,14 +2297,17 @@ function clientMsg(m) {
   switch (m.t) {
     case 'welcome': net.id = player.id = +m.id; renderLobby(); break;
     case 'lobby': {
-      net.roster = Array.isArray(m.roster) ? m.roster.map(r => ({ id: +r.id, name: cleanName(r.name), team: r.team === 'blue' ? 'blue' : 'red' })) : [];
+      net.roster = Array.isArray(m.roster) ? m.roster.map(r => ({ id: +r.id, name: cleanName(r.name), team: r.team === 'blue' ? 'blue' : 'red', look: cleanLook(r.look, +r.id) })) : [];
       net.names = {}; for (const r of net.roster) net.names[r.id] = r.name;
       net.hostName = cleanName(m.host); net.helpers = !!m.helpers;
       if (!net.inGame) {
         net.mode = m.mode === 'tvt' ? 'tvt' : 'coop'; setDiff(m.diff === 'normal' ? 'normal' : 'easy');
         const mi = num(m.map, 0, MAPS.length - 1) | 0; if (mi !== mapI) loadMap(mi);
         renderLobby();
-      } else for (const pl of players) if (pl !== player && net.names[pl.id] && net.names[pl.id] !== pl.name) { pl.name = net.names[pl.id]; setPeerLook(pl); }
+      } else for (const pl of players) {
+        const r = net.roster.find(r => r.id === pl.id); if (pl === player || !r) continue;
+        if (r.name !== pl.name || lookKey(r.look) !== lookKey(pl.look)) { pl.name = r.name; pl.look = r.look; setPeerLook(pl); }
+      }
       break;
     }
     case 'start': startMatchClient(m); break;
@@ -2155,7 +2339,7 @@ function applySnap(m) {
     if (id === net.id) { player.hp = num(hp, 0, 10); player.alive = !!alive; player.kills = +kills || 0; continue; }
     const team = TEAMS[ti] || 'you';
     let pl = players.find(p => p.id === id);
-    if (!pl) { pl = makePeer(id, net.names[id] || 'FRIEND', team); pl.p.copy(vec([x, y, z])); players.push(pl); }
+    if (!pl) { pl = makePeer(id, net.names[id] || 'FRIEND', team, lookOf(id)); pl.p.copy(vec([x, y, z])); players.push(pl); }
     if (pl.team !== team) { pl.team = team; setPeerLook(pl); }
     pl.tp.copy(vec([x, y, z])); pl.tyaw = num(yaw, -1e4, 1e4); pl.pitch = num(pitch, -1.6, 1.6); pl.hp = num(hp, 0, 10); pl.alive = !!alive; pl.kills = +kills || 0;
     seen.add(pl);
@@ -2270,13 +2454,13 @@ const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.
 if (capApp) {
   capApp.addListener('backButton', () => {
     if (state === 'play') pause(); else if (state === 'pause') resume(); else if (state === 'dead') { if (net.role === 'solo') toMenu(); }
-    else if (state === 'lobby') mpBack(); else capApp.exitApp();
+    else if (state === 'lobby') mpBack(); else if (state === 'look') closeLook(); else capApp.exitApp();
   });
   capApp.addListener('pause', () => { if (state === 'play') pause(); });
 }
 // test hook, only with ?bbtest in the address
 if (/[?&]bbtest/.test(location.search)) window.__bb = { loadMap, MAPS, buildNav, navField, navs, standY, idx, map: () => MAP, player, enemies: () => enemies, top: false, W, D, H,
-  net, canPlace, damage: pl => damagePlayer(pl, 1, -1, "bot"), players: () => players, shots: () => shots, hearts: () => hearts, st: () => state, inp, tin, blocks, getM, setBlock, startGame, openFriends, mpHost, mpFind, joinIp, mpStartGame, mpEndMatch, leaveMp, retryMP, $, setDiff, wave: () => wave, score: () => score, frame: n => frame(n), sc: () => ({ wave, score, toSpawn }) };
+  net, canPlace, damage: pl => damagePlayer(pl, 1, -1, "bot"), players: () => players, shots: () => shots, hearts: () => hearts, st: () => state, inp, tin, blocks, getM, setBlock, startGame, openFriends, openLook, closeLook, stepLook, mpHost, mpFind, joinIp, mpStartGame, mpEndMatch, leaveMp, retryMP, $, setDiff, wave: () => wave, score: () => score, frame: n => frame(n), sc: () => ({ wave, score, toSpawn }) };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ best }));
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});

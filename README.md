@@ -21,6 +21,17 @@ the robots come from their base at the other end and find their way through door
 | Snow Fort | stone fort on snowy hills with four gates, walls and stairs to climb, corner towers and falling snow |
 | Old Village | cobbled streets, tiled roofs, a church bell tower, market stalls and a fountain in the square |
 
+## Change your look
+
+Tap **MY LOOK** on the menu (controller: Back / Select, keyboard: L) to dress up your player: shirt colour, a picture on the
+shirt (stripes, star, heart, lightning, robot or number 7), pants, skin (including robot metal and alien green), hair and hair colour,
+a hat (cap, crown, helmet, beanie, party hat or robot antenna) and something on the face (sunglasses, goggles, robot visor or moustache).
+Tap **SURPRISE ME!** for a random look. Your look is saved on the device and your blaster arm wears your shirt colour.
+
+When you play with friends, everyone sees each other's look. In TEAM VS TEAM each player also wears a red or blue team vest and
+armbands, so teams are easy to tell apart. Robots keep their usual look. Friends still on v1.0.11 or older can play in the same game;
+they show the old plain look, and they see everyone else that way too.
+
 ## Play with friends
 
 Tap **PLAY WITH FRIENDS** on the menu (controller: Y). It works in the Android app and in the browser version,
