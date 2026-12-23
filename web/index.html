@@ -46,7 +46,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #banner small{display:block;font-size:.32em;color:#fff;margin-top:1.2em}
 #ouch{position:absolute;inset:0;box-shadow:inset 0 0 18vw rgba(255,0,0,.85);opacity:0;transition:opacity .35s}
 #ouch.on{opacity:1;transition:none}
-#toast{position:absolute;left:50%;bottom:14vh;transform:translateX(-50%);background:var(--panel);padding:12px 18px;font-size:clamp(10px,1vw,16px);border:3px solid #000;opacity:0;transition:opacity .4s;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:14vh;transform:translateX(-50%);background:var(--panel);padding:12px 18px;font-size:clamp(10px,1vw,16px);border:3px solid #000;opacity:0;transition:opacity .4s;width:max-content;max-width:min(92vw,900px);text-align:center;line-height:1.7}
 #toast.on{opacity:1}
 #keys{position:absolute;right:2vw;bottom:3vh;font-size:clamp(8px,.8vw,13px);line-height:2;text-align:right;opacity:.85}
 body.touch #keys{display:none}
@@ -78,11 +78,11 @@ body.touch #hearts{top:calc(env(safe-area-inset-top) + 2vh);bottom:auto}
   <div id="toast" class="sh"></div>
 </div>
 <div id="touch" class="hide">
-  <div id="stick"><div id="knob"></div><span>MOVE</span></div>
-  <button id="tFire" class="tb">FIRE</button>
-  <button id="tJump" class="tb">JUMP</button>
-  <button id="tBuild" class="tb">BUILD</button>
-  <button id="tPause" class="tb" aria-label="Pause">II</button>
+  <div id="stick"><div id="knob"></div><span data-t>MOVE</span></div>
+  <button id="tFire" class="tb" data-t>FIRE</button>
+  <button id="tJump" class="tb" data-t>JUMP</button>
+  <button id="tBuild" class="tb" data-t>BUILD</button>
+  <button id="tPause" class="tb" aria-label="Pause" data-ta>II</button>
 </div>
 
 <style>
@@ -112,42 +112,47 @@ h1 span{color:var(--accent)}
 <div id="menu" class="ov">
   <div class="card">
     <h1 style="font-size:clamp(22px,min(6vw,9vh),76px)">PERANG<br><span>ROBOT KOTAK</span></h1>
-    <p class="sub sh">Ready? The robots are coming!</p>
+    <p class="sub sh" data-t>Ready? The robots are coming!</p>
     <div class="row" style="margin-top:0">
-      <button class="btn" id="play"><span class="pad">A</span>PLAY</button>
-      <button class="btn" id="friends" style="background:#2a6fd6;box-shadow:inset 0 -8px 0 #1a4590,inset 0 6px 0 #6aa2ff"><span class="pad" style="background:#e0a020">Y</span>PLAY WITH FRIENDS</button>
-      <button class="btn look" id="myLook">MY LOOK</button>
+      <button class="btn" id="play"><span class="pad">A</span><span data-t>PLAY</span></button>
+      <button class="btn" id="friends" style="background:#2a6fd6;box-shadow:inset 0 -8px 0 #1a4590,inset 0 6px 0 #6aa2ff"><span class="pad" style="background:#e0a020">Y</span><span data-t>PLAY WITH FRIENDS</span></button>
+      <button class="btn look" id="myLook" data-t>MY LOOK</button>
     </div>
     <div class="row diff">
-      <span>Map:</span>
-      <button id="mPrev" aria-label="Previous map">&#9664;</button>
+      <span data-t>Map:</span>
+      <button id="mPrev" aria-label="Previous map" data-ta>&#9664;</button>
       <span id="mName" class="mname">MEADOW</span>
-      <button id="mNext" aria-label="Next map">&#9654;</button>
+      <button id="mNext" aria-label="Next map" data-ta>&#9654;</button>
     </div>
     <div class="row diff">
-      <span>Level:</span>
-      <button id="dEasy" aria-pressed="true">EASY</button>
-      <button id="dNorm" aria-pressed="false">NORMAL</button>
+      <span data-t>Level:</span>
+      <button id="dEasy" aria-pressed="true" data-t>EASY</button>
+      <button id="dNorm" aria-pressed="false" data-t>NORMAL</button>
       <button id="rmt" aria-pressed="false">TV REMOTE: OFF</button>
-      <button class="btn alt" id="fs">FULL SCREEN</button>
+      <button class="btn alt" id="fs" data-t>FULL SCREEN</button>
+    </div>
+    <div class="row diff">
+      <span data-t>Language:</span>
+      <button id="lgMs" lang="ms" aria-pressed="true">BAHASA MELAYU</button>
+      <button id="lgEn" lang="en" aria-pressed="false">ENGLISH</button>
     </div>
     <div class="ctl">
-      <div class="tc"><h2>On a phone</h2>
-        <p><kbd>Left thumb</kbd> drag to walk</p><p><kbd>Right thumb</kbd> drag to look around</p>
-        <p><kbd>FIRE</kbd> hold to blast, slide on it to aim</p><p><kbd>JUMP</kbd> jump · <kbd>BUILD</kbd> make a block</p>
-        <p><kbd>II</kbd> pause</p><p>Turn the phone sideways for the best view.</p></div>
-      <div><h2>Controller</h2>
-        <p><kbd>Left stick</kbd> walk</p><p><kbd>Right stick</kbd> look around</p>
-        <p><kbd>RT / R1</kbd> blast</p><p><kbd>LT / L1</kbd> build a block</p>
-        <p><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p><kbd>Y</kbd> play with friends · <kbd>Start</kbd> pause</p><p><kbd>Back / Select</kbd> my look</p></div>
-      <div><h2>Keyboard + mouse</h2>
-        <p><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run</p><p><kbd>Mouse</kbd> look around</p>
-        <p><kbd>Left click</kbd> blast</p><p><kbd>Right click / E</kbd> build a block</p>
-        <p><kbd>Space</kbd> jump · <kbd>M</kbd> map</p><p><kbd>Esc</kbd> pause · <kbd>L</kbd> my look</p></div>
-      <div><h2>TV remote</h2>
-        <p><kbd>&#9650; &#9660;</kbd> walk · <kbd>&#9664; &#9654;</kbd> turn</p><p><kbd>OK</kbd> blast (aims up and down for you)</p>
-        <p><span class="dot" style="background:#e3262f"></span>or <kbd>1</kbd> build a block</p><p><span class="dot" style="background:#2bb24c"></span>or <kbd>2</kbd> jump</p>
-        <p><span class="dot" style="background:#ffcf2e"></span>or <kbd>3</kbd> turn around</p><p><kbd>BACK</kbd> or <kbd>0</kbd> pause</p></div>
+      <div class="tc"><h2 data-t>On a phone</h2>
+        <p data-t><kbd>Left thumb</kbd> drag to walk</p><p data-t><kbd>Right thumb</kbd> drag to look around</p>
+        <p data-t><kbd>FIRE</kbd> hold to blast, slide on it to aim</p><p data-t><kbd>JUMP</kbd> jump · <kbd>BUILD</kbd> make a block</p>
+        <p data-t><kbd>II</kbd> pause</p><p data-t>Turn the phone sideways for the best view.</p></div>
+      <div><h2 data-t>Controller</h2>
+        <p data-t><kbd>Left stick</kbd> walk</p><p data-t><kbd>Right stick</kbd> look around</p>
+        <p data-t><kbd>RT / R1</kbd> blast</p><p data-t><kbd>LT / L1</kbd> build a block</p>
+        <p data-t><kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map</p><p data-t><kbd>Y</kbd> play with friends · <kbd>Start</kbd> pause</p><p data-t><kbd>Back / Select</kbd> my look</p></div>
+      <div><h2 data-t>Keyboard + mouse</h2>
+        <p data-t><kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run</p><p data-t><kbd>Mouse</kbd> look around</p>
+        <p data-t><kbd>Left click</kbd> blast</p><p data-t><kbd>Right click / E</kbd> build a block</p>
+        <p data-t><kbd>Space</kbd> jump · <kbd>M</kbd> map</p><p data-t><kbd>Esc</kbd> pause · <kbd>L</kbd> my look</p></div>
+      <div><h2 data-t>TV remote</h2>
+        <p data-t><kbd>&#9650; &#9660;</kbd> walk · <kbd>&#9664; &#9654;</kbd> turn</p><p data-t><kbd>OK</kbd> blast (aims up and down for you)</p>
+        <p><span class="dot" style="background:#e3262f"></span><span data-t>or <kbd>1</kbd> build a block</span></p><p><span class="dot" style="background:#2bb24c"></span><span data-t>or <kbd>2</kbd> jump</span></p>
+        <p><span class="dot" style="background:#ffcf2e"></span><span data-t>or <kbd>3</kbd> turn around</span></p><p data-t><kbd>BACK</kbd> or <kbd>0</kbd> pause</p></div>
     </div>
     <p class="note" id="padnote">Using the TV remote? Switch TV REMOTE on, then press OK on PLAY. Using a controller? Turn it on and press any button. Click once or press a key to switch the sound on.</p>
   </div>
@@ -155,17 +160,17 @@ h1 span{color:var(--accent)}
 
 <div id="pause" class="ov hide">
   <div class="card">
-    <h1 style="font-size:clamp(30px,5vw,72px)">PAUSED</h1>
-    <div class="row"><button class="btn" id="resume"><span class="pad">A</span>KEEP PLAYING</button></div>
+    <h1 style="font-size:clamp(30px,5vw,72px)" data-t>PAUSED</h1>
+    <div class="row"><button class="btn" id="resume"><span class="pad">A</span><span data-t>KEEP PLAYING</span></button></div>
     <div class="row"><button class="btn alt" id="quit">BACK TO MENU (SELECT)</button></div>
   </div>
 </div>
 
 <div id="dead" class="ov hide">
   <div class="card">
-    <h1 style="font-size:clamp(26px,4.4vw,64px)">THE BOTS<br><span>GOT YOU!</span></h1>
+    <h1 style="font-size:clamp(26px,4.4vw,64px)" data-t>THE BOTS<br><span>GOT YOU!</span></h1>
     <p class="sub sh" id="deadtxt"></p>
-    <div class="row" style="margin-top:0"><button class="btn" id="retry"><span class="pad">A</span>TRY AGAIN</button><button class="btn alt hide" id="deadquit">BACK TO LOBBY</button></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="retry"><span class="pad">A</span><span data-t>TRY AGAIN</span></button><button class="btn alt hide" id="deadquit">BACK TO LOBBY</button></div>
     <p class="note" id="deadnote">You start again on the same wave, with full hearts.</p>
   </div>
 </div>
@@ -189,13 +194,13 @@ h1 span{color:var(--accent)}
 </style>
 <div id="look" class="ov hide">
   <div class="card">
-    <h1 style="font-size:clamp(20px,min(4vw,7vh),56px)">MY <span>LOOK</span></h1>
+    <h1 style="font-size:clamp(20px,min(4vw,7vh),56px)" data-t>MY <span>LOOK</span></h1>
     <div class="lwrap">
-      <canvas id="lookView" aria-label="Your player, turning around. Drag to spin."></canvas>
+      <canvas id="lookView" aria-label="Your player, turning around. Drag to spin." data-ta></canvas>
       <div class="lrows" id="lookRows"></div>
     </div>
-    <div class="row"><button class="btn" id="lookDone"><span class="pad">A</span>DONE</button><button class="btn look" id="lookRand">SURPRISE ME!</button></div>
-    <p class="note">Your look is saved on this phone. Friends see it when you play together. In TEAM VS TEAM you also wear a red or blue team vest.</p>
+    <div class="row"><button class="btn" id="lookDone"><span class="pad">A</span><span data-t>DONE</span></button><button class="btn look" id="lookRand" data-t>SURPRISE ME!</button></div>
+    <p class="note" data-t>Your look is saved on this phone. Friends see it when you play together. In TEAM VS TEAM you also wear a red or blue team vest.</p>
   </div>
 </div>
 
@@ -214,28 +219,28 @@ h1 span{color:var(--accent)}
 </style>
 <div id="mp" class="ov hide">
   <div class="card">
-    <h1 style="font-size:clamp(22px,4vw,56px)">PLAY WITH<br><span>FRIENDS</span></h1>
+    <h1 style="font-size:clamp(22px,4vw,56px)" data-t>PLAY WITH<br><span>FRIENDS</span></h1>
     <div id="mpStart">
-      <p class="sub sh">Everyone joins the same Wi-Fi. One phone hosts the game, the others join it.</p>
-      <div class="row diff"><label for="mpName">Your name:</label><input id="mpName" maxlength="12" autocomplete="off" spellcheck="false"></div>
-      <div class="row"><button class="btn" id="mpHost">HOST A GAME</button><button class="btn" id="mpJoin">JOIN A GAME</button></div>
-      <div class="row"><button class="btn alt" id="mpLook">MY LOOK</button><button class="btn alt" id="mpBack">BACK</button></div>
+      <p class="sub sh" data-t>Everyone joins the same Wi-Fi. One phone hosts the game, the others join it.</p>
+      <div class="row diff"><label for="mpName" data-t>Your name:</label><input id="mpName" maxlength="12" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button class="btn" id="mpHost" data-t>HOST A GAME</button><button class="btn" id="mpJoin" data-t>JOIN A GAME</button></div>
+      <div class="row"><button class="btn alt" id="mpLook" data-t>MY LOOK</button><button class="btn alt" id="mpBack" data-t>BACK</button></div>
       <p class="note" id="mpNote"></p>
     </div>
     <div id="mpFind" class="hide">
       <p class="sub sh" id="mpFindTxt">Looking for games on this Wi-Fi...</p>
       <div id="mpList" class="row"></div>
-      <div class="row diff"><label for="mpIp" id="mpIpLbl">Or type the game code:</label><input id="mpIp" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="15"><button id="mpGo">JOIN</button></div>
-      <div class="row"><button class="btn alt" id="mpBack2">BACK</button></div>
+      <div class="row diff"><label for="mpIp" id="mpIpLbl">Or type the game code:</label><input id="mpIp" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="15"><button id="mpGo" data-t>JOIN</button></div>
+      <div class="row"><button class="btn alt" id="mpBack2" data-t>BACK</button></div>
     </div>
     <div id="mpLobby" class="hide">
       <p class="sub sh" id="mpInfo"></p>
-      <div class="row diff"><span>Game:</span><button id="mpCoop" aria-pressed="true">TEAM VS BOTS</button><button id="mpTvt" aria-pressed="false">TEAM VS TEAM</button></div>
-      <div class="row diff"><span>Map:</span><button id="mpMPrev" aria-label="Previous map">&#9664;</button><span id="mpMName" class="mname">MEADOW</span><button id="mpMNext" aria-label="Next map">&#9654;</button></div>
-      <div class="row diff"><span>Level:</span><button id="mpEasy" aria-pressed="true">EASY</button><button id="mpNorm" aria-pressed="false">NORMAL</button><button id="mpHelp" aria-pressed="false" class="hide">ROBOT HELPERS: OFF</button></div>
-      <div class="row diff hide" id="mpTvtRow"><span>Round:</span><button id="mpTime">10 MINUTES</button><span>Per team:</span><button id="mpCap">ANY NUMBER</button></div>
+      <div class="row diff"><span data-t>Game:</span><button id="mpCoop" aria-pressed="true" data-t>TEAM VS BOTS</button><button id="mpTvt" aria-pressed="false" data-t>TEAM VS TEAM</button></div>
+      <div class="row diff"><span data-t>Map:</span><button id="mpMPrev" aria-label="Previous map" data-ta>&#9664;</button><span id="mpMName" class="mname">MEADOW</span><button id="mpMNext" aria-label="Next map" data-ta>&#9654;</button></div>
+      <div class="row diff"><span data-t>Level:</span><button id="mpEasy" aria-pressed="true" data-t>EASY</button><button id="mpNorm" aria-pressed="false" data-t>NORMAL</button><button id="mpHelp" aria-pressed="false" class="hide">ROBOT HELPERS: OFF</button></div>
+      <div class="row diff hide" id="mpTvtRow"><span data-t>Round:</span><button id="mpTime">10 MINUTES</button><span data-t>Per team:</span><button id="mpCap">ANY NUMBER</button></div>
       <div id="mpPlayers" class="teams"></div>
-      <div class="row"><button class="btn" id="mpGoGame"><span class="pad">A</span>START</button><button class="btn alt" id="mpTeam">SWITCH TEAM</button><button class="btn alt" id="mpLeave">LEAVE</button></div>
+      <div class="row"><button class="btn" id="mpGoGame"><span class="pad">A</span><span data-t>START</span></button><button class="btn alt" id="mpTeam" data-t>SWITCH TEAM</button><button class="btn alt" id="mpLeave" data-t>LEAVE</button></div>
       <p class="note" id="mpTip"></p>
     </div>
   </div>
@@ -247,6 +252,155 @@ h1 span{color:var(--accent)}
 {
 const T = THREE;
 const $ = id => document.getElementById(id);
+
+/* ---------------- languages: Bahasa Melayu and English ----------------
+   The game is written in English. tr() shows it in the chosen language.
+   Messages sent to friends stay in English, so every phone (old versions too) can read them
+   and shows them in its own language. In a pattern, {0} is copied as it is and {t0} is translated too. */
+const TR = [
+  // main menu
+  ['Ready? The robots are coming!', 'Dah sedia? Robot-robot sedang datang!'],
+  ['PLAY', 'MAIN'], ['PLAY WITH FRIENDS', 'MAIN DENGAN KAWAN'], ['MY LOOK', 'GAYA SAYA'],
+  ['Map:', 'Peta:'], ['Level:', 'Tahap:'], ['Language:', 'Bahasa:'], ['EASY', 'MUDAH'], ['NORMAL', 'BIASA'],
+  ['Previous map', 'Peta sebelum ini'], ['Next map', 'Peta seterusnya'], ['FULL SCREEN', 'SKRIN PENUH'],
+  ['TV REMOTE: ON', 'REMOTE TV: BUKA'], ['TV REMOTE: OFF', 'REMOTE TV: TUTUP'],
+  ['MEADOW', 'PADANG RUMPUT'], ['SAND TOWN', 'BANDAR PASIR'], ['CONTAINER DOCKS', 'PELABUHAN KONTENA'], ['SNOW FORT', 'KUBU SALJI'], ['OLD VILLAGE', 'KAMPUNG LAMA'],
+  ['On a phone', 'Di telefon'],
+  ['<kbd>Left thumb</kbd> drag to walk', '<kbd>Ibu jari kiri</kbd> seret untuk berjalan'],
+  ['<kbd>Right thumb</kbd> drag to look around', '<kbd>Ibu jari kanan</kbd> seret untuk lihat sekeliling'],
+  ['<kbd>FIRE</kbd> hold to blast, slide on it to aim', '<kbd>TEMBAK</kbd> tekan lama untuk menembak, gerakkan jari untuk membidik'],
+  ['<kbd>JUMP</kbd> jump · <kbd>BUILD</kbd> make a block', '<kbd>LOMPAT</kbd> melompat · <kbd>BINA</kbd> buat blok'],
+  ['<kbd>II</kbd> pause', '<kbd>II</kbd> rehat'],
+  ['Turn the phone sideways for the best view.', 'Pusingkan telefon ke tepi supaya nampak lebih jelas.'],
+  ['Controller', 'Alat kawalan'],
+  ['<kbd>Left stick</kbd> walk', '<kbd>Stik kiri</kbd> berjalan'], ['<kbd>Right stick</kbd> look around', '<kbd>Stik kanan</kbd> lihat sekeliling'],
+  ['<kbd>RT / R1</kbd> blast', '<kbd>RT / R1</kbd> tembak'], ['<kbd>LT / L1</kbd> build a block', '<kbd>LT / L1</kbd> bina blok'],
+  ['<kbd>A</kbd> jump · <kbd>X</kbd> level · <kbd>LB RB</kbd> map', '<kbd>A</kbd> lompat · <kbd>X</kbd> tahap · <kbd>LB RB</kbd> peta'],
+  ['<kbd>Y</kbd> play with friends · <kbd>Start</kbd> pause', '<kbd>Y</kbd> main dengan kawan · <kbd>Start</kbd> rehat'],
+  ['<kbd>Back / Select</kbd> my look', '<kbd>Back / Select</kbd> gaya saya'],
+  ['Keyboard + mouse', 'Papan kekunci + tetikus'],
+  ['<kbd>W A S D</kbd> walk · <kbd>Shift</kbd> run', '<kbd>W A S D</kbd> berjalan · <kbd>Shift</kbd> lari'],
+  ['<kbd>Mouse</kbd> look around', '<kbd>Tetikus</kbd> lihat sekeliling'],
+  ['<kbd>Left click</kbd> blast', '<kbd>Klik kiri</kbd> tembak'], ['<kbd>Right click / E</kbd> build a block', '<kbd>Klik kanan / E</kbd> bina blok'],
+  ['<kbd>Space</kbd> jump · <kbd>M</kbd> map', '<kbd>Space</kbd> lompat · <kbd>M</kbd> peta'],
+  ['<kbd>Esc</kbd> pause · <kbd>L</kbd> my look', '<kbd>Esc</kbd> rehat · <kbd>L</kbd> gaya saya'],
+  ['TV remote', 'Remote TV'],
+  ['<kbd>\u25B2 \u25BC</kbd> walk · <kbd>\u25C0 \u25B6</kbd> turn', '<kbd>\u25B2 \u25BC</kbd> berjalan · <kbd>\u25C0 \u25B6</kbd> pusing'],
+  ['<kbd>OK</kbd> blast (aims up and down for you)', '<kbd>OK</kbd> tembak (ia bidik atas dan bawah untuk kamu)'],
+  ['or <kbd>1</kbd> build a block', 'atau <kbd>1</kbd> bina blok'], ['or <kbd>2</kbd> jump', 'atau <kbd>2</kbd> lompat'],
+  ['or <kbd>3</kbd> turn around', 'atau <kbd>3</kbd> pusing ke belakang'], ['<kbd>BACK</kbd> or <kbd>0</kbd> pause', '<kbd>BACK</kbd> atau <kbd>0</kbd> rehat'],
+  ['Using the TV remote? Switch TV REMOTE on, then press OK on PLAY. Using a controller? Turn it on and press any button. Click once or press a key to switch the sound on.',
+    'Guna remote TV? Buka REMOTE TV, kemudian tekan OK pada MAIN. Guna alat kawalan? Hidupkan, kemudian tekan mana-mana butang. Klik sekali atau tekan mana-mana kekunci untuk buka bunyi.'],
+  ['Controller ready! Press A to play. Click once or press a key to switch the sound on.', 'Alat kawalan sedia! Tekan A untuk main. Klik sekali atau tekan mana-mana kekunci untuk buka bunyi.'],
+  ['The controller cannot connect inside this window. Open the game in its own browser tab, or play with keyboard and mouse.',
+    'Alat kawalan tidak boleh bersambung dalam tetingkap ini. Buka permainan dalam tab pelayar sendiri, atau main dengan papan kekunci dan tetikus.'],
+  ['Controller connected!', 'Alat kawalan sudah bersambung!'], ['TV remote mode is on', 'Mod remote TV sudah dibuka'],
+  ['Full screen is not allowed here. Try F11.', 'Skrin penuh tidak dibenarkan di sini. Cuba tekan F11.'],
+  // playing
+  ['MOVE', 'GERAK'], ['FIRE', 'TEMBAK'], ['JUMP', 'LOMPAT'], ['BUILD', 'BINA'], ['Pause', 'Rehat'],
+  ['WAVE', 'GELOMBANG'], ['BOTS', 'ROBOT'], ['SCORE', 'SKOR'], ['BEST', 'TERBAIK'], ['PLAYERS', 'PEMAIN'], ['TIME', 'MASA'], ['FIRST TO', 'SASARAN'], ['YOU:', 'KAMU:'],
+  ['RED', 'MERAH'], ['BLUE', 'BIRU'],
+  ['RT blast · LT build · A jump', 'RT tembak · LT bina · A lompat'],
+  ['OK blast · \u25B2\u25BC walk · \u25C0\u25B6 turn · RED build · GREEN jump', 'OK tembak · \u25B2\u25BC jalan · \u25C0\u25B6 pusing · MERAH bina · HIJAU lompat'],
+  ['WAVE {0}', 'GELOMBANG {0}'], ['WAVE {0} CLEAR!', 'GELOMBANG {0} SELESAI!'], ['+{0} bonus', '+{0} bonus'],
+  ['A BIG BOSS BOT IS COMING!', 'ROBOT BOS BESAR SEDANG DATANG!'], ['BOSS BOT!', 'ROBOT BOS!'],
+  ['YOU ARE DOWN!', 'KAMU TUMBANG!'], ['Back in {0}...', 'Kembali dalam {0}...'], ['GO!', 'JOM!'], ['+3 hearts!', '+3 hati!'],
+  ['{0} blasted {1}!', '{0} tembak {1}!'], ['A robot got {0}!', 'Robot tembak {0}!'], ['{0} is down!', '{0} tumbang!'],
+  ['TEAM VS TEAM', 'PASUKAN LAWAN PASUKAN'], ['TEAM VS BOTS', 'PASUKAN LAWAN ROBOT'], ['{0} minutes. Most points wins!', '{0} minit. Mata paling banyak menang!'],
+  ["TIME'S UP: IT'S A DRAW!", 'MASA TAMAT: SERI!'], ['RED TEAM WINS!', 'PASUKAN MERAH MENANG!'], ['BLUE TEAM WINS!', 'PASUKAN BIRU MENANG!'],
+  ['{0} to {1} · Top blaster: {2} ({3})', '{0} lawan {1} · Penembak terbaik: {2} ({3})'], ['{0} to {1}', '{0} lawan {1}'],
+  // pause, game over
+  ['PAUSED', 'REHAT'], ['KEEP PLAYING', 'SAMBUNG MAIN'], ['BACK TO MENU (SELECT)', 'KEMBALI KE MENU (SELECT)'],
+  ['END GAME FOR EVERYONE', 'TAMATKAN PERMAINAN SEMUA'], ['LEAVE GAME', 'KELUAR PERMAINAN'],
+  ['THE BOTS<br><span>GOT YOU!</span>', 'ALAMAK!<br><span>ROBOT MENANG!</span>'], ['TRY AGAIN', 'CUBA LAGI'], ['BACK TO LOBBY', 'KEMBALI KE LOBI'],
+  ['You reached wave {0} with {1} points.', 'Kamu sampai gelombang {0} dengan {1} mata.'],
+  ['Your team reached wave {0} with {1} points.', 'Pasukan kamu sampai gelombang {0} dengan {1} mata.'],
+  ['You start again on the same wave, with full hearts.', 'Kamu mula semula pada gelombang yang sama, dengan hati penuh.'],
+  ['Everyone starts again on the same wave, with full hearts.', 'Semua mula semula pada gelombang yang sama, dengan hati penuh.'],
+  ['Waiting for the host to try again...', 'Tunggu hos cuba lagi...'],
+  // MY LOOK
+  ['MY <span>LOOK</span>', 'GAYA <span>SAYA</span>'], ['Your player, turning around. Drag to spin.', 'Pemain kamu sedang berpusing. Seret untuk pusingkan.'],
+  ['DONE', 'SIAP'], ['SURPRISE ME!', 'CUBA NASIB!'], ['Previous', 'Sebelum'], ['Next', 'Seterusnya'],
+  ['Your look is saved on this phone. Friends see it when you play together. In TEAM VS TEAM you also wear a red or blue team vest.',
+    'Gaya kamu disimpan dalam telefon ini. Kawan-kawan nampak gaya kamu bila main bersama. Dalam PASUKAN LAWAN PASUKAN, kamu juga pakai jaket pasukan merah atau biru.'],
+  ['SHIRT', 'BAJU'], ['PICTURE', 'GAMBAR'], ['PANTS', 'SELUAR'], ['SKIN', 'KULIT'], ['HAIR', 'RAMBUT'], ['HAIR COLOUR', 'WARNA RAMBUT'], ['HAT', 'TOPI'], ['FACE', 'MUKA'],
+  ['GREEN', 'HIJAU'], ['YELLOW', 'KUNING'], ['PURPLE', 'UNGU'], ['PINK', 'MERAH JAMBU'], ['SKY BLUE', 'BIRU LANGIT'], ['ORANGE', 'OREN'], ['GREY', 'KELABU'],
+  ['LEMON', 'LIMAU'], ['WHITE', 'PUTIH'], ['BLACK', 'HITAM'], ['JEANS', 'JEAN'], ['SAND', 'PASIR'],
+  ['PLAIN', 'KOSONG'], ['STRIPES', 'BELANG'], ['STAR', 'BINTANG'], ['HEART', 'HATI'], ['LIGHTNING', 'KILAT'], ['ROBOT', 'ROBOT'], ['NUMBER 7', 'NOMBOR 7'],
+  ['LIGHT', 'CERAH'], ['MEDIUM', 'SEDERHANA'], ['TAN', 'SAWO MATANG'], ['BROWN', 'COKLAT'], ['DARK', 'GELAP'], ['ROBOT METAL', 'BESI ROBOT'], ['ALIEN GREEN', 'HIJAU ALIEN'],
+  ['SHORT', 'PENDEK'], ['SPIKY', 'CACAK'], ['LONG', 'PANJANG'], ['MOHAWK', 'MOHAWK'], ['NO HAIR', 'BOTAK'], ['BLONDE', 'PERANG'], ['GINGER', 'OREN'],
+  ['NO HAT', 'TIADA TOPI'], ['CAP', 'KEP'], ['CROWN', 'MAHKOTA'], ['HELMET', 'TOPI KELEDAR'], ['BEANIE', 'TOPI KAIT'], ['PARTY HAT', 'TOPI PARTI'], ['ROBOT ANTENNA', 'ANTENA ROBOT'],
+  ['NOTHING', 'TIADA'], ['SUNGLASSES', 'KACA MATA HITAM'], ['GOGGLES', 'GOGAL'], ['ROBOT VISOR', 'VISOR ROBOT'], ['MOUSTACHE', 'MISAI'],
+  // play with friends
+  ['PLAY WITH<br><span>FRIENDS</span>', 'MAIN DENGAN<br><span>KAWAN</span>'],
+  ['Everyone joins the same Wi-Fi. One phone hosts the game, the others join it.', 'Semua sambung ke Wi-Fi yang sama. Satu telefon buka permainan, yang lain sertai.'],
+  ['Your name:', 'Nama kamu:'], ['HOST A GAME', 'BUKA PERMAINAN'], ['JOIN A GAME', 'SERTAI PERMAINAN'], ['BACK', 'KEMBALI'], ['JOIN', 'MASUK'],
+  ['PLAYER', 'PEMAIN'], ['FRIEND', 'KAWAN'],
+  ["Tip: put every phone on the same Wi-Fi (or one phone's hotspot); the game asks once to find nearby devices: tap Allow. Friends playing in a browser join with the game code.",
+    'Petua: sambungkan semua telefon ke Wi-Fi yang sama (atau hotspot satu telefon). Permainan akan minta sekali untuk cari peranti berdekatan: tekan Benarkan (Allow). Kawan yang main dalam pelayar boleh sertai dengan kod permainan.'],
+  ['Everyone needs internet. The host gets a 4-letter game code; friends type it in JOIN A GAME. Works with friends using the Android app too.',
+    'Semua perlu internet. Hos dapat kod permainan 4 huruf, dan kawan-kawan taip kod itu dalam SERTAI PERMAINAN. Boleh juga main dengan kawan yang guna aplikasi Android.'],
+  ['Playing with friends needs a newer browser, or the Perang Robot Kotak Android app from the Releases page on GitHub.',
+    'Untuk main dengan kawan, guna pelayar yang lebih baharu, atau aplikasi Android Perang Robot Kotak dari halaman Releases di GitHub.'],
+  ['Allow "Nearby devices" for Perang Robot Kotak in the phone\'s Settings, then try again.', 'Benarkan "Peranti berdekatan" (Nearby devices) untuk Perang Robot Kotak dalam Tetapan telefon, kemudian cuba lagi.'],
+  ['Could not start a game on this phone. Is Wi-Fi on?', 'Tidak dapat buka permainan di telefon ini. Wi-Fi sudah dibuka?'],
+  ['Could not get a game code. Is the internet on?', 'Tidak dapat kod permainan. Internet sudah dibuka?'],
+  ['Looking for games on this Wi-Fi...', 'Mencari permainan di Wi-Fi ini...'], ['Or type the game code:', 'Atau taip kod permainan:'],
+  ["Type the game code from the host's screen:", 'Taip kod permainan dari skrin hos:'],
+  ["Type the 4-letter game code shown on the host's screen", 'Taip kod permainan 4 huruf yang ada di skrin hos'],
+  ["Type the number shown on the host's screen, like 192.168.1.20", 'Taip nombor yang ada di skrin hos, contohnya 192.168.1.20'],
+  ['Joining...', 'Sedang masuk...'], ['Joining {0}...', 'Sedang masuk {0}...'],
+  ['Could not reach that game. Are both phones on the same Wi-Fi?', 'Tidak dapat sampai ke permainan itu. Kedua-dua telefon guna Wi-Fi yang sama?'],
+  ["No game with code {0}. Check the code on the host's screen.", 'Tiada permainan dengan kod {0}. Semak kod di skrin hos.'],
+  ['Could not connect. Is the internet on for both?', 'Tidak dapat bersambung. Internet sudah dibuka pada kedua-dua telefon?'],
+  ["{0}'s game", 'Permainan {0}'], ['playing now', 'sedang main'], ['Tap a game to join it:', 'Tekan satu permainan untuk sertai:'],
+  ['1 player', '1 pemain'], ['{0} players', '{0} pemain'], ['1 PLAYER', '1 PEMAIN'], ['{0} PLAYERS', '{0} PEMAIN'], ['{0} MINUTES', '{0} MINIT'], ['ANY NUMBER', 'TIADA HAD'],
+  ['Game:', 'Permainan:'], ['Round:', 'Pusingan:'], ['Per team:', 'Setiap pasukan:'],
+  ['ROBOT HELPERS: ON', 'ROBOT PEMBANTU: BUKA'], ['ROBOT HELPERS: OFF', 'ROBOT PEMBANTU: TUTUP'],
+  ['START', 'MULA'], ['SWITCH TEAM', 'TUKAR PASUKAN'], ['LEAVE', 'KELUAR'],
+  ['Game code: {0}', 'Kod permainan: {0}'], ['Getting a game code...', 'Sedang dapatkan kod permainan...'], ['No game code (no internet).', 'Tiada kod permainan (tiada internet).'],
+  ["{t0} Friends tap JOIN A GAME and pick {1}'s game{t2}. Wi-Fi number: {t3}", '{t0} Kawan-kawan tekan SERTAI PERMAINAN dan pilih permainan {1}{t2}. Nombor Wi-Fi: {t3}'],
+  [' or type the code', ' atau taip kod', 1], ['{0} or {t1}', '{0} atau {t1}', 1],
+  ['{t0} Friends tap JOIN A GAME and type the code.', '{t0} Kawan-kawan tekan SERTAI PERMAINAN dan taip kod itu.'],
+  ["You are in {0}'s game. Waiting for {1} to start...", 'Kamu dalam permainan {0}. Tunggu {1} mula...'],
+  ['A team has more than {0} players. Move a player or raise the number per team to start.', 'Ada pasukan yang lebih daripada {0} pemain. Alihkan pemain atau naikkan had setiap pasukan untuk mula.'],
+  ['Red team against blue team for {0} minutes. The team with the most points when time runs out wins{t1}. {t2}',
+    'Pasukan merah lawan pasukan biru selama {0} minit. Pasukan yang paling banyak mata bila masa tamat akan menang{t1}. {t2}'],
+  [' (robot helpers score too)', ' (mata robot pembantu pun dikira)', 1], ['Tap a name to move that player to the other team.', 'Tekan nama untuk alihkan pemain itu ke pasukan lain.'],
+  ['Everyone is on one team against waves of robots. If you run out of hearts, you are back in a few seconds.',
+    'Semua dalam satu pasukan melawan gelombang robot. Kalau hati kamu habis, kamu akan kembali dalam beberapa saat.'],
+  ['RED TEAM', 'PASUKAN MERAH'], ['BLUE TEAM', 'PASUKAN BIRU'], ['PLAYERS ({0})', 'PEMAIN ({0})'], ['{0} (HOST)', '{0} (HOS)'],
+  ['red', 'merah', 1], ['blue', 'biru', 1],
+  ['The {t0} team is full ({t1}).', 'Pasukan {t0} sudah penuh ({t1}).'],
+  ['The {t0} team has {1} players but the limit is {2}. Move a player or raise the number per team.', 'Pasukan {t0} ada {1} pemain, tetapi hadnya {2}. Alihkan pemain atau naikkan had setiap pasukan.'],
+  ['Both teams are full ({t0} each).', 'Kedua-dua pasukan sudah penuh ({t0} setiap satu).'], ['That game is full.', 'Permainan itu sudah penuh.'],
+  ['{0} joined!', '{0} sudah masuk!'], ['{0} joined the game!', '{0} sudah masuk permainan!'], ['{0} left the game', '{0} sudah keluar permainan'],
+  ['The game has ended: the host left.', 'Permainan tamat: hos sudah keluar.'],
+  ['Lost the connection to the host. Check that both phones are on the same Wi-Fi.', 'Sambungan dengan hos terputus. Pastikan kedua-dua telefon guna Wi-Fi yang sama.'],
+];
+const trExact = new Map(), trSub = new Map(), trPat = [];
+for (const [en, ms, sub] of TR) {
+  if (!/\{t?\d\}/.test(en)) { (sub ? trSub : trExact).set(en, ms); continue; }
+  const keys = [], re = en.split(/(\{t?\d\})/).map((part, i) => {
+    if (i % 2) { keys.push(part); return '(.*?)'; }
+    return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }).join('');
+  trPat.push({ re: new RegExp('^' + re + '$'), keys, ms, sub: !!sub, len: en.replace(/\{t?\d\}/g, '').length });
+}
+trPat.sort((a, b) => b.len - a.len); // most specific first
+let LANG = 'ms';
+try { const l = localStorage.getItem('perangrobotkotak.lang'); if (l === 'en' || l === 'ms') LANG = l; } catch (e) { }
+function trMs(s, inner) {
+  if (trExact.has(s)) return trExact.get(s);
+  if (inner && trSub.has(s)) return trSub.get(s);
+  for (const p of trPat) {
+    if (p.sub && !inner) continue;
+    const m = p.re.exec(s); if (!m) continue;
+    return p.ms.replace(/\{(t?)(\d)\}/g, (_, t, d) => { const k = p.keys.indexOf('{' + t + d + '}'), v = k < 0 ? '' : m[k + 1]; return t ? trMs(v, true) : v; });
+  }
+  return s;
+}
+const tr = s => (LANG === 'en' || s === '' || s === undefined || s === null) ? s : trMs(String(s), false);
 
 /* ---------------- world settings ---------------- */
 const W = 56, D = 56, H = 28, CH = 14;
@@ -1088,26 +1242,26 @@ function hud() {
   const tvt = net.role !== 'solo' && net.mode === 'tvt';
   const alive = net.role === 'client' ? net.alive : enemies.length + toSpawn;
   const tl = tvt && net.timeLeft !== null ? Math.max(0, Math.ceil(net.timeLeft)) : -1;
-  const key = [player.hp, score, wave, alive, best, net.teamScore.red, net.teamScore.blue, player.team, players.length, player.alive, net.role, tl].join();
+  const key = [LANG, player.hp, score, wave, alive, best, net.teamScore.red, net.teamScore.blue, player.team, players.length, player.alive, net.role, tl].join();
   if (key === hudCache) return; hudCache = key;
   $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => heartSVG(i < player.hp)).join('');
   $('hearts').classList.toggle('low', player.hp <= 3);
   $('cross').classList.toggle('hide', !player.alive);
   if (tvt) {
-    $('topL').innerHTML = `<span style="color:#ff8a80">RED</span> <b>${net.teamScore.red}</b><br><span style="color:#8ab4ff">BLUE</span> <b>${net.teamScore.blue}</b>`;
-    $('topR').innerHTML = (tl >= 0 ? `TIME <b${tl <= 30 ? ' style="color:#ff8a80"' : ''}>${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')}</b>` : `FIRST TO <b>${net.goal}</b>`) + `<br>YOU: <b style="color:${player.team === 'red' ? '#ff8a80' : '#8ab4ff'}">${player.team === 'red' ? 'RED' : 'BLUE'}</b>`;
+    $('topL').innerHTML = `<span style="color:#ff8a80">${tr('RED')}</span> <b>${net.teamScore.red}</b><br><span style="color:#8ab4ff">${tr('BLUE')}</span> <b>${net.teamScore.blue}</b>`;
+    $('topR').innerHTML = (tl >= 0 ? `${tr('TIME')} <b${tl <= 30 ? ' style="color:#ff8a80"' : ''}>${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')}</b>` : `${tr('FIRST TO')} <b>${net.goal}</b>`) + `<br>${tr('YOU:')} <b style="color:${player.team === 'red' ? '#ff8a80' : '#8ab4ff'}">${tr(player.team === 'red' ? 'RED' : 'BLUE')}</b>`;
   } else {
-    $('topL').innerHTML = `WAVE <b>${wave}</b><br>BOTS <b>${alive}</b>`;
-    $('topR').innerHTML = net.role === 'solo' ? `SCORE <b>${score}</b><br>BEST <b>${best}</b>` : `SCORE <b>${score}</b><br>PLAYERS <b>${players.length}</b>`;
+    $('topL').innerHTML = `${tr('WAVE')} <b>${wave}</b><br>${tr('BOTS')} <b>${alive}</b>`;
+    $('topR').innerHTML = net.role === 'solo' ? `${tr('SCORE')} <b>${score}</b><br>${tr('BEST')} <b>${best}</b>` : `${tr('SCORE')} <b>${score}</b><br>${tr('PLAYERS')} <b>${players.length}</b>`;
   }
 }
 let bannerTO = 0, toastTO = 0;
 function banner(txt, small = '', ms = 2200) {
-  const b = $('banner'); b.textContent = txt;
-  if (small) { const s = document.createElement('small'); s.textContent = small; b.appendChild(s); }
+  const b = $('banner'); b.textContent = tr(txt);
+  if (small) { const s = document.createElement('small'); s.textContent = tr(small); b.appendChild(s); }
   b.classList.add('on'); clearTimeout(bannerTO); bannerTO = setTimeout(() => b.classList.remove('on'), ms);
 }
-function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastTO); toastTO = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(txt) { const t = $('toast'); t.textContent = tr(txt); t.classList.add('on'); clearTimeout(toastTO); toastTO = setTimeout(() => t.classList.remove('on'), 2600); }
 let hitTO = 0;
 function hitMark() { const h = $('hitx'); h.classList.add('on'); clearTimeout(hitTO); hitTO = setTimeout(() => h.classList.remove('on'), 90); }
 function ouch() { const o = $('ouch'); o.classList.add('on'); setTimeout(() => o.classList.remove('on'), 120); }
@@ -1129,10 +1283,11 @@ function keyName(e) {
   return e.key || '';
 }
 const held = k => !!keys[k] && (sawUp[k] || performance.now() - (lastDown[k] || 0) < 650);
+let padNote = 'Using the TV remote? Switch TV REMOTE on, then press OK on PLAY. Using a controller? Turn it on and press any button. Click once or press a key to switch the sound on.';
 const TVKEYS = ['Red', 'Green', 'Yellow', 'Blue', 'Play', 'Pause', 'Stop'];
 function setRemote(on) {
-  remote = on; $('rmt').setAttribute('aria-pressed', on); $('rmt').textContent = 'TV REMOTE: ' + (on ? 'ON' : 'OFF');
-  $('keys').textContent = on ? 'OK blast · \u25B2\u25BC walk · \u25C0\u25B6 turn · RED build · GREEN jump' : 'RT blast · LT build · A jump';
+  remote = on; $('rmt').setAttribute('aria-pressed', on); $('rmt').textContent = tr('TV REMOTE: ' + (on ? 'ON' : 'OFF'));
+  $('keys').textContent = tr(on ? 'OK blast · \u25B2\u25BC walk · \u25C0\u25B6 turn · RED build · GREEN jump' : 'RT blast · LT build · A jump');
   try { localStorage.setItem('blockbattle.remote', on ? '1' : '0'); } catch (e) { }
 }
 function navFocus(dir) {
@@ -1236,7 +1391,7 @@ document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas) lockedOnce = true;
   else if (state === 'play' && lockedOnce) { lockedOnce = false; pause(); }
 });
-addEventListener('gamepadconnected', e => { toast('Controller connected!'); $('padnote').textContent = 'Controller ready! Press A to play. Click once or press a key to switch the sound on.'; });
+addEventListener('gamepadconnected', e => { toast('Controller connected!'); padNote = 'Controller ready! Press A to play. Click once or press a key to switch the sound on.'; $('padnote').textContent = tr(padNote); });
 addEventListener('blur', () => { if (state === 'play') pause(); });
 
 const dz = v => Math.abs(v) < .18 ? 0 : (v - Math.sign(v) * .18) / .82;
@@ -1244,7 +1399,7 @@ function pollPad() {
   let gp = null;
   if (!padBlocked) {
     try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.connected) { gp = p; break; } }
-    catch (e) { padBlocked = true; $('padnote').textContent = 'The controller cannot connect inside this window. Open the game in its own browser tab, or play with keyboard and mouse.'; }
+    catch (e) { padBlocked = true; padNote = 'The controller cannot connect inside this window. Open the game in its own browser tab, or play with keyboard and mouse.'; $('padnote').textContent = tr(padNote); }
   }
   const RM = remote && state === 'play';
   const kx = (held('KeyD') ? 1 : 0) - (held('KeyA') ? 1 : 0);
@@ -1291,7 +1446,7 @@ function show(id) {
   if (id) setTimeout(() => { const b = [...$(id).querySelectorAll('button')].find(b => !b.disabled && !b.closest('.hide')); if (b) b.focus(); }, 30); else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
 function loadMap(i, packed) {
-  mapI = (i + MAPS.length) % MAPS.length; MAP = MAPS[mapI]; $('mName').textContent = MAP.name; $('mpMName').textContent = MAP.name;
+  mapI = (i + MAPS.length) % MAPS.length; MAP = MAPS[mapI]; $('mName').textContent = tr(MAP.name); $('mpMName').textContent = tr(MAP.name);
   if (!packed) try { localStorage.setItem('blockbattle.map', MAP.id); } catch (e) { }
   if (packed) unpackWorld(packed); else genWorld();
   buildAll(); applyLook(); navDirty = true; for (const k in navs) delete navs[k];
@@ -1345,25 +1500,25 @@ function retry() {
 }
 function pause() {
   if (state !== 'play') return; state = 'pause'; show('pause'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
-  $('quit').textContent = net.role === 'host' ? 'END GAME FOR EVERYONE' : net.role === 'client' ? 'LEAVE GAME' : 'BACK TO MENU (SELECT)';
+  $('quit').textContent = tr(net.role === 'host' ? 'END GAME FOR EVERYONE' : net.role === 'client' ? 'LEAVE GAME' : 'BACK TO MENU (SELECT)');
 }
 function resume() { if (state !== 'pause') return; state = 'play'; show(null); maybeLock(); }
 function toMenu() { saveBest(); clearActors(); state = 'menu'; show('menu'); if (document.pointerLockElement) document.exitPointerLock(); }
 function quitGame() { if (net.role === 'host') mpEndMatch(); else if (net.role === 'client') leaveMp(); else toMenu(); }
 function die() {
   state = 'dead'; saveBest(); hudCache = ''; hud();
-  $('deadtxt').textContent = `You reached wave ${wave} with ${score} points.`;
-  $('retry').classList.remove('hide'); $('deadquit').classList.add('hide'); $('deadnote').textContent = 'You start again on the same wave, with full hearts.';
+  $('deadtxt').textContent = tr(`You reached wave ${wave} with ${score} points.`);
+  $('retry').classList.remove('hide'); $('deadquit').classList.add('hide'); $('deadnote').textContent = tr('You start again on the same wave, with full hearts.');
   show('dead'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
 }
 // the whole team is down in a game with friends
 function showOver() {
   state = 'dead'; hudCache = ''; hud();
-  $('deadtxt').textContent = `Your team reached wave ${wave} with ${score} points.`;
+  $('deadtxt').textContent = tr(`Your team reached wave ${wave} with ${score} points.`);
   const host = net.role === 'host';
   $('retry').classList.toggle('hide', !host); $('deadquit').classList.remove('hide');
-  $('deadquit').textContent = host ? 'BACK TO LOBBY' : 'LEAVE GAME';
-  $('deadnote').textContent = host ? 'Everyone starts again on the same wave, with full hearts.' : 'Waiting for the host to try again...';
+  $('deadquit').textContent = tr(host ? 'BACK TO LOBBY' : 'LEAVE GAME');
+  $('deadnote').textContent = tr(host ? 'Everyone starts again on the same wave, with full hearts.' : 'Waiting for the host to try again...');
   show('dead'); mouseFire = mousePlace = false; if (document.pointerLockElement) document.exitPointerLock();
 }
 function deadRetry() { if (net.role === 'solo') retry(); else if (net.role === 'host') retryMP(); }
@@ -1390,17 +1545,18 @@ function saveLook() { try { localStorage.setItem(SAVEDLOOK, JSON.stringify(playe
 function lookValue(i) {
   const [name, col] = LOOKS[i].items[player.look[i]], v = $('lv' + i); v.textContent = '';
   if (col !== undefined) { const sw = document.createElement('i'); sw.style.background = hex(col); v.appendChild(sw); }
-  v.append(name);
+  v.append(tr(name));
 }
 function stepLook(i, d) {
   const n = LOOKS[i].items.length; player.look[i] = (player.look[i] + d + n) % n;
   lookValue(i); saveLook(); tone(500 + player.look[i] * 40, 700 + player.look[i] * 40, .06, 'square', .06);
 }
 function buildLookRows() {
-  const box = $('lookRows'); if (box.childElementCount) return;
+  const box = $('lookRows'); if (box.childElementCount && box.dataset.lang === LANG) return;
+  box.textContent = ''; box.dataset.lang = LANG;
   LOOKS.forEach((r, i) => {
-    const lab = document.createElement('span'); lab.className = 'lk'; lab.textContent = r.label;
-    const mk = (txt, d, what) => { const b = document.createElement('button'); b.innerHTML = txt; b.setAttribute('aria-label', what + ' ' + r.label.toLowerCase()); b.addEventListener('click', e => { e.stopPropagation(); stepLook(i, d); }); return b; };
+    const lab = document.createElement('span'); lab.className = 'lk'; lab.textContent = tr(r.label);
+    const mk = (txt, d, what) => { const b = document.createElement('button'); b.innerHTML = txt; b.setAttribute('aria-label', tr(what) + ' ' + tr(r.label).toLowerCase()); b.addEventListener('click', e => { e.stopPropagation(); stepLook(i, d); }); return b; };
     const v = document.createElement('span'); v.className = 'lv'; v.id = 'lv' + i; v.setAttribute('aria-live', 'polite'); v.addEventListener('click', e => { e.stopPropagation(); stepLook(i, 1); });
     box.append(lab, mk('&#9664;', -1, 'Previous'), v, mk('&#9654;', 1, 'Next'));
   });
@@ -2034,11 +2190,11 @@ function showPanel(id) {
 function openFriends() {
   if (net.role !== 'solo') return;
   state = 'lobby'; show('mp'); showPanel('mpStart');
-  if (!$('mpName').value) { let n = ''; try { n = localStorage.getItem('blockbattle.name') || ''; } catch (e) { } $('mpName').value = n || 'PLAYER'; }
+  if (!$('mpName').value) { let n = ''; try { n = localStorage.getItem('blockbattle.name') || ''; } catch (e) { } $('mpName').value = n || tr('PLAYER'); }
   $('mpHost').disabled = $('mpJoin').disabled = !LAN && !RTC;
-  $('mpNote').textContent = LAN ? 'Tip: put every phone on the same Wi-Fi (or one phone\'s hotspot); the game asks once to find nearby devices: tap Allow. Friends playing in a browser join with the game code.'
+  $('mpNote').textContent = tr(LAN ? 'Tip: put every phone on the same Wi-Fi (or one phone\'s hotspot); the game asks once to find nearby devices: tap Allow. Friends playing in a browser join with the game code.'
     : RTC ? 'Everyone needs internet. The host gets a 4-letter game code; friends type it in JOIN A GAME. Works with friends using the Android app too.'
-    : 'Playing with friends needs a newer browser, or the Perang Robot Kotak Android app from the Releases page on GitHub.';
+    : 'Playing with friends needs a newer browser, or the Perang Robot Kotak Android app from the Releases page on GitHub.');
 }
 let lanPerm = false;
 async function lanReady() {
@@ -2069,7 +2225,7 @@ async function mpHost() {
 async function mpFind() {
   saveName(); if (!(await lanReady())) return;
   net.found.clear(); renderFound(); showPanel('mpFind'); $('mpIp').value = '';
-  $('mpIpLbl').textContent = LAN ? 'Or type the game code:' : 'Type the game code from the host\'s screen:';
+  $('mpIpLbl').textContent = tr(LAN ? 'Or type the game code:' : 'Type the game code from the host\'s screen:');
   $('mpList').classList.toggle('hide', !LAN);
   if (LAN) lanCall('discover', { on: true }).catch(() => { });
 }
@@ -2079,11 +2235,11 @@ async function joinIp(ip) {
   if (!(isIp && LAN) && !(isCode && RTC)) { toast(RTC ? 'Type the 4-letter game code shown on the host\'s screen' : 'Type the number shown on the host\'s screen, like 192.168.1.20'); return; }
   if (net.joining) return; net.joining = true;
   if (LAN) lanCall('discover', { on: false }).catch(() => { });
-  $('mpFindTxt').textContent = 'Joining ' + ip + '...';
+  $('mpFindTxt').textContent = tr('Joining ' + ip + '...');
   try { if (isIp) await lanCall('join', { ip }); else await rtcCall('join', { code: ip }); }
   catch (e) {
     net.joining = false;
-    $('mpFindTxt').textContent = LAN ? 'Looking for games on this Wi-Fi...' : 'Type the game code from the host\'s screen:';
+    $('mpFindTxt').textContent = tr(LAN ? 'Looking for games on this Wi-Fi...' : 'Type the game code from the host\'s screen:');
     toast(isIp ? 'Could not reach that game. Are both phones on the same Wi-Fi?' : e && e.type === 'peer-unavailable' ? `No game with code ${ip}. Check the code on the host's screen.` : 'Could not connect. Is the internet on for both?');
     if (LAN) lanCall('discover', { on: true }).catch(() => { }); return;
   }
@@ -2101,10 +2257,10 @@ function renderFound() {
   for (const [ip, g] of net.found) {
     if (now - g.t > 5000) { net.found.delete(ip); continue; }
     const b = document.createElement('button'); b.className = 'btn game';
-    b.textContent = `${g.n}'s game · ${g.m === 'tvt' ? 'TEAM VS TEAM' : 'TEAM VS BOTS'} · ${g.c} ${g.c === 1 ? 'player' : 'players'}${g.g ? ' · playing now' : ''}`;
+    b.textContent = [tr(`${g.n}'s game`), tr(g.m === 'tvt' ? 'TEAM VS TEAM' : 'TEAM VS BOTS'), tr(g.c === 1 ? '1 player' : `${g.c} players`)].concat(g.g ? [tr('playing now')] : []).join(' · ');
     b.addEventListener('click', () => joinIp(ip)); list.appendChild(b);
   }
-  $('mpFindTxt').textContent = net.found.size ? 'Tap a game to join it:' : 'Looking for games on this Wi-Fi...';
+  $('mpFindTxt').textContent = tr(net.found.size ? 'Tap a game to join it:' : 'Looking for games on this Wi-Fi...');
 }
 function onFound(d) {
   if (net.role !== 'solo' || net.panel !== 'mpFind' || !d || !d.ip) return;
@@ -2133,7 +2289,7 @@ function mpBack() {
 function teamCount(t) { return net.roster.filter(r => r.team === t).length; }
 // room for one more on a team? (team vs team only; cap 0 = any number)
 const teamRoom = t => net.mode !== 'tvt' || !net.cap || teamCount(t) < net.cap;
-const capTxt = () => `${net.cap} ${net.cap === 1 ? 'player' : 'players'}`;
+const capTxt = () => net.cap === 1 ? '1 player' : `${net.cap} players`;
 function moveTeam(r) { const to = r.team === 'red' ? 'blue' : 'red'; if (!teamRoom(to)) { toast(`The ${to} team is full (${capTxt()}).`); return false; } r.team = to; return true; }
 const TIMES = [5, 10, 15, 20, 30], CAPS = [0, 1, 2, 3, 4, 5, 6, 8];
 function broadcastLobby() {
@@ -2144,25 +2300,25 @@ function broadcastLobby() {
 function renderLobby() {
   const host = net.role === 'host', tvt = net.mode === 'tvt';
   const codeTxt = net.codeState === 'ok' ? `Game code: ${net.code}` : net.codeState === 'wait' ? 'Getting a game code...' : net.codeState === 'fail' ? 'No game code (no internet).' : '';
-  $('mpInfo').textContent = host
+  $('mpInfo').textContent = tr(host
     ? (LAN && net.ips.length ? `${codeTxt} Friends tap JOIN A GAME and pick ${player.name}'s game${net.codeState === 'ok' ? ' or type the code' : ''}. Wi-Fi number: ${net.ips.join(' or ')}` : `${codeTxt} Friends tap JOIN A GAME and type the code.`)
-    : net.hostName ? `You are in ${net.hostName}'s game. Waiting for ${net.hostName} to start...` : 'Joining...';
+    : net.hostName ? `You are in ${net.hostName}'s game. Waiting for ${net.hostName} to start...` : 'Joining...');
   $('mpCoop').setAttribute('aria-pressed', !tvt); $('mpTvt').setAttribute('aria-pressed', tvt);
   $('mpEasy').setAttribute('aria-pressed', diff === 'easy'); $('mpNorm').setAttribute('aria-pressed', diff === 'normal');
-  $('mpHelp').classList.toggle('hide', !tvt); $('mpHelp').setAttribute('aria-pressed', net.helpers); $('mpHelp').textContent = 'ROBOT HELPERS: ' + (net.helpers ? 'ON' : 'OFF');
-  $('mpTvtRow').classList.toggle('hide', !tvt); $('mpTime').textContent = net.tlim + ' MINUTES'; $('mpCap').textContent = net.cap ? net.cap + (net.cap === 1 ? ' PLAYER' : ' PLAYERS') : 'ANY NUMBER';
-  $('mpMName').textContent = MAP.name;
+  $('mpHelp').classList.toggle('hide', !tvt); $('mpHelp').setAttribute('aria-pressed', net.helpers); $('mpHelp').textContent = tr('ROBOT HELPERS: ' + (net.helpers ? 'ON' : 'OFF'));
+  $('mpTvtRow').classList.toggle('hide', !tvt); $('mpTime').textContent = tr(net.tlim + ' MINUTES'); $('mpCap').textContent = tr(net.cap ? net.cap + (net.cap === 1 ? ' PLAYER' : ' PLAYERS') : 'ANY NUMBER');
+  $('mpMName').textContent = tr(MAP.name);
   for (const id of ['mpCoop', 'mpTvt', 'mpEasy', 'mpNorm', 'mpHelp', 'mpMPrev', 'mpMNext', 'mpTime', 'mpCap']) $(id).disabled = !host;
   $('mpGoGame').classList.toggle('hide', !host); $('mpTeam').classList.toggle('hide', !tvt || (!host && net.id < 0));
   const over = tvt && net.cap && (teamCount('red') > net.cap || teamCount('blue') > net.cap);
-  $('mpTip').textContent = tvt ? (over ? `A team has more than ${net.cap} players. Move a player or raise the number per team to start.` : `Red team against blue team for ${net.tlim} minutes. The team with the most points when time runs out wins${net.helpers ? ' (robot helpers score too)' : ''}. ${host ? 'Tap a name to move that player to the other team.' : ''}`)
-    : 'Everyone is on one team against waves of robots. If you run out of hearts, you are back in a few seconds.';
+  $('mpTip').textContent = tr(tvt ? (over ? `A team has more than ${net.cap} players. Move a player or raise the number per team to start.` : `Red team against blue team for ${net.tlim} minutes. The team with the most points when time runs out wins${net.helpers ? ' (robot helpers score too)' : ''}. ${host ? 'Tap a name to move that player to the other team.' : ''}`)
+    : 'Everyone is on one team against waves of robots. If you run out of hearts, you are back in a few seconds.');
   const box = $('mpPlayers'); box.textContent = '';
   const col = (title, color, list) => {
-    const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = title; h.style.color = color; d.appendChild(h);
+    const d = document.createElement('div'), h = document.createElement('h3'); h.textContent = tr(title); h.style.color = color; d.appendChild(h);
     for (const r of list) {
       const b = document.createElement('button'), sw = document.createElement('span'); sw.className = 'dot'; sw.style.background = hex(lookCol(r.look || defaultLook(r.id), 0));
-      b.append((r.id === net.id ? '> ' : ''), sw, r.name + (r.id === 0 ? ' (HOST)' : ''));
+      b.append((r.id === net.id ? '> ' : ''), sw, r.id === 0 ? tr(r.name + ' (HOST)') : r.name);
       b.disabled = !(host && tvt); b.addEventListener('click', () => { if (net.role === 'host' && moveTeam(r)) broadcastLobby(); });
       d.appendChild(b);
     }
@@ -2383,7 +2539,7 @@ function applySnap(m) {
     if (id === net.id) { player.hp = num(hp, 0, 10); player.alive = !!alive; player.kills = +kills || 0; continue; }
     const team = TEAMS[ti] || 'you';
     let pl = players.find(p => p.id === id);
-    if (!pl) { pl = makePeer(id, net.names[id] || 'FRIEND', team, lookOf(id)); pl.p.copy(vec([x, y, z])); players.push(pl); }
+    if (!pl) { pl = makePeer(id, net.names[id] || tr('FRIEND'), team, lookOf(id)); pl.p.copy(vec([x, y, z])); players.push(pl); }
     if (pl.team !== team) { pl.team = team; setPeerLook(pl); }
     pl.tp.copy(vec([x, y, z])); pl.tyaw = num(yaw, -1e4, 1e4); pl.pitch = num(pitch, -1.6, 1.6); pl.hp = num(hp, 0, 10); pl.alive = !!alive; pl.kills = +kills || 0;
     seen.add(pl);
@@ -2488,9 +2644,26 @@ function netTick(dt) {
   }
 }
 
+// show every fixed text in the chosen language; the language buttons are on the main menu
+function applyLang() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-t]')) { if (el.dataset.en === undefined) el.dataset.en = el.innerHTML; el.innerHTML = tr(el.dataset.en); }
+  for (const el of document.querySelectorAll('[data-ta]')) { if (el.dataset.ena === undefined) el.dataset.ena = el.getAttribute('aria-label'); el.setAttribute('aria-label', tr(el.dataset.ena)); }
+  $('lgMs').setAttribute('aria-pressed', LANG === 'ms'); $('lgEn').setAttribute('aria-pressed', LANG === 'en');
+  setRemote(remote); $('padnote').textContent = tr(padNote);
+  $('mName').textContent = tr(MAP.name); $('mpMName').textContent = tr(MAP.name); hudCache = '';
+  if ($('lookRows').childElementCount) buildLookRows();
+}
+function setLang(l) {
+  if (l === LANG) return; LANG = l;
+  try { localStorage.setItem('perangrobotkotak.lang', l); } catch (e) { }
+  applyLang(); tone(600, 900, .08, 'square', .06);
+}
+$('lgMs').addEventListener('click', () => setLang('ms'));
+$('lgEn').addEventListener('click', () => setLang('en'));
 function boot(d) {
   if (d && d.best > best) best = d.best;
-  loadMap(mapI); setDiff('easy'); setRemote(remote); if (matchMedia('(pointer: coarse)').matches) setTouch(true); show('menu'); try { window.focus(); } catch (e) { }
+  applyLang(); loadMap(mapI); setDiff('easy'); setRemote(remote); if (matchMedia('(pointer: coarse)').matches) setTouch(true); show('menu'); try { window.focus(); } catch (e) { }
   requestAnimationFrame(frame);
 }
 // Android app: the phone's Back button pauses, and leaving the app pauses too
@@ -2503,7 +2676,7 @@ if (capApp) {
   capApp.addListener('pause', () => { if (state === 'play') pause(); });
 }
 // test hook, only with ?bbtest in the address
-if (/[?&]bbtest/.test(location.search)) window.__bb = { loadMap, MAPS, buildNav, navField, navs, standY, idx, map: () => MAP, player, enemies: () => enemies, top: false, W, D, H,
+if (/[?&]bbtest/.test(location.search)) window.__bb = { tr, TR, setLang, lang: () => LANG, loadMap, MAPS, buildNav, navField, navs, standY, idx, map: () => MAP, player, enemies: () => enemies, top: false, W, D, H,
   net, canPlace, damage: pl => damagePlayer(pl, 1, -1, "bot"), players: () => players, shots: () => shots, hearts: () => hearts, st: () => state, inp, tin, blocks, getM, setBlock, startGame, openFriends, openLook, closeLook, stepLook, mpHost, mpFind, joinIp, mpStartGame, mpEndMatch, leaveMp, retryMP, $, setDiff, wave: () => wave, score: () => score, frame: n => frame(n), sc: () => ({ wave, score, toSpawn }) };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ best }));

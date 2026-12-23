@@ -8,6 +8,14 @@ Made to be friendly for young players: easy mode, slow robot shots you can dodge
 
 ![Perang Robot Kotak screenshot](docs/screenshot.png)
 
+*Bahasa Melayu: [lihat di bawah](#bahasa-melayu).*
+
+## Language
+
+The game is in **Bahasa Melayu** and **English**. On the menu, tap **BAHASA MELAYU** or **ENGLISH**; the choice is saved on the
+device. A new install starts in Bahasa Melayu. When you play with friends, everyone sees the game messages in their own language.
+Friends still on v1.0.13 or older can play in the same game; their game stays in English.
+
 ## Maps
 
 Pick a map on the menu with the arrow buttons (controller: LB / RB, keyboard: M). You start at your base at one end;
@@ -82,9 +90,42 @@ The browser version used to be at `roslimukhriz207-ai.github.io/block-battle/`. 
 
 A Bluetooth game controller paired with the phone also works inside the app.
 
+## Bahasa Melayu
+
+**Perang Robot Kotak** ialah permainan tembak robot dalam dunia blok, dilihat dari mata pemain sendiri. Berjalan dalam dunia blok,
+tembak gelombang robot kartun (robot pecah jadi kiub kecil) dan susun blok untuk berlindung. Setiap gelombang ke-5 ada robot bos.
+Permainan ini dibuat untuk pemain kecil: ada tahap MUDAH, tembakan robot perlahan dan boleh dielak, bantuan membidik dan hati yang penuh semula.
+
+**Tukar bahasa:** di menu utama, tekan **BAHASA MELAYU** atau **ENGLISH**. Pilihan itu disimpan dalam telefon.
+Kali pertama dibuka, permainan guna Bahasa Melayu.
+
+### Cara main
+
+- **MAIN**: main seorang diri melawan robot. Pilih **Peta** dengan butang anak panah, dan pilih **Tahap** MUDAH atau BIASA.
+- **Di telefon**: seret ibu jari kiri untuk berjalan, seret ibu jari kanan untuk lihat sekeliling. Tekan lama **TEMBAK** untuk menembak,
+  **LOMPAT** untuk melompat, **BINA** untuk buat blok dan **II** untuk rehat. Pusingkan telefon ke tepi supaya nampak lebih jelas.
+- **GAYA SAYA**: tukar warna baju, gambar pada baju, seluar, kulit, rambut, topi dan muka. Tekan **CUBA NASIB!** untuk gaya rawak.
+  Gaya kamu disimpan dalam telefon, dan kawan-kawan nampak gaya kamu bila main bersama.
+- **MAIN DENGAN KAWAN**: satu pemain tekan **BUKA PERMAINAN** dan pilih **PASUKAN LAWAN ROBOT** (semua sama-sama lawan robot) atau
+  **PASUKAN LAWAN PASUKAN** (merah lawan biru). Skrin hos tunjuk **kod permainan** 4 huruf. Kawan-kawan tekan **SERTAI PERMAINAN**:
+  dalam aplikasi, tekan permainan hos dalam senarai Wi-Fi, atau taip kod permainan (dalam pelayar, perlu internet). Hos tekan **MULA**.
+  Kawan yang guna versi v1.0.13 atau lebih lama masih boleh main bersama; permainan mereka kekal dalam Bahasa Inggeris.
+
+### Pasang di telefon Android
+
+1. Di telefon, buka **[keluaran terbaru](../../releases/latest)** dan tekan **PerangRobotKotak.apk** untuk muat turun.
+2. Buka fail itu. Kalau telefon tanya, benarkan pelayar *memasang aplikasi yang tidak diketahui*.
+3. Tekan **Pasang** (Install), kemudian buka **Perang Robot Kotak** dari skrin utama.
+
+Untuk kemas kini, pasang keluaran terbaru dengan cara yang sama. Skor terbaik dan gaya kamu kekal.
+
+Atau main dalam pelayar: **https://roslimukhriz207-ai.github.io/perang-robot-kotak/**
+
 ## How this repo works
 
 - `web/` is the whole game: one `index.html` plus three.js, a pixel font and icons. It runs offline.
+  All the game's words are in English in the code; the `TR` table near the top of the script holds each one with its Bahasa Melayu
+  version, and `tr()` picks the chosen language. Messages sent to friends stay in English, so every version can read them.
 - `android/` wraps `web/` into an Android app with [Capacitor](https://capacitorjs.com/).
   `LanCore.java` and `LanNetPlugin.java` are the small network helper for playing with friends: the host phone listens
   on TCP port 47800 and announces its game on UDP port 47801; the game talks to it as `Capacitor.Plugins.LanNet`.
