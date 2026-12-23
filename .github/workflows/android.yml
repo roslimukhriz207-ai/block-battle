@@ -72,10 +72,14 @@ jobs:
       - name: Put the APK on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            Buka halaman ini di telefon Android, tekan PerangRobotKotak.apk untuk muat turun, kemudian buka fail itu untuk pasang.
+
+            Open this page on the Android phone, tap PerangRobotKotak.apk to download, then open it to install.
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk PerangRobotKotak.apk
           TAG="v1.0.${{ github.run_number }}"
           gh release create "$TAG" PerangRobotKotak.apk \
             --title "Perang Robot Kotak $TAG" \
-            --notes "Open this page on the Android phone, tap PerangRobotKotak.apk to download, then open it to install." \
+            --notes "$NOTES" \
             --latest
