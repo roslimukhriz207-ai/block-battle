@@ -58,6 +58,32 @@ and app and browser players can be in the same game.
 On Android 17 and newer the app asks once to allow *Nearby devices*: tap **Allow**, or the phones can't find each other on the Wi-Fi.
 Game codes use the free [PeerJS](https://peerjs.com/) service to connect devices; the game itself then goes directly between them.
 
+## Hide and seek (Sorok-Sorok)
+
+Tap **NEW: HIDE AND SEEK** on the menu (or open **https://roslimukhriz207-ai.github.io/perang-robot-kotak/sorok.html**).
+It is a separate, gentle game in the same app for ages 6 to 8: nobody shoots anyone. Bushes and corn can be walked into to hide,
+and the red-and-white pole in the middle is home base.
+
+- **I SEEK**: count with your eyes closed, then find the robots hiding around the place. Walk close to a robot to find it.
+  On EASY a HOT / COLD meter shows how close you are and robots giggle when you are near; **HINT** (3 per round) shows an arrow.
+- **I HIDE**: run and hide before the seeker robot finishes counting. If it sees you, run! Touch the red pole to be **SAFE**.
+- **PLAY WITH FRIENDS**: friends take turns being the seeker.
+  - **ONE PHONE**: 2 to 6 players. Each hider takes the phone, hides and taps **HIDE HERE**; then the seeker gets the phone and looks.
+  - **EVERYONE HAS A PHONE**: one phone taps **OPEN A GAME**, the others tap **JOIN A GAME** (same Wi-Fi in the app, or the 4-letter code
+    with internet). Robot hiders can join too. The seeker changes every round. Hide and seek games don't show up in the battle's game list.
+- **Rewards**: 1 to 3 stars a round. Stars unlock 12 stickers (**MY STICKERS**) and two more places: Village (6 stars) and Corn Farm (15 stars).
+- **Kid-safe**: no chat, no ads, no purchases. Stars, stickers and settings stay on the device. Players see only each other's names and looks.
+- Your **MY LOOK** character and the language choice are shared with the battle game.
+
+| | Phone | Controller | Keyboard + mouse |
+|---|---|---|---|
+| Walk | left thumb | left stick | W A S D |
+| Turn the camera | right thumb | right stick | drag with the mouse, or Q / E |
+| Jump | JUMP | A | Space |
+| Hint (seeker) | HINT | X | H |
+| Hide here (one phone) | HIDE HERE | Y | Enter |
+| Pause | II or phone Back | Start | Esc |
+
 ## Install on an Android phone
 
 1. On the phone, open **[the latest release](../../releases/latest)** and tap **PerangRobotKotak.apk** to download it.
@@ -110,6 +136,22 @@ Kali pertama dibuka, permainan guna Bahasa Melayu.
   **PASUKAN LAWAN PASUKAN** (merah lawan biru). Skrin hos tunjuk **kod permainan** 4 huruf. Kawan-kawan tekan **SERTAI PERMAINAN**:
   dalam aplikasi, tekan permainan hos dalam senarai Wi-Fi, atau taip kod permainan (dalam pelayar, perlu internet). Hos tekan **MULA**.
   Kawan yang guna versi v1.0.13 atau lebih lama masih boleh main bersama; permainan mereka kekal dalam Bahasa Inggeris.
+
+### Sorok-Sorok
+
+Tekan **BARU: SOROK-SOROK** di menu utama. Ini permainan sorok-sorok yang lembut untuk umur 6 hingga 8 tahun, tanpa tembak-menembak.
+Kamu boleh masuk ke dalam semak dan jagung untuk menyorok. Tiang merah putih di tengah ialah "rumah".
+
+- **AKU CARI**: tutup mata dan kira, kemudian cari robot yang menyorok. Pergi dekat robot untuk JUMPA. Pada tahap MUDAH ada meter
+  PANAS / SEJUK dan robot ketawa kecil bila kamu dekat. **PETUNJUK** (3 kali) tunjuk anak panah.
+- **AKU SOROK**: lari dan sorok sebelum robot pencari habis mengira. Kalau robot nampak kamu, lari! Sentuh tiang merah untuk **SELAMAT**.
+- **MAIN DENGAN KAWAN**: kawan-kawan ambil giliran jadi pencari.
+  - **SATU TELEFON**: 2 hingga 6 pemain. Setiap penyorok ambil telefon, sorok dan tekan **SOROK SINI**; kemudian beri telefon kepada pencari.
+  - **SETIAP ORANG ADA TELEFON**: satu telefon tekan **BUKA PERMAINAN**, yang lain tekan **MASUK PERMAINAN** (Wi-Fi sama dalam aplikasi,
+    atau kod 4 huruf dengan internet). Robot sorok boleh ikut main. Pencari bertukar setiap pusingan.
+- **Hadiah**: 1 hingga 3 bintang setiap pusingan. Bintang membuka 12 pelekat (**PELEKAT SAYA**) dan dua tempat baru: Kampung (6 bintang)
+  dan Kebun Jagung (15 bintang).
+- **Selamat untuk kanak-kanak**: tiada sembang, tiada iklan, tiada pembelian. Bintang dan pelekat disimpan dalam telefon sahaja.
 
 ### Pasang di telefon Android
 

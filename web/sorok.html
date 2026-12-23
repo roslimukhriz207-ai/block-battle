@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sorok-Sorok Robot Kotak</title>
+<meta name="theme-color" content="#5fa035">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Press Start 2P";src:url(fonts/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--sky:#8ccaff;--grass:#5fa035;--grassd:#3d6e1f;--accent:#ffcf2e;--panel:rgba(14,22,32,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:#fff;font:16px/1.4 "Press Start 2P",ui-monospace,monospace;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.sh{text-shadow:3px 3px 0 #000}
+.hide{display:none!important}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* overlays and cards */
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:2vh 3vw;background:linear-gradient(transparent 50%,rgba(0,0,0,.45))}
+.card{background:var(--panel);border:4px solid #000;box-shadow:inset 0 0 0 4px rgba(255,255,255,.12),8px 8px 0 rgba(0,0,0,.35);padding:clamp(12px,min(2.6vw,3.6vh),36px);width:min(1000px,100%);text-align:center;max-height:96vh;overflow:auto}
+h1{margin:0;font-size:clamp(20px,min(5.6vw,8vh),72px);line-height:1.05;font-weight:400;text-shadow:5px 5px 0 var(--grassd),9px 9px 0 #000}
+h1 span{color:var(--accent)}
+h2{margin:0;font-weight:400;font-size:clamp(16px,min(3.4vw,5vh),40px);text-shadow:3px 3px 0 #000}
+.sub{margin:.8em 0;font-size:clamp(11px,min(1.6vw,2.6vh),22px);color:#d6f0ff;line-height:1.7}
+.row{display:flex;gap:clamp(8px,1.4vw,16px);justify-content:center;flex-wrap:wrap;margin-top:clamp(8px,1.8vh,18px);align-items:center}
+.btn{pointer-events:auto;font-size:clamp(14px,min(2.2vw,3.6vh),30px);color:#fff;background:var(--grass);border:4px solid #000;box-shadow:inset 0 -8px 0 var(--grassd),inset 0 6px 0 #8fd162;padding:.7em 1.3em .9em;cursor:pointer;text-shadow:3px 3px 0 #000;line-height:1.3}
+.btn:focus-visible,.btn:hover{outline:4px solid var(--accent);outline-offset:3px}
+.btn.big{font-size:clamp(12px,min(2.1vw,3.6vh),28px);width:min(10.5em,29vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:.5em .6em .7em}
+.btn.big .ic{font-size:1.8em;line-height:1;text-shadow:none}
+#home .row .btn:not(.big){font-size:clamp(11px,min(1.6vw,2.8vh),20px);padding:.6em 1em .8em}
+#resNew{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 22px}
+#resNew>p{flex-basis:100%;margin:.3em 0}
+#resNew>div .sub{margin:.2em 0}
+.bigstars{margin:0}
+.btn.blue{background:#2a6fd6;box-shadow:inset 0 -8px 0 #1a4590,inset 0 6px 0 #6aa2ff}
+.btn.orange{background:#e07a20;box-shadow:inset 0 -8px 0 #9a4e10,inset 0 6px 0 #ffb066}
+.btn.pink{background:#d84a9a;box-shadow:inset 0 -8px 0 #8e2560,inset 0 6px 0 #ff9cd2}
+.btn.purple{background:#9b4ad8;box-shadow:inset 0 -8px 0 #6e2590,inset 0 6px 0 #d98cff}
+.btn.grey{background:#6e6e78;box-shadow:inset 0 -8px 0 #45454c,inset 0 6px 0 #9a9aa6;font-size:clamp(11px,min(1.4vw,2.4vh),18px);padding:.8em 1.1em 1em}
+.btn:disabled{opacity:.5;cursor:default}
+.opt{font-size:clamp(11px,min(1.4vw,2.4vh),18px)}
+.opt button{color:#fff;background:#333a46;border:3px solid #000;padding:.7em .9em;cursor:pointer;font-size:inherit}
+.opt button[aria-pressed=true]{background:var(--accent);color:#1a1a1a}
+.opt button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.opt button:disabled{opacity:.5}
+.mname{display:inline-block;min-width:10em;color:var(--accent)}
+.note{margin-top:1em;font-size:clamp(8px,min(1vw,1.7vh),13px);color:#b9c7d4;line-height:2}
+.stars{color:var(--accent)}
+#starCount{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));font-size:clamp(14px,2vw,26px)}
+.tip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:1em;font-size:clamp(10px,min(1.3vw,2.2vh),17px);line-height:1.8}
+.tip div{background:rgba(0,0,0,.3);border:3px solid #000;padding:.8em}
+.tip b{display:block;font-size:2.4em;font-weight:400;line-height:1.2}
+input.nm{font:inherit;font-size:clamp(11px,1.3vw,18px);color:#fff;background:#1b222c;border:3px solid #000;padding:.55em .7em;width:10em;user-select:text;-webkit-user-select:text}
+input.nm:focus{outline:4px solid var(--accent)}
+.plist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:1em;font-size:clamp(10px,1.2vw,16px)}
+.plist>div{background:rgba(0,0,0,.3);border:3px solid #000;padding:.6em .8em;display:flex;align-items:center;gap:.5em}
+.dot{display:inline-block;width:1em;height:1em;border:3px solid #000;flex:none}
+table.sc{margin:1em auto 0;border-collapse:collapse;font-size:clamp(11px,min(1.5vw,2.6vh),20px)}
+table.sc td{padding:.45em .8em;border-bottom:2px solid rgba(255,255,255,.15);text-align:left}
+table.sc td:last-child{text-align:right;color:var(--accent)}
+.bigstars{font-size:clamp(40px,min(9vw,13vh),110px);letter-spacing:.15em;margin:.2em 0;color:#555}
+.bigstars i{font-style:normal;display:inline-block}
+.bigstars i.on{color:var(--accent);animation:pop .45s both;text-shadow:4px 4px 0 #000}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(80px,13vw,130px),1fr));gap:12px;margin-top:1em}
+.album div{background:rgba(255,255,255,.1);border:3px solid #000;padding:8px 4px;font-size:clamp(8px,1vw,12px);line-height:1.6}
+.album canvas{width:100%;max-width:96px;aspect-ratio:1;image-rendering:pixelated;display:block;margin:0 auto 6px}
+.album div.lock canvas{filter:brightness(0) opacity(.45)}
+.newst canvas{width:clamp(48px,min(8vw,11vh),96px);image-rendering:pixelated}
+/* in-game HUD */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hudTop{position:absolute;top:max(1.5vh,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:clamp(10px,2vw,30px);align-items:center;font-size:clamp(14px,min(2.2vw,3.8vh),30px)}
+#hudTop>div{background:rgba(0,0,0,.45);border:3px solid #000;padding:.35em .7em}
+#timer.low{color:#ff7070}
+#role{position:absolute;left:max(2vw,env(safe-area-inset-left));top:calc(max(1.5vh,env(safe-area-inset-top)) + 3.2em);font-size:clamp(9px,1.2vw,15px);background:rgba(0,0,0,.45);border:3px solid #000;padding:.5em .7em;line-height:1.7;max-width:46vw}
+#banner{position:absolute;left:0;right:0;top:24vh;text-align:center;font-size:clamp(20px,min(5vw,8vh),72px);color:var(--accent);opacity:0;transition:opacity .35s}
+#banner.on{opacity:1}
+#banner small{display:block;font-size:.34em;color:#fff;margin-top:1em;line-height:1.6}
+#toast{position:absolute;left:50%;bottom:16vh;transform:translateX(-50%);background:var(--panel);padding:12px 18px;font-size:clamp(10px,min(1.3vw,2.2vh),17px);border:3px solid #000;opacity:0;transition:opacity .4s;width:max-content;max-width:min(92vw,860px);text-align:center;line-height:1.7}
+#toast.on{opacity:1}
+#arrow{position:absolute;left:50%;top:44%;width:0;height:0;font-size:clamp(50px,8vw,100px);color:var(--accent);text-shadow:4px 4px 0 #000;opacity:0;transition:opacity .3s}
+#arrow.on{opacity:1}
+#arrow span{position:absolute;left:-.5em;top:-.6em;width:1em;text-align:center;display:block;transform-origin:50% 60%}
+#heat{position:absolute;right:max(2vw,env(safe-area-inset-right));top:calc(max(1.5vh,env(safe-area-inset-top)) + 3.2em);width:clamp(110px,16vw,200px);font-size:clamp(9px,1.1vw,14px);text-align:center}
+#heat .bar{height:16px;border:3px solid #000;background:linear-gradient(90deg,#3a8cff,#9de0ff,#ffe066,#ff8a3a,#ff3030);position:relative;margin-top:.4em}
+#heat .bar i{position:absolute;top:-6px;width:6px;height:22px;background:#fff;border:2px solid #000;transform:translateX(-50%);transition:left .25s}
+#cover{position:fixed;inset:0;display:grid;place-items:center;background:#1d2a3c;text-align:center;padding:4vh 4vw}
+#cover .num{font-size:clamp(80px,min(22vw,34vh),260px);color:var(--accent);text-shadow:8px 8px 0 #000;line-height:1}
+#cover p{font-size:clamp(13px,min(2vw,3.4vh),26px);line-height:1.8;margin:.6em 0}
+/* touch controls */
+#touch{position:fixed;inset:0;touch-action:none;-webkit-touch-callout:none}
+#stick{position:absolute;left:calc(env(safe-area-inset-left) + 6vw);bottom:calc(env(safe-area-inset-bottom) + 8vh);width:140px;height:140px;border-radius:50%;background:rgba(0,0,0,.22);border:4px solid rgba(255,255,255,.6);pointer-events:none}
+#stick span{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:10px;text-shadow:2px 2px 0 #000}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(255,255,255,.85);border:4px solid #000}
+.tb{position:absolute;color:#fff;border:4px solid #000;border-radius:50%;width:96px;height:96px;padding:0;font-size:11px;background:rgba(60,70,90,.75);text-shadow:2px 2px 0 #000;touch-action:none;box-shadow:inset 0 -6px 0 rgba(0,0,0,.3);line-height:1.4}
+.tb.on{filter:brightness(1.35);transform:scale(.93)}
+.tb span{font-size:10px}
+.tb b{display:block;font-size:26px;font-weight:400;text-shadow:none}
+#tJump{right:calc(env(safe-area-inset-right) + 5vw);bottom:calc(env(safe-area-inset-bottom) + 7vh);background:rgba(43,178,76,.85)}
+#tHint{right:calc(env(safe-area-inset-right) + 5vw + 112px);bottom:calc(env(safe-area-inset-bottom) + 5vh);background:rgba(224,160,32,.9)}
+#tHere{right:calc(env(safe-area-inset-right) + 5vw);bottom:calc(env(safe-area-inset-bottom) + 7vh + 112px);width:120px;height:120px;border-radius:18px;background:rgba(216,74,154,.92);font-size:12px}
+#tPause{width:54px;height:54px;border-radius:8px;font-size:14px;left:calc(env(safe-area-inset-left) + 2vw);top:calc(env(safe-area-inset-top) + 1.5vh)}
+body.touch #role{top:calc(env(safe-area-inset-top) + 1.5vh + 64px)}
+body.touch #heat{top:calc(env(safe-area-inset-top) + 1.5vh + 64px)}
+#home .row.modes{align-items:stretch}
+@media (max-height:500px){#homeNote{display:none}}
+#keys{position:absolute;right:2vw;bottom:2vh;font-size:clamp(8px,.8vw,12px);line-height:2;text-align:right;opacity:.85}
+body.touch #keys{display:none}
+@media (max-height:500px){.btn.big .ic{font-size:1.4em}.card{padding:8px 12px}.sub{margin:.3em 0}.row{margin-top:6px}.note{margin-top:.4em}h1{font-size:clamp(18px,4.6vw,40px)}}
+@media (orientation:portrait){.btn.big{width:min(13em,80vw)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hide">
+  <div id="hudTop" class="sh"><div id="timer">2:00</div><div id="count"></div></div>
+  <div id="role" class="sh"></div>
+  <div id="heat" class="sh hide"><span id="heatTxt"></span><div class="bar"><i id="heatI"></i></div></div>
+  <div id="arrow"><span>&#11014;</span></div>
+  <div id="banner" class="sh"></div>
+  <div id="keys" class="sh"></div>
+  <div id="toast" class="sh"></div>
+</div>
+<div id="touch" class="hide">
+  <div id="stick"><div id="knob"></div><span data-ms="JALAN" data-en="MOVE"></span></div>
+  <button id="tJump" class="tb"><b>&#9650;</b><span data-ms="LOMPAT" data-en="JUMP"></span></button>
+  <button id="tHint" class="tb hide"><b>?</b><span id="hintTxt"></span></button>
+  <button id="tHere" class="tb hide"><b>&#9733;</b><span data-ms="SOROK<br>SINI!" data-en="HIDE<br>HERE!"></span></button>
+  <button id="tPause" class="tb" aria-label="Pause">II</button>
+</div>
+
+<div id="cover" class="hide"><div><p id="coverTop" class="sh"></p><div class="num" id="coverNum">10</div><p id="coverBot" class="sh"></p><div class="row" id="coverRow"></div></div></div>
+
+<div id="home" class="ov">
+  <div id="starCount" class="sh stars"></div>
+  <div class="card">
+    <h1>SOROK-SOROK<br><span>ROBOT KOTAK</span></h1>
+    <p class="sub sh" data-ms="Main sorok-sorok dengan robot kotak!" data-en="Play hide and seek with the box robots!"></p>
+    <div class="row modes">
+      <button class="btn big orange" id="bSeek"><span class="ic">&#128269;</span><span data-ms="AKU CARI" data-en="I SEEK"></span></button>
+      <button class="btn big" id="bHide"><span class="ic">&#127795;</span><span data-ms="AKU SOROK" data-en="I HIDE"></span></button>
+      <button class="btn big blue" id="bFriends"><span class="ic">&#128101;</span><span data-ms="MAIN DENGAN KAWAN" data-en="PLAY WITH FRIENDS"></span></button>
+    </div>
+    <div class="row opt">
+      <span data-ms="Tempat:" data-en="Place:"></span>
+      <button id="mPrev" aria-label="&lt;">&#9664;</button><span id="mName" class="mname"></span><button id="mNext" aria-label="&gt;">&#9654;</button>
+      <span data-ms="Tahap:" data-en="Level:"></span>
+      <button id="dEasy" aria-pressed="true" data-ms="MUDAH" data-en="EASY"></button><button id="dNorm" aria-pressed="false" data-ms="BIASA" data-en="NORMAL"></button>
+    </div>
+    <div class="row">
+      <button class="btn pink" id="bStickers" data-ms="PELEKAT SAYA" data-en="MY STICKERS"></button>
+      <button class="btn purple" id="bLook" data-ms="GAYA SAYA" data-en="MY LOOK"></button>
+    </div>
+    <div class="row opt">
+      <button id="lgMs" lang="ms" aria-pressed="true">BAHASA MELAYU</button><button id="lgEn" lang="en" aria-pressed="false">ENGLISH</button>
+      <button id="bFs" data-ms="SKRIN PENUH" data-en="FULL SCREEN"></button>
+      <button id="bBattle" data-ms="&#9664; PERANG ROBOT" data-en="&#9664; ROBOT BATTLE"></button>
+    </div>
+    <p class="note" id="homeNote"></p>
+  </div>
+</div>
+
+<div id="howto" class="ov hide">
+  <div class="card">
+    <h2 id="howTitle"></h2>
+    <div class="tip" id="howTips"></div>
+    <div class="row"><button class="btn" id="howGo" data-ms="FAHAM, JOM!" data-en="GOT IT, LET'S GO!"></button><button class="btn grey" id="howBack" data-ms="KEMBALI" data-en="BACK"></button></div>
+  </div>
+</div>
+
+<div id="pause" class="ov hide">
+  <div class="card">
+    <h2 data-ms="BERHENTI SEKEJAP" data-en="PAUSED"></h2>
+    <p class="sub sh" id="pauseTxt"></p>
+    <div class="row"><button class="btn" id="resume" data-ms="SAMBUNG MAIN" data-en="KEEP PLAYING"></button></div>
+    <div class="row"><button class="btn grey" id="quit" data-ms="KE MENU" data-en="TO THE MENU"></button></div>
+  </div>
+</div>
+
+<div id="result" class="ov hide">
+  <div class="card">
+    <h2 id="resTitle"></h2>
+    <div class="bigstars" id="resStars"><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i></div>
+    <p class="sub sh" id="resTxt"></p>
+    <div id="resNew" class="newst"></div>
+    <div class="row"><button class="btn" id="resAgain" data-ms="MAIN LAGI" data-en="PLAY AGAIN"></button><button class="btn grey" id="resMenu" data-ms="KE MENU" data-en="TO THE MENU"></button></div>
+  </div>
+</div>
+
+<div id="stickers" class="ov hide">
+  <div class="card">
+    <h2 data-ms="PELEKAT SAYA" data-en="MY STICKERS"></h2>
+    <p class="sub sh" id="stTxt"></p>
+    <div class="album" id="album"></div>
+    <div class="row"><button class="btn" id="stBack" data-ms="KEMBALI" data-en="BACK"></button></div>
+  </div>
+</div>
+
+<div id="friends" class="ov hide">
+  <div class="card">
+    <h2 data-ms="MAIN DENGAN KAWAN" data-en="PLAY WITH FRIENDS"></h2>
+    <p class="sub sh" data-ms="Kawan-kawan ambil giliran jadi PENCARI." data-en="Friends take turns being the SEEKER."></p>
+    <div class="row">
+      <button class="btn big orange" id="fOne"><span class="ic">&#128241;</span><span data-ms="SATU TELEFON" data-en="ONE PHONE"></span></button>
+      <button class="btn big blue" id="fMany"><span class="ic">&#128241;&#128241;</span><span data-ms="SETIAP ORANG ADA TELEFON" data-en="EVERYONE HAS A PHONE"></span></button>
+    </div>
+    <p class="note" data-ms="SATU TELEFON: pemain sorok satu demi satu, kemudian beri telefon kepada pencari. SETIAP ORANG ADA TELEFON: semua main serentak di Wi-Fi yang sama atau dengan kod permainan." data-en="ONE PHONE: hiders hide one by one, then hand the phone to the seeker. EVERYONE HAS A PHONE: everyone plays at once on the same Wi-Fi or with a game code."></p>
+    <div class="row"><button class="btn grey" id="fBack" data-ms="KEMBALI" data-en="BACK"></button></div>
+  </div>
+</div>
+
+<div id="pp" class="ov hide">
+  <div class="card">
+    <h2 data-ms="SATU TELEFON" data-en="ONE PHONE"></h2>
+    <div class="row opt"><span data-ms="Berapa pemain?" data-en="How many players?"></span><button id="ppMinus" aria-label="-">&#8722;</button><span id="ppN" class="stars" style="font-size:1.6em;min-width:1.5em">2</span><button id="ppPlus" aria-label="+">+</button></div>
+    <div class="plist" id="ppList"></div>
+    <div class="row"><button class="btn" id="ppGo" data-ms="MULA" data-en="START"></button><button class="btn grey" id="ppBack" data-ms="KEMBALI" data-en="BACK"></button></div>
+    <p class="note" data-ms="Tempat dan tahap ikut pilihan di menu utama." data-en="The place and level are the ones picked on the main menu."></p>
+  </div>
+</div>
+
+<div id="score" class="ov hide">
+  <div class="card">
+    <h2 id="scTitle"></h2>
+    <p class="sub sh" id="scTxt"></p>
+    <table class="sc" id="scTable"></table>
+    <div class="row"><button class="btn" id="scNext" data-ms="PUSINGAN SETERUSNYA" data-en="NEXT ROUND"></button><button class="btn grey" id="scEnd" data-ms="TAMAT" data-en="FINISH"></button></div>
+    <p class="note" id="scNote"></p>
+  </div>
+</div>
+
+<div id="mp" class="ov hide">
+  <div class="card">
+    <h2 data-ms="SETIAP ORANG ADA TELEFON" data-en="EVERYONE HAS A PHONE"></h2>
+    <div id="mpStart">
+      <p class="sub sh" data-ms="Satu telefon buka permainan, yang lain masuk." data-en="One phone opens a game, the others join it."></p>
+      <div class="row opt"><label for="mpName" data-ms="Nama kamu:" data-en="Your name:"></label><input id="mpName" class="nm" maxlength="10" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button class="btn" id="mpHost" data-ms="BUKA PERMAINAN" data-en="OPEN A GAME"></button><button class="btn blue" id="mpJoin" data-ms="MASUK PERMAINAN" data-en="JOIN A GAME"></button></div>
+      <div class="row"><button class="btn grey" id="mpBack" data-ms="KEMBALI" data-en="BACK"></button></div>
+      <p class="note" id="mpNote"></p>
+    </div>
+    <div id="mpFind" class="hide">
+      <p class="sub sh" id="mpFindTxt"></p>
+      <div id="mpList" class="row" style="flex-direction:column"></div>
+      <div class="row opt"><label for="mpCode" id="mpCodeLbl"></label><input id="mpCode" class="nm" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="15"><button id="mpGo" data-ms="MASUK" data-en="JOIN"></button></div>
+      <div class="row"><button class="btn grey" id="mpBack2" data-ms="KEMBALI" data-en="BACK"></button></div>
+    </div>
+    <div id="mpLobby" class="hide">
+      <p class="sub sh" id="mpInfo"></p>
+      <div class="row opt"><span data-ms="Tempat:" data-en="Place:"></span><button id="mpMPrev" aria-label="&lt;">&#9664;</button><span id="mpMName" class="mname"></span><button id="mpMNext" aria-label="&gt;">&#9654;</button>
+        <span data-ms="Robot sorok:" data-en="Robot hiders:"></span><button id="mpBots">1</button></div>
+      <div class="plist" id="mpPlayers"></div>
+      <div class="row"><button class="btn" id="mpGoGame" data-ms="MULA" data-en="START"></button><button class="btn grey" id="mpLeave" data-ms="KELUAR" data-en="LEAVE"></button></div>
+      <p class="note" id="mpTip"></p>
+    </div>
+  </div>
+</div>
+
+<script src="peerjs.min.js"></script>
+<script src="three.min.js"></script>
+<script>
+{
+'use strict';
+const T = THREE;
+const $ = id => document.getElementById(id);
+let LANG = 'ms';
+try { const l = localStorage.getItem('perangrobotkotak.lang'); if (l === 'en' || l === 'ms') LANG = l; } catch (e) { }
+// every text is written in both languages: L('Malay', 'English')
+const L = (ms, en) => LANG === 'en' ? en : ms;
+
+/* ---------------- world ---------------- */
+const W = 44, D = 44, H = 20, CH = 11;
+const AIR=0, GRASS=1, DIRT=2, STONE=3, LOG=4, LEAF=5, SAND=6, PLANK=7, BED=8, BRICK=9,
+  SANDSTONE=10, CRATE=11, SNOW=12, CONT_R=13, CONT_B=14, CONT_Y=15, CONCRETE=16, ASPHALT=17, METAL=18, SBRICK=19, PLASTER=20, ROOF=21, CACTUS=22, SLEAF=23, WATER=24, AWNING=25, COBBLE=26;
+// atlas tile per block: [top, side, bottom]
+const TILES = {1:[0,1,2],2:[2,2,2],3:[3,3,3],4:[5,4,5],5:[6,6,6],6:[7,7,7],7:[8,8,8],8:[9,9,9],9:[10,10,10],
+  10:[12,11,12],11:[13,13,13],12:[14,15,2],13:[16,16,16],14:[17,17,17],15:[18,18,18],16:[19,19,19],17:[20,20,20],18:[21,21,21],19:[22,22,22],20:[23,23,23],21:[24,24,24],22:[26,25,26],23:[27,27,27],24:[28,28,28],25:[29,29,29],26:[30,30,30]};
+const BUSH = 27, PRED = 28, PYEL = 29, PBLU = 30, PGRN = 31, HAY = 32, RUBBER = 33, POLE = 34, FLOWERS = 35, BLUEWOOD = 36, ZINC = 37, CORN = 38, WHITEWOOD = 39;
+Object.assign(TILES, { 27: [31, 31, 31], 28: [32, 32, 32], 29: [33, 33, 33], 30: [34, 34, 34], 31: [35, 35, 35], 32: [37, 36, 37], 33: [38, 38, 38], 34: [39, 39, 39], 35: [40, 1, 2], 36: [41, 41, 41], 37: [42, 42, 42], 38: [43, 43, 43], 39: [44, 44, 44] });
+// bushes and corn: you can walk into them, and they hide you
+const isSoft = b => b === BUSH || b === CORN;
+const blocks = new Uint8Array(W * H * D);
+const idx = (x, y, z) => x + z * W + y * W * D;
+const inB = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
+function getM(x, y, z) { if (y < 0) return BED; if (y >= H || !inB(x, z)) return AIR; return blocks[idx(x, y, z)]; }
+function solid(x, y, z) { if (y < 0 || !inB(x, z)) return true; if (y >= H) return false; const b = blocks[idx(x, y, z)]; return b !== AIR && !isSoft(b); }
+let seed = 1;
+const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const hash2 = (x, z) => { let h = (x * 374761393 + z * 668265263 + 977) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, s = t => t * t * (3 - 2 * t);
+  const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1), u = s(xf), v = s(zf);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+/* ---------------- pixel textures (drawn in code) ---------------- */
+const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 16;
+{
+  const cx = atlas.getContext('2d'), img = cx.createImageData(1024, 16), px = img.data;
+  const put = (t, x, y, c) => { const i = ((y * 1024) + t * 16 + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
+  const jit = (c, a) => { const k = (rand() - .5) * a; return [c[0] + k, c[1] + k, c[2] + k]; };
+  seed = 99;
+  const tops = []; for (let x = 0; x < 16; x++) tops.push(3 + (rand() < .5 ? 1 : 0) + (rand() < .2 ? 1 : 0));
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    put(0, x, y, jit([96, 160, 54], 46));                                    // grass top
+    put(1, x, y, y < tops[x] ? jit([96, 160, 54], 40) : jit([134, 96, 64], 36)); // grass side
+    put(2, x, y, rand() < .08 ? [96, 68, 44] : jit([134, 96, 64], 36));      // dirt
+    put(3, x, y, rand() < .1 ? [92, 92, 92] : jit([128, 128, 128], 30));     // stone
+    put(4, x, y, x % 4 === 0 || rand() < .1 ? jit([72, 56, 34], 16) : jit([104, 82, 52], 22)); // log bark
+    { const r = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); put(5, x, y, r > 6.5 ? [92, 72, 44] : (Math.floor(r) % 2 ? [168, 136, 82] : [138, 108, 64])); } // log top
+    put(6, x, y, rand() < .12 ? [30, 72, 20] : jit([62, 132, 42], 50));      // leaves
+    put(7, x, y, jit([219, 207, 163], 22));                                  // sand
+    { const seam = y % 4 === 3 || (x === ((Math.floor(y / 4) % 2) ? 4 : 11)); put(8, x, y, seam ? [120, 88, 48] : jit([182, 142, 88], 18)); } // planks
+    put(9, x, y, jit([62, 62, 66], 70));                                     // bedrock
+    { const row = Math.floor(y / 4), off = row % 2 ? 4 : 0, mortar = y % 4 === 3 || (x + off) % 8 === 7; put(10, x, y, mortar ? [190, 186, 176] : jit([160, 74, 56], 30)); } // brick
+    put(11, x, y, y % 5 === 4 ? [184, 158, 110] : jit([216, 192, 142], 16));   // sandstone side
+    put(12, x, y, jit([222, 200, 152], 14));                                    // sandstone top
+    { const edge = x < 2 || x > 13 || y < 2 || y > 13, brace = Math.abs(x - y) < 1.5 || Math.abs(x - (15 - y)) < 1.5;
+      put(13, x, y, edge ? jit([110, 76, 40], 12) : brace ? jit([150, 108, 60], 12) : (y % 4 === 1 ? [140, 100, 56] : jit([176, 130, 76], 16))); } // crate
+    put(14, x, y, jit([240, 245, 250], 12));                                    // snow top
+    put(15, x, y, y < tops[x] ? jit([240, 245, 250], 12) : jit([134, 96, 64], 36)); // snow side
+    { const ridge = x % 4 === 0 || y === 0 || y === 15;
+      put(16, x, y, ridge ? jit([140, 38, 30], 10) : jit([182, 54, 42], 14));   // red container
+      put(17, x, y, ridge ? jit([30, 64, 116], 10) : jit([44, 90, 156], 14));   // blue container
+      put(18, x, y, ridge ? jit([168, 128, 24], 10) : jit([216, 170, 44], 14)); } // yellow container
+    put(19, x, y, (x === 0 || y === 0) ? [150, 150, 148] : jit([172, 172, 170], 10)); // concrete
+    put(20, x, y, rand() < .05 ? [110, 112, 116] : jit([64, 66, 70], 12));      // asphalt
+    { const g = x % 8 === 0 || y % 8 === 0, rivet = x % 8 === 4 && y % 8 === 4; put(21, x, y, rivet ? [180, 186, 194] : g ? [78, 82, 88] : jit([112, 118, 126], 10)); } // metal
+    { const row = Math.floor(y / 4), off = row % 2 ? 4 : 0, mortar = y % 4 === 3 || (x + off) % 8 === 7; put(22, x, y, mortar ? [92, 92, 94] : jit([134, 134, 136], 22)); } // stone brick
+    put(23, x, y, jit([234, 222, 194], 12));                                    // plaster
+    { const off = Math.floor(y / 4) % 2 ? 2 : 0, curve = y % 4 === 3 || (y % 4 === 2 && (x + off) % 4 === 0); put(24, x, y, curve ? [130, 56, 34] : jit([182, 86, 54], 16)); } // roof tiles
+    { const spine = (x * 7 + y * 3) % 11 === 0; put(25, x, y, spine ? [230, 230, 170] : x % 5 === 2 ? jit([54, 110, 46], 10) : jit([74, 146, 62], 14)); } // cactus side
+    { const r = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); put(26, x, y, r > 6.5 ? [54, 110, 46] : jit([110, 170, 90], 14)); } // cactus top
+    put(27, x, y, rand() < .3 ? jit([236, 242, 248], 10) : rand() < .12 ? [30, 72, 20] : jit([52, 112, 44], 40)); // snowy leaves
+    put(28, x, y, (y + Math.round(Math.sin(x * .8) * 1.5) + 5) % 5 === 0 ? [140, 196, 250] : jit([52, 112, 204], 16)); // water
+    put(29, x, y, Math.floor(x / 4) % 2 ? jit([240, 240, 236], 8) : jit([214, 50, 46], 10)); // awning
+    { const off = Math.floor(y / 4) % 2 ? 2 : 0, cell = hash2(Math.floor((x + off) / 4), Math.floor(y / 4)), gap = (x + off) % 4 === 3 || y % 4 === 3;
+      put(30, x, y, gap ? [88, 88, 86] : jit([118 + cell * 44, 118 + cell * 44, 116 + cell * 42], 14)); } // cobblestone
+  }
+  cx.putImageData(img, 0, 0);
+}
+{
+  // extra tiles for hide and seek: bush, painted playground plastic, hay, rubber floor, the home pole...
+  const cx = atlas.getContext('2d');
+  const px = (t, x, y, c) => { cx.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; cx.fillRect(t * 16 + x, y, 1, 1); };
+  const hole = (t, x, y) => cx.clearRect(t * 16 + x, y, 1, 1);
+  const jit = (c, a) => { const k = (rand() - .5) * a; return [c[0] + k, c[1] + k, c[2] + k]; };
+  seed = 321;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    { const r = rand(); if (r < .13) hole(31, x, y); else if (r < .18) px(31, x, y, [255, 120, 180]); else if (r < .21) px(31, x, y, [255, 232, 90]); else px(31, x, y, jit([70, 150, 50], 50)); }
+    for (const [t, c] of [[32, [222, 52, 52]], [33, [246, 200, 40]], [34, [52, 112, 222]], [35, [60, 176, 72]]]) {
+      const e = (x === 0 || y === 0) ? 1.22 : (x === 15 || y === 15) ? .72 : 1, shine = (x === 3 && y > 2 && y < 7) || (y === 3 && x > 2 && x < 7);
+      px(t, x, y, shine ? [255, 255, 255] : c.map(v => Math.min(255, v * e + (rand() - .5) * 8)));
+    }
+    px(36, x, y, y % 5 === 2 ? [176, 126, 44] : jit([230, 192, 92], 30));
+    { const r = Math.hypot(x - 7.5, y - 7.5); px(37, x, y, Math.floor(r) % 3 === 0 ? [192, 142, 52] : jit([234, 198, 102], 26)); }
+    { const r = rand(); px(38, x, y, r < .14 ? [220, 64, 64] : r < .28 ? [64, 164, 84] : r < .4 ? [72, 124, 224] : jit([62, 62, 70], 18)); }
+    px(39, x, y, Math.floor(y / 4) % 2 ? [244, 244, 244] : [218, 40, 40]);
+    { const r = rand(); px(40, x, y, r < .06 ? [255, 110, 170] : r < .12 ? [255, 236, 80] : r < .16 ? [255, 255, 255] : jit([96, 160, 54], 46)); }
+    { const seam = y % 4 === 3 || x === ((Math.floor(y / 4) % 2) ? 4 : 11); px(41, x, y, seam ? [40, 82, 132] : jit([92, 162, 212], 16)); }
+    px(42, x, y, x % 4 === 0 ? [118, 124, 132] : x % 4 === 2 ? [202, 208, 214] : jit([168, 174, 182], 10));
+    { const st = x % 4 === 1 || x % 4 === 2, cob = x % 8 === 2 && y > 3 && y < 9; if (!st && rand() < .75) hole(43, x, y); else px(43, x, y, cob ? [246, 206, 60] : st ? jit([82, 162, 52], 30) : jit([112, 182, 62], 30)); }
+    px(44, x, y, x % 5 === 4 ? [182, 182, 172] : jit([238, 236, 226], 10));
+  }
+}
+const atlasTex = new T.CanvasTexture(atlas);
+atlasTex.magFilter = T.NearestFilter; atlasTex.minFilter = T.NearestFilter; atlasTex.generateMipmaps = false;
+
+/* ---------------- building the places ---------------- */
+const G = 4; // the floor you stand on
+function box(x0, y0, z0, x1, y1, z1, b) {
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z++)
+    for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) if (inB(x, z) && y >= 0 && y < H) blocks[idx(x, y, z)] = b;
+}
+const air = (x0, y0, z0, x1, y1, z1) => box(x0, y0, z0, x1, y1, z1, AIR);
+function ground(top, under) { box(0, 0, 0, W - 1, 0, D - 1, BED); box(0, 1, 0, W - 1, G - 2, D - 1, under); box(0, G - 1, 0, W - 1, G - 1, D - 1, top); }
+function ring(h, b) { box(0, G, 0, W - 1, G + h - 1, 0, b); box(0, G, D - 1, W - 1, G + h - 1, D - 1, b); box(0, G, 0, 0, G + h - 1, D - 1, b); box(W - 1, G, 0, W - 1, G + h - 1, D - 1, b); }
+// a building: walls, an empty inside and a flat roof (h includes the roof)
+function house(x0, z0, x1, z1, h, wall, roof = wall) { box(x0, G, z0, x1, G + h - 1, z1, wall); air(x0 + 1, G, z0 + 1, x1 - 1, G + h - 2, z1 - 1); box(x0, G + h - 1, z0, x1, G + h - 1, z1, roof); }
+function door(x0, z0, x1, z1, h = 3, y = G) { air(x0, y, z0, x1, y + h - 1, z1); }
+// stairs climbing one block per step in direction (dx, dz), w blocks wide
+function stairs(x, z, dx, dz, n, w, b, y = G) {
+  for (let i = 0; i < n; i++) for (let j = 0; j < w; j++) { const cx = x + dx * i + (dz ? j : 0), cz = z + dz * i + (dx ? j : 0); box(cx, y, cz, cx, y + i, cz, b); }
+}
+function crates(x, z, sx = 1, sz = 1, h = 1, y = G) { box(x, y, z, x + sx - 1, y + h - 1, z + sz - 1, CRATE); }
+function arch(x0, x1, z, pw, b, h = 4) { box(x0, G, z, x0 + pw - 1, G + h, z + 1, b); box(x1 - pw + 1, G, z, x1, G + h, z + 1, b); box(x0, G + h, z, x1, G + h + 1, z + 1, b); }
+const GLYPH = { A: ['.###.', '#...#', '#####', '#...#', '#...#'], B: ['####.', '#...#', '####.', '#...#', '####.'] };
+function letter(ch, x, z, b, y = G - 1) { GLYPH[ch].forEach((row, r) => [...row].forEach((c, k) => { if (c === '#') box(x + k, y, z + r, x + k, y, z + r, b); })); }
+function palm(x, z, y = G) {
+  box(x, y, z, x, y + 4, z, LOG); box(x, y + 5, z, x, y + 5, z, LEAF);
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { box(x + dx, y + 5, z + dz, x + dx * 2, y + 5, z + dz * 2, LEAF); box(x + dx * 3, y + 4, z + dz * 3, x + dx * 3, y + 4, z + dz * 3, LEAF); }
+}
+const cactus = (x, z, h) => box(x, G, z, x, G + h - 1, z, CACTUS);
+function spruce(x, z, y) {
+  const th = 5 + Math.floor(rand() * 2); box(x, y, z, x, y + th - 1, z, LOG);
+  for (const [dy, r] of [[th - 3, 2], [th - 2, 1], [th - 1, 1], [th, 0]]) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+    if (r === 2 && Math.abs(dx) === 2 && Math.abs(dz) === 2) continue;
+    const X = x + dx, Z = z + dz, Y = y + dy; if (inB(X, Z) && Y < H && !blocks[idx(X, Y, Z)]) blocks[idx(X, Y, Z)] = SLEAF;
+  }
+}
+// shipping container: 7 long, 3 wide, 3 tall per level; "open" ones have a tunnel through the bottom
+function container(x, z, alongX, b, stack = 1, open = false) {
+  const x1 = alongX ? x + 6 : x + 2, z1 = alongX ? z + 2 : z + 6, cols = Array.isArray(b) ? b : [b];
+  for (let s = 0; s < stack; s++) box(x, G + s * 3, z, x1, G + s * 3 + 2, z1, cols[s % cols.length]);
+  if (open) { if (alongX) air(x, G, z + 1, x1, G + 1, z + 1); else air(x + 1, G, z, x + 1, G + 1, z1); }
+}
+function stall(x, z) { for (const [a, c] of [[0, 0], [2, 0], [0, 2], [2, 2]]) box(x + a, G, z + c, x + a, G + 2, z + c, LOG); box(x, G + 3, z, x + 2, G + 3, z + 2, AWNING); box(x, G, z + 2, x + 2, G, z + 2, PLANK); box(x + 1, G, z + 2, x + 1, G, z + 2, CRATE); }
+const PX = 22, PZ = 22; // the home pole in the middle of every place
+function tree(x, z) {
+  box(x, G, z, x, G + 3, z, LOG);
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) if (Math.abs(dx) + Math.abs(dz) < 4) box(x + dx, G + 3, z + dz, x + dx, G + 4, z + dz, LEAF);
+  box(x - 1, G + 5, z - 1, x + 1, G + 5, z + 1, LEAF);
+}
+const bush = (x, z, sx = 2, sz = 2, h = 2, b = BUSH) => box(x, G, z, x + sx - 1, G + h - 1, z + sz - 1, b);
+function homePole() { air(PX - 3, G, PZ - 3, PX + 3, G + 6, PZ + 3); box(PX - 1, G - 1, PZ - 1, PX + 1, G - 1, PZ + 1, COBBLE); box(PX, G, PZ, PX, G + 3, PZ, POLE); box(PX, G + 4, PZ, PX, G + 4, PZ, PYEL); }
+function flowers(n) { for (let i = 0; i < n; i++) { const x = 3 + Math.floor(rand() * (W - 6)), z = 3 + Math.floor(rand() * (D - 6)); if (blocks[idx(x, G - 1, z)] === GRASS) box(x, G - 1, z, x + 1, G - 1, z + 1, FLOWERS); } }
+// a wooden house on stilts: room to hide underneath and inside
+function rumah(x0, z0, x1, z1, wall, doorSide) {
+  for (const x of [x0, Math.round((x0 + x1) / 2), x1]) for (const z of [z0, z1]) box(x, G, z, x, G + 1, z, LOG);
+  box(x0, G + 2, z0, x1, G + 2, z1, PLANK);
+  box(x0, G + 3, z0, x1, G + 5, z1, wall); air(x0 + 1, G + 3, z0 + 1, x1 - 1, G + 5, z1 - 1);
+  box(x0 - 1, G + 6, z0 - 1, x1 + 1, G + 6, z1 + 1, ZINC); box(x0, G + 7, z0 + 1, x1, G + 7, z1 - 1, ZINC);
+  const mx = Math.round((x0 + x1) / 2);
+  if (doorSide > 0) { door(mx, z1, mx + 1, z1, 2, G + 3); stairs(mx, z1 + 3, 0, -1, 3, 2, PLANK); air(mx, G + 3, z1 + 1, mx + 1, G + 4, z1 + 3); }
+  else { door(mx, z0, mx + 1, z0, 2, G + 3); stairs(mx, z0 - 3, 0, 1, 3, 2, PLANK); air(mx, G + 3, z0 - 3, mx + 1, G + 4, z0 - 1); }
+  air(x0 + 1, G + 4, z0, x0 + 1, G + 4, z0); air(x1 - 1, G + 4, z1, x1 - 1, G + 4, z1); // windows
+}
+const PLACES = [
+  {
+    id: 'taman', ms: 'TAMAN PERMAINAN', en: 'PLAYGROUND', need: 0, sky: 0x8ccaff, fog: 0x8ccaff,
+    gen() {
+      ground(GRASS, DIRT); ring(3, LEAF); flowers(14);
+      // slide tower on rubber floor: hide underneath it
+      box(4, G - 1, 4, 16, G - 1, 16, RUBBER);
+      for (const [x, z] of [[6, 6], [10, 6], [6, 10], [10, 10]]) box(x, G, z, x, G + 4, z, PRED);
+      box(6, G + 2, 6, 10, G + 2, 10, PYEL); box(6, G + 5, 6, 10, G + 5, 10, PBLU);
+      box(7, G + 3, 6, 9, G + 3, 6, PGRN); box(6, G + 3, 7, 6, G + 3, 9, PGRN);
+      stairs(8, 13, 0, -1, 3, 2, PBLU);
+      for (let k = 0; k < 4; k++) box(11 + k, G + 2 - k, 7, 11 + k, G + 2 - k, 8, PYEL);
+      // swings frame and a climbing cube
+      box(4, G, 20, 4, G + 3, 20, PRED); box(9, G, 20, 9, G + 3, 20, PRED); box(4, G + 4, 20, 9, G + 4, 20, PRED);
+      box(5, G, 24, 8, G + 2, 27, PBLU); air(5, G, 25, 8, G + 1, 26); air(6, G, 24, 7, G + 1, 27);
+      // tunnel to crawl through
+      box(13, G, 33, 21, G + 2, 35, PGRN); air(13, G, 34, 21, G + 1, 34);
+      // playhouse
+      house(30, 5, 36, 11, 5, WHITEWOOD, PRED); door(33, 11, 33, 11, 3); air(30, G + 1, 8, 30, G + 1, 8); air(36, G + 1, 7, 36, G + 1, 8); crates(31, 6, 1, 1, 1);
+      // sandpit with a toy box
+      box(28, G - 1, 29, 37, G - 1, 38, SAND); crates(35, 36, 2, 1, 1); crates(29, 30, 1, 1, 2);
+      // big toy blocks
+      box(16, G, 6, 17, G + 1, 7, PRED); box(18, G, 6, 19, G + 1, 7, PBLU); box(17, G + 2, 6, 18, G + 3, 7, PYEL);
+      // low walls and benches
+      box(25, G, 17, 29, G + 2, 17, BRICK); box(14, G, 22, 14, G + 2, 26, BRICK); box(29, G, 23, 29, G + 2, 26, BRICK); box(18, G, 29, 22, G + 2, 29, BRICK);
+      box(24, G, 3, 27, G, 3, PLANK); box(38, G, 20, 38, G, 23, PLANK);
+      // bushes and trees
+      for (const [x, z, sx, sz] of [[3, 30, 3, 2], [3, 38, 2, 3], [11, 15, 2, 2], [24, 9, 2, 3], [38, 14, 3, 2], [39, 26, 2, 3], [24, 37, 3, 2], [33, 18, 2, 2], [17, 13, 2, 2], [9, 38, 3, 2], [38, 39, 2, 2], [27, 26, 2, 2]]) bush(x, z, sx, sz);
+      for (const [x, z] of [[20, 3], [40, 4], [3, 15], [40, 33], [12, 28], [33, 26]]) tree(x, z);
+      homePole();
+    },
+  },
+  {
+    id: 'kampung', ms: 'KAMPUNG', en: 'VILLAGE', need: 6, sky: 0x96d2ff, fog: 0xbfe2ff,
+    gen() {
+      ground(GRASS, DIRT); ring(2, WHITEWOOD); flowers(8);
+      box(20, G - 1, 1, 24, G - 1, 42, SAND); box(1, G - 1, 20, 42, G - 1, 24, SAND);
+      rumah(4, 4, 11, 10, BLUEWOOD, 1); rumah(31, 4, 38, 10, WHITEWOOD, 1); rumah(4, 33, 11, 39, WHITEWOOD, -1); rumah(31, 33, 38, 39, BLUEWOOD, -1);
+      for (const [x, z] of [[16, 5], [27, 3], [3, 17], [40, 28], [15, 38], [28, 40], [17, 27]]) palm(x, z);
+      // well
+      box(14, G, 14, 16, G, 16, COBBLE); air(15, G, 15, 15, G, 15); box(14, G + 1, 14, 14, G + 2, 14, LOG); box(16, G + 1, 16, 16, G + 2, 16, LOG); box(14, G + 3, 14, 16, G + 3, 16, ZINC);
+      // haystacks and a chicken coop
+      for (const [x, z] of [[27, 14], [29, 16], [12, 26], [35, 25], [26, 29]]) box(x, G, z, x + 1, G + 1, z + 1, HAY);
+      house(33, 15, 37, 18, 3, PLANK, ZINC); door(35, 18, 35, 18, 2);
+      // banana bushes and fences
+      for (const [x, z, sx, sz] of [[2, 12, 2, 3], [13, 9, 2, 2], [26, 8, 3, 2], [40, 13, 2, 3], [7, 25, 3, 2], [17, 31, 2, 2], [39, 19, 2, 2], [26, 35, 2, 3], [2, 28, 2, 2], [36, 29, 2, 2]]) bush(x, z, sx, sz);
+      box(9, G, 17, 13, G, 17, PLANK); box(30, G, 27, 30, G, 31, PLANK);
+      homePole();
+    },
+  },
+  {
+    id: 'kebun', ms: 'KEBUN JAGUNG', en: 'CORN FARM', need: 15, sky: 0x9fd8ff, fog: 0xd2ecff,
+    gen() {
+      ground(GRASS, DIRT); ring(2, WHITEWOOD); flowers(10);
+      // corn field: tall rows you can walk through
+      box(3, G - 1, 26, 18, G - 1, 40, DIRT);
+      for (let x = 4; x <= 18; x += 2) for (let z = 27; z <= 40; z++) if (hash2(x * 3, z * 7) > .12) box(x, G, z, x, G + 1, z, CORN);
+      box(26, G - 1, 28, 39, G - 1, 33, DIRT);
+      for (let x = 27; x <= 39; x += 3) for (let z = 28; z <= 33; z++) if (hash2(x * 5, z * 11) > .2) box(x, G, z, x, G + 1, z, CORN);
+      // red barn with hay inside
+      house(27, 4, 38, 12, 6, PRED, ZINC); box(28, G + 6, 5, 37, G + 6, 11, ZINC); door(31, 12, 33, 12, 4); door(27, 7, 27, 8, 3);
+      for (const [x, z] of [[29, 5], [35, 5], [36, 9]]) box(x, G, z, x + 1, G + 1, z + 1, HAY); box(30, G, 9, 30, G, 10, HAY);
+      // tractor
+      box(6, G, 6, 9, G, 8, PGRN); box(7, G + 1, 6, 8, G + 2, 7, PGRN); box(6, G, 5, 6, G + 1, 5, ASPHALT); box(9, G, 5, 9, G + 1, 5, ASPHALT); box(6, G, 9, 6, G + 1, 9, ASPHALT); box(9, G, 9, 9, G + 1, 9, ASPHALT);
+      // hay bales, a shed, trees and bushes
+      for (const [x, z] of [[14, 6], [18, 14], [10, 18], [33, 19], [38, 23], [25, 38]]) box(x, G, z, x + 1, G + 1, z, HAY);
+      house(36, 35, 40, 40, 4, PLANK, ZINC); door(36, 37, 36, 38, 3);
+      for (const [x, z] of [[19, 3], [3, 21], [40, 17], [22, 40], [12, 12]]) tree(x, z);
+      for (const [x, z, sx, sz] of [[14, 15, 2, 2], [24, 14, 2, 3], [34, 25, 2, 2], [2, 3, 3, 2], [41, 2, 2, 2], [28, 19, 2, 2]]) bush(x, z, sx, sz);
+      homePole();
+    },
+  },
+];
+let placeI = 0;
+try { placeI = Math.max(0, PLACES.findIndex(m => m.id === localStorage.getItem('sorokrobotkotak.place'))); } catch (e) { }
+let PLACE = PLACES[placeI];
+const placeName = m => L(m.ms, m.en);
+
+/* ---------------- renderer / scene ---------------- */
+const canvas = $('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
+const scene = new T.Scene();
+scene.background = new T.Color(0x8ccaff);
+scene.fog = new T.Fog(0x8ccaff, 26, 60);
+const camera = new T.PerspectiveCamera(70, 1, 0.05, 200);
+camera.rotation.order = 'YXZ'; scene.add(camera);
+const hemi = new T.HemisphereLight(0xffffff, 0x6a7a55, 0.9); scene.add(hemi);
+const sunL = new T.DirectionalLight(0xffffff, 0.55); sunL.position.set(0.5, 1, 0.3); scene.add(sunL);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 90 : 70; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const sun = new T.Mesh(new T.PlaneGeometry(14, 14), new T.MeshBasicMaterial({ color: 0xfff3a0, fog: false })); scene.add(sun);
+const clouds = new T.Group(); scene.add(clouds);
+{
+  const cm = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, fog: false });
+  seed = 7;
+  for (let i = 0; i < 18; i++) { const c = new T.Mesh(new T.BoxGeometry(6 + rand() * 12, 1.2, 4 + rand() * 8), cm); c.position.set(-40 + rand() * 120, 30 + rand() * 3, -40 + rand() * 120); clouds.add(c); }
+}
+
+/* ---------------- chunk meshing (solid blocks, and see-through bushes in their own mesh) ---------------- */
+const FACES = [
+  { n: [-1, 0, 0], s: .8, c: [[0, 1, 0, 0, 1], [0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 0, 1, 1, 0]] },
+  { n: [1, 0, 0], s: .8, c: [[1, 1, 1, 0, 1], [1, 0, 1, 0, 0], [1, 1, 0, 1, 1], [1, 0, 0, 1, 0]] },
+  { n: [0, -1, 0], s: .55, c: [[1, 0, 1, 1, 0], [0, 0, 1, 0, 0], [1, 0, 0, 1, 1], [0, 0, 0, 0, 1]] },
+  { n: [0, 1, 0], s: 1, c: [[0, 1, 1, 1, 1], [1, 1, 1, 0, 1], [0, 1, 0, 1, 0], [1, 1, 0, 0, 0]] },
+  { n: [0, 0, -1], s: .68, c: [[1, 0, 0, 0, 0], [0, 0, 0, 1, 0], [1, 1, 0, 0, 1], [0, 1, 0, 1, 1]] },
+  { n: [0, 0, 1], s: .68, c: [[0, 0, 1, 0, 0], [1, 0, 1, 1, 0], [0, 1, 1, 0, 1], [1, 1, 1, 1, 1]] },
+];
+const chunkMat = new T.MeshBasicMaterial({ map: atlasTex, vertexColors: true });
+const softMat = new T.MeshBasicMaterial({ map: atlasTex, vertexColors: true, alphaTest: .5, side: T.DoubleSide });
+const chunks = {};
+const opq = (x, y, z) => solid(x, y, z) && y >= 0;
+function buildChunk(cx, cz) {
+  const S = { pos: [], uv: [], col: [], ind: [] }, B = { pos: [], uv: [], col: [], ind: [] };
+  for (let x = cx * CH; x < Math.min(W, cx * CH + CH); x++)
+    for (let z = cz * CH; z < Math.min(D, cz * CH + CH); z++)
+      for (let y = 0; y < H; y++) {
+        const b = blocks[idx(x, y, z)]; if (!b) continue;
+        const soft = isSoft(b), o = soft ? B : S;
+        for (const f of FACES) {
+          const ox = x + f.n[0], oy = y + f.n[1], oz = z + f.n[2];
+          if (opq(ox, oy, oz) || (soft && getM(ox, oy, oz) === b) || (oy < 0)) continue;
+          const tile = TILES[b][f.n[1] > 0 ? 0 : f.n[1] < 0 ? 2 : 1], base = o.pos.length / 3;
+          for (const c of f.c) {
+            o.pos.push(x + c[0], y + c[1], z + c[2]);
+            o.uv.push((tile * 16 + .02 + c[3] * 15.96) / 1024, .002 + c[4] * .996);
+            const t = [0, 1, 2].filter(a => f.n[a] === 0), oo = [ox, oy, oz];
+            const s1 = [...oo], s2 = [...oo]; s1[t[0]] += c[t[0]] ? 1 : -1; s2[t[1]] += c[t[1]] ? 1 : -1;
+            const cr = [...s1]; cr[t[1]] = s2[t[1]];
+            const a1 = opq(...s1), a2 = opq(...s2), a3 = opq(...cr);
+            const ao = a1 && a2 ? 0 : 3 - (a1 + a2 + a3), br = f.s * (.5 + ao * .1667);
+            o.col.push(br, br, br);
+          }
+          o.ind.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+        }
+      }
+  const key = cx + ',' + cz;
+  for (const [k, o, mat] of [[key, S, chunkMat], [key + 's', B, softMat]]) {
+    const old = chunks[k]; if (old) { scene.remove(old); old.geometry.dispose(); delete chunks[k]; }
+    if (!o.ind.length) continue;
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(o.pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(o.uv, 2));
+    g.setAttribute('color', new T.Float32BufferAttribute(o.col, 3));
+    g.setIndex(o.ind); g.computeBoundingSphere();
+    const m = new T.Mesh(g, mat); scene.add(m); chunks[k] = m;
+  }
+}
+function buildAll() { for (let cx = 0; cx * CH < W; cx++) for (let cz = 0; cz * CH < D; cz++) buildChunk(cx, cz); }
+
+/* ---------------- bodies, walking and seeing ---------------- */
+function collides(p, hw, h) {
+  const x0 = Math.floor(p.x - hw), x1 = Math.floor(p.x + hw - 1e-6), y0 = Math.floor(p.y), y1 = Math.floor(p.y + h - 1e-6);
+  const z0 = Math.floor(p.z - hw), z1 = Math.floor(p.z + hw - 1e-6);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) if (solid(x, y, z)) return true;
+  return false;
+}
+const JUMP = 8.6, GRAV = 25;
+function moveBody(b, dt, autoJump) {
+  const steps = Math.ceil(dt / 0.016), h = dt / steps;
+  b.hitWall = false;
+  for (let s = 0; s < steps; s++) {
+    b.v.y = Math.max(b.v.y - GRAV * h, -30);
+    b.onGround = false;
+    b.p.y += b.v.y * h;
+    if (collides(b.p, b.hw, b.h)) {
+      if (b.v.y < 0) { b.p.y = Math.floor(b.p.y) + 1; b.onGround = true; }
+      else b.p.y = Math.floor(b.p.y + b.h) - b.h - 0.001;
+      b.v.y = 0;
+    }
+    for (const a of ['x', 'z']) {
+      const step = b.v[a] * h; if (!step) continue;
+      b.p[a] += step;
+      if (collides(b.p, b.hw, b.h)) {
+        b.p[a] = step > 0 ? Math.floor(b.p[a] + b.hw) - b.hw - 0.001 : Math.floor(b.p[a] - b.hw) + 1 + b.hw + 0.001;
+        b.hitWall = true;
+      }
+    }
+  }
+  if (autoJump && b.hitWall && b.onGround && (b.v.x || b.v.z)) {
+    const sp = Math.hypot(b.v.x, b.v.z), test = b.p.clone();
+    test.x += b.v.x / sp * 0.35; test.z += b.v.z / sp * 0.35; test.y += 1.05;
+    if (!collides(test, b.hw, b.h)) { b.v.y = JUMP; return true; }
+  }
+  return false;
+}
+// what lies on the line from a to b: a solid block in the way, and how many bush blocks
+function los(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, len = Math.hypot(dx, dy, dz), n = Math.max(1, Math.ceil(len / .2));
+  let soft = 0, last = -1;
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = Math.floor(a.x + dx * t), y = Math.floor(a.y + dy * t), z = Math.floor(a.z + dz * t), k = idx(x, y, z);
+    if (k === last) continue; last = k;
+    const m = getM(x, y, z); if (m === AIR) continue;
+    if (isSoft(m)) soft++; else return { blocked: true, soft, len };
+  }
+  return { blocked: false, soft, len };
+}
+// the camera stops before walls (bushes don't stop it)
+function camHit(o, d, maxD) { for (let t = .2; t <= maxD; t += .1) if (solid(Math.floor(o.x + d.x * t), Math.floor(o.y + d.y * t), Math.floor(o.z + d.z * t))) return Math.max(.3, t - .3); return maxD; }
+
+/* ---------------- path finding on the grid of places you can stand ---------------- */
+let stand = new Uint8Array(W * H * D);
+const standable = (x, y, z) => y >= 1 && y < H - 2 && inB(x, z) && solid(x, y - 1, z) && !solid(x, y, z) && !solid(x, y + 1, z);
+function buildStand() { stand = new Uint8Array(W * H * D); for (let y = 1; y < H - 2; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (standable(x, y, z)) stand[idx(x, y, z)] = 1; }
+const isStand = (x, y, z) => y >= 1 && y < H - 2 && inB(x, z) && stand[idx(x, y, z)] === 1;
+const DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+function groundCell(p) {
+  const x = Math.floor(p.x), z = Math.floor(p.z); let y = Math.floor(p.y + .01);
+  for (let k = 0; k < 6 && y > 1 && !isStand(x, y, z); k++) y--;
+  if (!isStand(x, y, z)) for (let k = 1; k < 4; k++) if (isStand(x, Math.floor(p.y) + k, z)) return [x, Math.floor(p.y) + k, z];
+  return [x, y, z];
+}
+// breadth-first search from a cell; returns the parent of every reached cell
+function bfs(sx, sy, sz) {
+  const N = W * H * D, par = new Int32Array(N).fill(-1), dist = new Int16Array(N).fill(-1), q = new Int32Array(N);
+  if (!isStand(sx, sy, sz)) return { par, dist };
+  let h = 0, t = 0; const s = idx(sx, sy, sz); q[t++] = s; dist[s] = 0; par[s] = s;
+  while (h < t) {
+    const c = q[h++], y = Math.floor(c / (W * D)), r = c - y * W * D, z = Math.floor(r / W), x = r - z * W;
+    for (const [dx, dz] of DIR8) {
+      for (const dy of [0, 1, -1, -2, -3]) {
+        const nx = x + dx, ny = y + dy, nz = z + dz;
+        if (!isStand(nx, ny, nz)) continue;
+        if (dy === 1 && solid(x, y + 2, z)) continue; // no room to jump
+        if (dx && dz && (!isStand(x + dx, y, z) && !isStand(x + dx, ny, z) || !isStand(x, y, z + dz) && !isStand(x, ny, z + dz))) continue;
+        if (dy < 0 && (solid(nx, y, nz) || solid(nx, y + 1, nz))) continue; // must step off the edge
+        const k = idx(nx, ny, nz); if (dist[k] >= 0) continue;
+        dist[k] = dist[c] + 1; par[k] = c; q[t++] = k; break;
+      }
+    }
+  }
+  return { par, dist };
+}
+const cellOf = k => { const y = Math.floor(k / (W * D)), r = k - y * W * D, z = Math.floor(r / W); return [r - z * W, y, z]; };
+// a list of cells to walk from p to the goal cell
+function pathTo(p, goal) {
+  const [sx, sy, sz] = groundCell(p), f = bfs(sx, sy, sz), g = idx(goal[0], goal[1], goal[2]);
+  if (f.dist[g] < 0) return null;
+  const out = []; let k = g, guard = 0;
+  while (k !== f.par[k] && guard++ < 4000) { out.push(cellOf(k)); k = f.par[k]; }
+  return out.reverse();
+}
+let poleDist = null, spots = [];
+// good hiding places: inside bushes, in corners, under roofs; all reachable from the pole
+function findSpots() {
+  const [px, py, pz] = groundCell(new T.Vector3(PX + 2.5, G, PZ + .5));
+  poleDist = bfs(px, py, pz).dist;
+  const cand = [];
+  for (let y = 1; y < H - 2; y++) for (let z = 1; z < D - 1; z++) for (let x = 1; x < W - 1; x++) {
+    if (!isStand(x, y, z) || poleDist[idx(x, y, z)] < 0) continue;
+    if (Math.hypot(x + .5 - PX - .5, z + .5 - PZ - .5) < 7) continue;
+    let sc = 0;
+    if (isSoft(getM(x, y, z)) || isSoft(getM(x, y + 1, z))) sc += 5;
+    let walls = 0; for (const [dx, dz] of DIR8) if (solid(x + dx, y + 1, z + dz) || isSoft(getM(x + dx, y + 1, z + dz))) walls++;
+    if (walls >= 3) sc += walls - 2;
+    if (solid(x, y + 2, z) || solid(x, y + 3, z)) sc += 2;
+    if (sc >= 3) cand.push({ x: x + .5, y, z: z + .5, sc: sc + hash2(x, z) });
+  }
+  cand.sort((a, b) => b.sc - a.sc);
+  spots = [];
+  for (const c of cand) if (!spots.some(s => Math.hypot(s.x - c.x, s.z - c.z) < 2.5 && Math.abs(s.y - c.y) < 2)) spots.push(c);
+}
+function loadPlace(i, sd) {
+  placeI = i; PLACE = PLACES[i];
+  seed = sd == null ? 1000 + i * 77 : sd;
+  blocks.fill(0); PLACE.gen();
+  scene.background.set(PLACE.sky); scene.fog.color.set(PLACE.fog);
+  buildAll(); buildStand(); findSpots();
+}
+
+/* ---------------- sounds (made in code) ---------------- */
+let AC = null, master = null;
+function wakeAudio() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination); }
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
+  } catch (e) { }
+}
+function tone(f0, f1, dur, type = 'square', vol = .12, delay = 0) {
+  if (!AC || AC.state !== 'running') return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+}
+let noiseBuf = null;
+function noise(dur, vol, freq) {
+  if (!AC || AC.state !== 'running') return;
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .02);
+}
+const sfx = {
+  beep: () => tone(660, 660, .12, 'square', .07),
+  go: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .16, 'square', .08, i * .1)); },
+  found: () => { tone(784, 1046, .1, 'triangle', .15); tone(1046, 1568, .16, 'triangle', .13, .09); noise(.12, .1, 2500); },
+  giggle: v => { for (let i = 0; i < 3; i++) tone(900 + i * 60, 1300 + i * 40, .07, 'sine', .07 * v, i * .1); },
+  jump: () => tone(320, 520, .09, 'sine', .07),
+  seen: () => { tone(500, 900, .12, 'square', .08); tone(500, 900, .12, 'square', .08, .16); },
+  safe: () => { [659, 784, 988, 1318].forEach((f, i) => tone(f, f, .15, 'triangle', .13, i * .09)); },
+  star: () => tone(988, 1480, .14, 'triangle', .14),
+  sticker: () => { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, f * 1.01, .14, 'triangle', .12, i * .08)); },
+  click: () => tone(600, 900, .06, 'square', .05),
+  hint: () => { tone(1200, 1500, .08, 'sine', .1); tone(1500, 1800, .1, 'sine', .1, .1); },
+  sad: () => { tone(500, 350, .25, 'triangle', .1); tone(350, 260, .3, 'triangle', .1, .22); },
+};
+
+/* ---------------- cube particles (confetti) ---------------- */
+const PMAX = 600, dummy = new T.Object3D();
+const pMesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), PMAX);
+pMesh.instanceMatrix.setUsage(T.DynamicDrawUsage); pMesh.frustumCulled = false;
+const tmpC = new T.Color();
+for (let i = 0; i < PMAX; i++) { dummy.scale.setScalar(0); dummy.updateMatrix(); pMesh.setMatrixAt(i, dummy.matrix); pMesh.setColorAt(i, tmpC.set(0xffffff)); }
+scene.add(pMesh);
+const parts = []; let pNext = 0;
+function burst(pos, colors, n, speed, size, life = 1.1) {
+  for (let i = 0; i < n; i++) {
+    const k = pNext; pNext = (pNext + 1) % PMAX;
+    parts[k] = { p: pos.clone().add(new T.Vector3((Math.random() - .5) * .5, (Math.random() - .2) * .6, (Math.random() - .5) * .5)),
+      v: new T.Vector3((Math.random() - .5) * speed, Math.random() * speed * .9 + 1.5, (Math.random() - .5) * speed),
+      life: life * (.6 + Math.random() * .6), max: life, s: size * (.6 + Math.random() * .7), r: Math.random() * 3 };
+    pMesh.setColorAt(k, tmpC.set(colors[Math.floor(Math.random() * colors.length)]));
+  }
+  pMesh.instanceColor.needsUpdate = true;
+}
+function updateParts(dt) {
+  for (let k = 0; k < PMAX; k++) {
+    const q = parts[k]; if (!q) continue;
+    q.life -= dt;
+    if (q.life <= 0) { parts[k] = null; dummy.scale.setScalar(0); dummy.position.set(0, -99, 0); dummy.updateMatrix(); pMesh.setMatrixAt(k, dummy.matrix); continue; }
+    q.v.y -= 18 * dt; q.p.addScaledVector(q.v, dt);
+    if (solid(Math.floor(q.p.x), Math.floor(q.p.y - q.s / 2), Math.floor(q.p.z))) {
+      q.p.y = Math.floor(q.p.y - q.s / 2) + 1 + q.s / 2; q.v.y *= -.3; q.v.x *= .6; q.v.z *= .6;
+    }
+    q.r += dt * 4;
+    dummy.position.copy(q.p); dummy.rotation.set(q.r, q.r * .7, 0); dummy.scale.setScalar(q.s * Math.min(1, q.life / .3)); dummy.updateMatrix();
+    pMesh.setMatrixAt(k, dummy.matrix);
+  }
+  pMesh.instanceMatrix.needsUpdate = true;
+}
+const CONFETTI = [0xff4d6d, 0xffcf2e, 0x4dd2ff, 0x7ed957, 0xb36bff, 0xffffff];
+
+/* ---------------- players: blocky people (MY LOOK) ---------------- */
+const gcache = {};
+const geo = (w, h, d) => gcache[w + ',' + h + ',' + d] || (gcache[w + ',' + h + ',' + d] = new T.BoxGeometry(w, h, d));
+const visorMat = new T.MeshBasicMaterial({ color: 0xff8c1a });
+const TEAMCOL = { red: 0xd83a3a, blue: 0x2f6fe0 };
+const FRIENDCOL = [0x3fae4a, 0xe0a020, 0x9b4ad8, 0xe05a9b, 0x20b8c8, 0xf07030, 0x8a8a8a, 0xd8d040];
+// everything a player can change on the MY LOOK screen; a look is a list of 8 numbers, one choice per row
+const LOOKS = [
+  { key: 'shirt', label: 'SHIRT', color: true, items: [['GREEN', 0x3fae4a], ['YELLOW', 0xe0a020], ['PURPLE', 0x9b4ad8], ['PINK', 0xe05a9b], ['SKY BLUE', 0x20b8c8], ['ORANGE', 0xf07030], ['GREY', 0x8a8a8a], ['LEMON', 0xd8d040], ['RED', 0xd83a3a], ['BLUE', 0x2f6fe0], ['WHITE', 0xeeeeee], ['BLACK', 0x2a2a2e]] },
+  { key: 'pattern', label: 'PICTURE', items: [['PLAIN'], ['STRIPES'], ['STAR'], ['HEART'], ['LIGHTNING'], ['ROBOT'], ['NUMBER 7']] },
+  { key: 'pants', label: 'PANTS', color: true, items: [['JEANS', 0x2f3f78], ['BLACK', 0x26262b], ['SAND', 0xb59a6a], ['GREY', 0x6c6c74], ['RED', 0xa83232], ['GREEN', 0x3c6e3a], ['WHITE', 0xdedede]] },
+  { key: 'skin', label: 'SKIN', color: true, items: [['LIGHT', 0xf1c7a0], ['MEDIUM', 0xd9a273], ['TAN', 0xb57b4f], ['BROWN', 0x8d5a36], ['DARK', 0x5e3a22], ['ROBOT METAL', 0xa9b4c2], ['ALIEN GREEN', 0x7ed957]] },
+  { key: 'hair', label: 'HAIR', items: [['SHORT'], ['SPIKY'], ['LONG'], ['MOHAWK'], ['NO HAIR']] },
+  { key: 'hairColor', label: 'HAIR COLOUR', color: true, items: [['BROWN', 0x4a3020], ['BLACK', 0x1d1a1a], ['BLONDE', 0xe8c25a], ['GINGER', 0xc0502a], ['BLUE', 0x3a6be0], ['PINK', 0xe86aa8], ['GREEN', 0x46b64a], ['WHITE', 0xeeeeee]] },
+  { key: 'hat', label: 'HAT', items: [['NO HAT'], ['CAP'], ['CROWN'], ['HELMET'], ['BEANIE'], ['PARTY HAT'], ['ROBOT ANTENNA']] },
+  { key: 'face', label: 'FACE', items: [['NOTHING'], ['SUNGLASSES'], ['GOGGLES'], ['ROBOT VISOR'], ['MOUSTACHE']] },
+];
+// a friend who hasn't picked a look (or plays an older version) gets the shirt colour that goes with their player number
+const defaultLook = (id = 0) => [Math.abs(id | 0) % 8, 0, 0, 1, 0, 0, 0, 0];
+function cleanLook(a, id) {
+  if (!Array.isArray(a)) return defaultLook(id);
+  return LOOKS.map((r, i) => { const v = Math.floor(+a[i]); return Number.isFinite(v) ? Math.max(0, Math.min(r.items.length - 1, v)) : defaultLook(id)[i]; });
+}
+const lookCol = (look, i) => LOOKS[i].items[look[i]][1];
+const lookKey = look => look.join('.');
+const lum = c => ((c >> 16 & 255) * .3 + (c >> 8 & 255) * .59 + (c & 255) * .11) / 255;
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+// pictures on the front of a shirt, 8 x 8 pixels ('#' = drawn)
+const SHIRTPIC = {
+  STAR: ['...#....', '...#....', '..###...', '#######.', '.#####..', '..###...', '.##.##..', '.#...#..'],
+  HEART: ['........', '.##.##..', '#######.', '#######.', '.#####..', '..###...', '...#....', '........'],
+  LIGHTNING: ['....##..', '...##...', '..##....', '.#####..', '...##...', '..##....', '.##.....', '.#......'],
+  ROBOT: ['...#....', '.#####..', '.#.#.#..', '.#####..', '.#...#..', '.#####..', '#.#.#.#.', '..#.#...'],
+  'NUMBER 7': ['........', '.#####..', '.....#..', '....#...', '...#....', '...#....', '...#....', '........'],
+};
+const shirtTex = {};
+// one side of a shirt with its picture: front, back or side
+function shirtMat(color, pattern, side) {
+  const name = LOOKS[1].items[pattern][0], ink = lum(color) > .62 ? 0x23324a : 0xffffff;
+  const pic = side === 'front' && SHIRTPIC[name], stripes = name === 'STRIPES';
+  if (!pic && !stripes) return new T.MeshLambertMaterial({ color });
+  const k = color + '|' + name + '|' + side;
+  if (!shirtTex[k]) {
+    const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d');
+    x.fillStyle = hex(color); x.fillRect(0, 0, 16, 16); x.fillStyle = hex(ink);
+    if (stripes) for (let y = 2; y < 16; y += 5) x.fillRect(0, y, 16, 2);
+    if (pic) pic.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') x.fillRect(4 + q, 3 + r, 1, 1); }));
+    const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.minFilter = T.NearestFilter; shirtTex[k] = t;
+  }
+  return new T.MeshLambertMaterial({ map: shirtTex[k] });
+}
+function nameTag(text, color) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.font = '22px "Press Start 2P", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const w = Math.min(250, x.measureText(text).width + 20);
+  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(128 - w / 2, 12, w, 40);
+  x.fillStyle = hex(lum(color) < .25 ? 0xdddddd : color); x.fillText(text, 128, 33);
+  const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter;
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, fog: false })); sp.scale.set(2, .5, 1); sp.renderOrder = 5; return sp;
+}
+// team: 'red' or 'blue' in TEAM VS TEAM (the player wears a team vest over their shirt), otherwise null
+function makeAvatar(name, look, team = null, tag = true) {
+  look = cleanLook(look);
+  const g = new T.Group(), L = c => new T.MeshLambertMaterial({ color: c });
+  const sc = lookCol(look, 0), pc = lookCol(look, 2), kc = lookCol(look, 3), hc = lookCol(look, 5), tc = team ? TEAMCOL[team] : 0;
+  const shirt = L(sc), skin = L(kc), jeans = L(pc), hair = L(hc), dark = L(0x2f3644), shoe = L(0x1f2228);
+  const box = (w, h, d, m, x, y, z, p = g) => { const b = new T.Mesh(geo(w, h, d), m); b.position.set(x, y, z); p.add(b); return b; };
+  const leg = x => { const p = new T.Group(); p.position.set(x, .72, 0); g.add(p); box(.24, .62, .26, jeans, 0, -.31, 0, p); box(.25, .11, .3, shoe, 0, -.665, -.02, p); return p; };
+  const legL = leg(-.13), legR = leg(.13);
+  // body: box sides are +x, -x, top, bottom, back (+z), front (-z)
+  const side = shirtMat(sc, look[1], 'side');
+  box(.52, .66, .3, [side, side, shirt, shirt, shirtMat(sc, look[1], 'back'), shirtMat(sc, look[1], 'front')], 0, 1.05, 0);
+  if (team) { const v = L(tc); box(.54, .46, .32, v, 0, 1.13, 0); box(.3, .05, .325, L(0xffffff), 0, 1.3, 0); }
+  const head = new T.Group(); head.position.set(0, 1.38, 0); g.add(head);
+  box(.46, .46, .46, skin, 0, .23, 0, head);
+  box(.08, .07, .02, dark, -.1, .26, -.235, head); box(.08, .07, .02, dark, .1, .26, -.235, head);
+  // hair
+  const hs = LOOKS[4].items[look[4]][0], hat = LOOKS[6].items[look[6]][0], face = LOOKS[7].items[look[7]][0];
+  if (hs === 'SHORT') box(.48, .14, .48, hair, 0, .42, 0, head);
+  if (hs === 'SPIKY') { box(.48, .1, .48, hair, 0, .41, 0, head); for (const [x, z] of [[-.14, -.12], [.1, -.14], [-.06, .08], [.15, .12], [-.17, .16]]) box(.12, .16, .12, hair, x, .52, z, head); }
+  if (hs === 'LONG') { box(.48, .14, .48, hair, 0, .42, 0, head); box(.48, .5, .1, hair, 0, .2, .2, head); box(.06, .34, .4, hair, -.245, .26, .02, head); box(.06, .34, .4, hair, .245, .26, .02, head); }
+  if (hs === 'MOHAWK') box(.12, .2, .46, hair, 0, .55, .01, head);
+  // hats
+  const metal = L(0xf2c230);
+  if (hat === 'CAP') { const c = L(sc === 0xeeeeee ? 0x2f6fe0 : 0xeeeeee); box(.5, .14, .5, c, 0, .46, 0, head); box(.44, .04, .22, c, 0, .4, -.33, head); }
+  if (hat === 'CROWN') { box(.5, .12, .5, metal, 0, .47, 0, head); for (const [x, z] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2], [0, -.2]]) box(.1, .12, .1, metal, x, .59, z, head); box(.08, .06, .02, L(0xe0303a), 0, .47, -.255, head); }
+  if (hat === 'HELMET') { const h = L(0x4f6b3a); box(.54, .2, .54, h, 0, .44, 0, head); box(.56, .06, .56, h, 0, .34, 0, head); }
+  if (hat === 'BEANIE') { const b = L(0xd83a3a); box(.5, .2, .5, b, 0, .45, 0, head); box(.52, .07, .52, L(0xeeeeee), 0, .36, 0, head); box(.12, .1, .12, L(0xeeeeee), 0, .6, 0, head); }
+  if (hat === 'PARTY HAT') { const cs = [0xe05a9b, 0x20b8c8, 0xf2c230, 0x3fae4a]; [.36, .26, .17, .09].forEach((w, i) => box(w, .1, w, L(cs[i]), 0, .5 + i * .1, 0, head)); box(.08, .08, .08, L(0xffffff), 0, .9, 0, head); }
+  if (hat === 'ROBOT ANTENNA') { box(.05, .3, .05, dark, .12, .6, 0, head); box(.1, .1, .1, L(0xff3030), .12, .78, 0, head); box(.16, .05, .16, dark, .12, .47, 0, head); }
+  // faces
+  if (face === 'SUNGLASSES') { box(.38, .1, .03, L(0x111111), 0, .26, -.245, head); }
+  if (face === 'GOGGLES') { const gl = new T.MeshBasicMaterial({ color: 0x7fe6ff }); box(.47, .05, .47, L(0x3a3a3a), 0, .26, 0, head); box(.13, .11, .04, gl, -.1, .26, -.25, head); box(.13, .11, .04, gl, .1, .26, -.25, head); }
+  if (face === 'ROBOT VISOR') box(.42, .1, .03, visorMat, 0, .27, -.245, head);
+  if (face === 'MOUSTACHE') { const m = L(hc === 0xeeeeee ? 0x8a8a8a : hc); box(.22, .05, .03, m, 0, .15, -.245, head); box(.05, .05, .03, m, -.13, .12, -.245, head); box(.05, .05, .03, m, .13, .12, -.245, head); }
+  // arms: shirt sleeves and hands (a team band on the sleeve in TEAM VS TEAM)
+  const arm = x => { const p = new T.Group(); p.position.set(x, 1.34, 0); g.add(p); box(.2, .5, .22, shirt, 0, -.21, 0, p); box(.2, .14, .22, skin, 0, -.53, 0, p); if (team) box(.21, .08, .23, L(tc), 0, -.12, 0, p); return p; };
+  const armL = arm(-.36), armR = arm(.36);
+  
+  let sp = null; if (tag) { sp = nameTag(name, team ? tc : sc); sp.position.set(0, 2.25, 0); g.add(sp); }
+  return { g, legL, legR, armL, armR, head, tag: sp, mats: [shirt, skin, jeans], cols: [team ? tc : sc, kc, pc, hc] };
+}
+const SAVEDLOOK = 'blockbattle.look';
+function loadLook() { try { const v = localStorage.getItem(SAVEDLOOK); return v ? cleanLook(JSON.parse(v), 0) : defaultLook(0); } catch (e) { return defaultLook(0); } }
+const BOTNAMES = ['BOBO', 'KIKI', 'MOMO', 'TOTO', 'LALA', 'ZIZI', 'DODO', 'NANA', 'PIPI', 'WAWA'];
+const SEEKLOOK = [5, 5, 3, 5, 4, 0, 6, 3];
+function botLook(k) { seed = 500 + k * 31; return [(k * 5 + 1) % 12, 1 + Math.floor(rand() * 6), Math.floor(rand() * 7), Math.floor(rand() * 7), Math.floor(rand() * 5), Math.floor(rand() * 8), Math.floor(rand() * 7), Math.floor(rand() * 5)]; }
+
+// one person in the round: you, a robot friend, or a friend on another phone
+// st: 'hiding' | 'found' | 'safe' (hiders); seeker: true for the one who seeks
+function makeActor(id, name, look, opt = {}) {
+  const a = { id, name, look: cleanLook(look, id), p: new T.Vector3(), v: new T.Vector3(), hw: .3, h: 1.7, yaw: 0, onGround: false,
+    seeker: false, st: 'hiding', bot: !!opt.bot, local: !!opt.local, path: null, pi: 0, mv: 0, walkT: 0, stuck: 0, lastP: new T.Vector3(), tgt: null };
+  a.av = makeAvatar(name, a.look, null, true); scene.add(a.av.g);
+  return a;
+}
+function removeActor(a) { if (a && a.av) scene.remove(a.av.g); }
+let acts = [], me = null;
+function clearActs() { for (const a of acts) removeActor(a); acts = []; me = null; }
+const tv = new T.Vector3(), tv2 = new T.Vector3();
+const eye = (a, v) => v.set(a.p.x, a.p.y + 1.5, a.p.z);
+const mid = (a, v) => v.set(a.p.x, a.p.y + 1.0, a.p.z);
+const flatD = (a, b) => Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z);
+// a seeker finds a hider by coming close with nothing solid in between
+function canTag(s, h) {
+  if (flatD(s, h) > 2.1 || Math.abs(s.p.y - h.p.y) > 2) return false;
+  const a = eye(s, new T.Vector3()), r1 = los(a, mid(h, new T.Vector3())), r2 = los(a, h.p.clone().setY(h.p.y + 1.55));
+  return !r1.blocked || !r2.blocked;
+}
+// can a robot seeker see this hider from where it stands? (bushes hide you unless it is very close)
+function botSees(s, h, range) {
+  const d = flatD(s, h); if (d > range) return false;
+  if (d > 1.6) { let ang = Math.atan2(-(h.p.x - s.p.x), -(h.p.z - s.p.z)) - s.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang)); if (Math.abs(ang) > 1.0) return false; }
+  const a = eye(s, new T.Vector3());
+  for (const hy of [1.0, 1.55]) { const r = los(a, h.p.clone().setY(h.p.y + hy)); if (!r.blocked && (r.soft === 0 || r.len < 2.6)) return true; }
+  return false;
+}
+function animActor(a, dt) {
+  const av = a.av, sp = a.local || a.bot ? Math.hypot(a.v.x, a.v.z) : a.mv;
+  a.walkT += dt * Math.min(9, sp * 2.4);
+  const sw = sp > .3 ? Math.sin(a.walkT) * .7 : 0;
+  av.legL.rotation.x = sw; av.legR.rotation.x = -sw;
+  av.armL.rotation.x = -sw * .8; av.armR.rotation.x = sw * .8; av.armL.rotation.z = av.armR.rotation.z = 0;
+  let bob = 0;
+  if (a.seeker && game.phase === 'hide') { av.armL.rotation.x = av.armR.rotation.x = -2.5; av.armL.rotation.z = -.35; av.armR.rotation.z = .35; } // eyes covered, counting
+  else if (a.st === 'found' || a.st === 'safe') { const t = performance.now() / 160 + a.id; bob = Math.max(0, Math.sin(t)) * .25; av.armL.rotation.x = av.armR.rotation.x = -2.9 + Math.sin(t) * .2; }
+  av.g.position.set(a.p.x, a.p.y + bob, a.p.z); av.g.rotation.y = a.yaw;
+}
+
+/* ---------------- saved progress: stars and stickers (only on this phone) ---------------- */
+const SAVE = 'sorokrobotkotak.save';
+let save = { stars: 0, got: [], tips: {}, rounds: 0 };
+try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && typeof s.stars === 'number') save = Object.assign(save, s); } catch (e) { }
+function writeSave() { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) { } }
+// stickers, 10 x 10 pixels each; a letter is a colour, '.' is empty
+const PAL = { y: '#ffd23e', o: '#ff8a2a', r: '#e8343a', p: '#ff8cc6', w: '#ffffff', k: '#22252c', b: '#3a86ff', l: '#9fd8ff', g: '#46b64a', n: '#9a6a3a', e: '#9aa4b2', v: '#9b5de5' };
+const STICKERS = [
+  { ms: 'BINTANG', en: 'STAR', need: 1, px: ['....yy....', '....yy....', '...yyyy...', 'yyyyyyyyyy', '.yyyyyyyy.', '..yyyyyy..', '..yyyyyy..', '.yyy..yyy.', '.yy....yy.', 'y........y'] },
+  { ms: 'KUCING', en: 'CAT', need: 3, px: ['o.......o.', 'oo.....oo.', 'ooooooooo.', 'okoooooko.', 'ooooppooo.', 'ooowwwooo.', '.ooooooo..', '.ooooooo.o', '.oo...oo.o', '.oo...ooo.'] },
+  { ms: 'IKAN', en: 'FISH', need: 5, px: ['..........', '...bbbb...', '.bbbbbbb.o', 'bkbbllbboo', 'bbbbllbbbo', 'bbbbbbbboo', '.bbbbbbb.o', '...bbbb...', '..........', '..........'] },
+  { ms: 'ARNAB', en: 'RABBIT', need: 8, px: ['.ww..ww...', '.wp..pw...', '.wp..pw...', '.ww..ww...', 'wwwwwwww..', 'wkwwwwkw..', 'wwwppwww..', '.wwwwww...', 'wwwwwwww..', 'ww....ww..'] },
+  { ms: 'BUNGA', en: 'FLOWER', need: 11, px: ['...pp.....', '..pppp....', '.ppyypp...', '.ppyypp...', '..pppp....', '...pp.....', '...g...gg.', '...g..gg..', '..ggggg...', '...g......'] },
+  { ms: 'ROKET', en: 'ROCKET', need: 14, px: ['....rr....', '...rwwr...', '...wwww...', '...wbbw...', '...wbbw...', '...wwww...', '..rwwwwr..', '.rrwwwwrr.', '....oy....', '...oyyo...'] },
+  { ms: 'AYAM', en: 'CHICKEN', need: 18, px: ['...rr.....', '..www.....', '..wkwy....', '..wwwyy...', '..www.....', '.wwwwwwww.', 'wwwwwwwww.', '.wwwwwww..', '...y..y...', '..yy.yy...'] },
+  { ms: 'KERETA', en: 'CAR', need: 22, px: ['..........', '...rrrr...', '..rbbbbr..', '.rrbbbbrr.', 'rrrrrrrrrr', 'rrrrrrrrrr', 'rkkrrrrkkr', '.kk....kk.', '..........', '..........'] },
+  { ms: 'ROBOT', en: 'ROBOT', need: 26, px: ['....r.....', '....e.....', '.eeeeeeee.', '.ebbeebbe.', '.eeeeeeee.', '.eooooooe.', '.eeeeeeee.', 'e.eeeeee.e', '..ee..ee..', '..ee..ee..'] },
+  { ms: 'BOLA', en: 'BALL', need: 30, px: ['...wwww...', '.wwkkwww..', 'wwwkkwwkw.', 'wkwwwwkkww', 'wkkwwwwwww', 'wwwwkkwwww', 'wwwwkkwwkw', '.wkwwwwkk.', '..wwwwww..', '..........'] },
+  { ms: 'MAHKOTA', en: 'CROWN', need: 35, px: ['..........', 'y...yy...y', 'yy.yyyy.yy', 'yyyyyyyyyy', 'yyryybyyry', 'yyyyyyyyyy', 'yyyyyyyyyy', '..........', '..........', '..........'] },
+  { ms: 'PIALA', en: 'TROPHY', need: 40, px: ['yyyyyyyyyy', 'yyyyyyyyyy', 'y.yyyyyy.y', 'y.yyyyyy.y', '.yyyyyyyy.', '..yyyyyy..', '....yy....', '....yy....', '..oooooo..', '..oooooo..'] },
+];
+function stickerCanvas(s) {
+  const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d');
+  s.px.forEach((row, r) => [...row].forEach((ch, q) => { if (PAL[ch]) { x.fillStyle = PAL[ch]; x.fillRect(1 + q, 1 + r, 1, 1); } }));
+  return c;
+}
+// add stars; returns any stickers that this unlocked
+function addStars(n) {
+  save.stars += n; save.rounds++;
+  const fresh = [];
+  STICKERS.forEach((s, i) => { if (save.stars >= s.need && !save.got.includes(i)) { save.got.push(i); fresh.push(i); } });
+  writeSave(); return fresh;
+}
+const placeOpen = i => save.stars >= PLACES[i].need;
+
+/* ---------------- the round ---------------- */
+// mode: 'seek' (you seek, robots hide), 'hide' (you hide, a robot seeks), 'pp' (friends on one phone), 'net' (friends on their own phones)
+const game = { mode: '', phase: '', t: 0, total: 0, hints: 0, hintT: 0, diff: 'easy', bots: [], seekerBot: null, endW: null, msgT: 0, foundAt: 0, result: null };
+let state = 'home', diff = 'easy';
+try { if (localStorage.getItem('sorokrobotkotak.diff') === 'normal') diff = 'normal'; } catch (e) { }
+const EASY = () => game.diff === 'easy';
+const hiders = () => acts.filter(a => !a.seeker);
+const hidingLeft = () => acts.filter(a => !a.seeker && a.st === 'hiding');
+function ringSpot(k, n, r = 2.6) { const ang = k / Math.max(1, n) * Math.PI * 2 + .4; return new T.Vector3(PX + .5 + Math.cos(ang) * r, G, PZ + .5 + Math.sin(ang) * r); }
+function placeAt(a, p, faceTo) { a.p.copy(p); a.v.set(0, 0, 0); if (faceTo) a.yaw = Math.atan2(-(faceTo.x - p.x), -(faceTo.z - p.z)); }
+// pick n hiding places far from the pole and from each other
+function pickSpots(n, minPole = 8) {
+  const pool = spots.filter(s => Math.hypot(s.x - PX - .5, s.z - PZ - .5) >= minPole);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  pool.sort((a, b) => (b.sc + Math.random() * 3) - (a.sc + Math.random() * 3));
+  const out = [];
+  for (const s of pool) { if (out.length >= n) break; if (out.every(o => Math.hypot(o.x - s.x, o.z - s.z) >= 5)) out.push(s); }
+  for (const s of pool) { if (out.length >= n) break; if (!out.includes(s)) out.push(s); }
+  return out;
+}
+const spotVec = s => new T.Vector3(s.x, s.y, s.z);
+
+function startRound(mode) {
+  game.mode = mode; game.diff = diff; game.hints = 3; game.hintT = 0; game.endW = null; game.result = null; game.giggleT = 3; game.moved = new Set();
+  clearActs(); loadPlace(placeI);
+  const myLook = loadLook();
+  if (mode === 'seek') {
+    me = makeActor(0, L('KAMU', 'YOU'), myLook, { local: true }); me.seeker = true; acts.push(me);
+    placeAt(me, ringSpot(0, 1, 3), new T.Vector3(PX + .5, G, PZ + .5));
+    const n = EASY() ? 3 : 5, sp = pickSpots(n);
+    sp.forEach((s, k) => { const b = makeActor(100 + k, BOTNAMES[k], botLook(k), { bot: true }); placeAt(b, spotVec(s)); b.yaw = Math.random() * 6.28; b.spot = s; acts.push(b); });
+    me.yaw += Math.PI; // facing the pole: eyes closed while counting
+    game.total = 150; setPhase('count', 5);
+  } else if (mode === 'hide') {
+    const sk = makeActor(99, L('ROBO PENCARI', 'SEEKER BOT'), SEEKLOOK, { bot: true }); sk.seeker = true; acts.push(sk); game.seekerBot = sk;
+    placeAt(sk, new T.Vector3(PX + .5, G, PZ + 1.6), new T.Vector3(PX + .5, G, PZ + .5));
+    me = makeActor(0, L('KAMU', 'YOU'), myLook, { local: true }); acts.push(me); placeAt(me, ringSpot(0, 3));
+    me.yaw = Math.atan2(-(me.p.x - PX - .5), -(me.p.z - PZ - .5));
+    const sp = pickSpots(2, 9);
+    sp.forEach((s, k) => { const b = makeActor(100 + k, BOTNAMES[k + 3], botLook(k + 3), { bot: true }); placeAt(b, ringSpot(k + 1, 3)); b.spot = s; b.path = pathTo(b.p, [Math.floor(s.x), s.y, Math.floor(s.z)]); b.pi = 0; acts.push(b); });
+    sk.visited = new Set(); sk.mode = 'count';
+    game.total = EASY() ? 70 : 100; setPhase('hide', EASY() ? 30 : 22);
+  }
+  camYaw = me.yaw; camPitch = -.25;
+  state = 'play'; show(null);
+}
+function setPhase(ph, t) {
+  game.phase = ph; game.t = t; game.lastSec = Math.ceil(t) + 1;
+  const cover = $('cover');
+  if (ph === 'count') {
+    cover.classList.remove('hide'); $('coverRow').textContent = '';
+    $('coverTop').textContent = L('Tutup mata dan kira!', 'Close your eyes and count!'); $('coverBot').textContent = L('Robot-robot sedang menyorok...', 'The robots are hiding...');
+  } else if (ph === 'hide' && me && me.seeker) {
+    cover.classList.remove('hide'); $('coverRow').textContent = '';
+    $('coverTop').textContent = L('Tutup mata dan kira!', 'Close your eyes and count!'); $('coverBot').textContent = L('Kawan-kawan sedang menyorok...', 'Your friends are hiding...');
+  } else cover.classList.add('hide');
+  if (ph === 'seek') {
+    sfx.go(); banner(L('SEDIA ATAU TIDAK,', 'READY OR NOT,') + '<br>' + L('AKU DATANG!', 'HERE I COME!'), '', 2200);
+    if (game.seekerBot) { game.seekerBot.mode = 'search'; game.seekerBot.yaw += Math.PI; }
+  }
+  if (ph === 'hide' && me && !me.seeker) banner(L('LARI DAN SOROK!', 'RUN AND HIDE!'), '', 1800);
+  updateButtons();
+}
+// a hider was found (by: the seeker)
+function foundHider(h, by) {
+  if (h.st !== 'hiding') return;
+  h.st = 'found'; h.foundT = game.total - game.t;
+  burst(mid(h, new T.Vector3()), CONFETTI, 40, 6, .16, 1.4); sfx.found();
+  if (h === me) banner(L('JUMPA!', 'FOUND!'), L('Robot jumpa kamu.', 'The robot found you.'), 2200);
+  else if (by === me) banner(L('JUMPA!', 'FOUND!'), h.name, 1500);
+  else toast(L(`${h.name} dijumpai!`, `${h.name} was found!`));
+  if (h.bot && game.mode !== 'net') { h.path = pathTo(h.p, groundCell(ringSpot(h.id, 8, 3.2))); h.pi = 0; }
+}
+function safeHider(h) {
+  if (h.st !== 'hiding') return;
+  h.st = 'safe'; burst(mid(h, new T.Vector3()), CONFETTI, 50, 7, .16, 1.5); sfx.safe();
+  if (h === me) banner(L('SELAMAT!', 'SAFE!'), L('Kamu sentuh tiang dulu!', 'You touched the pole first!'), 2400);
+  else toast(L(`${h.name} selamat di tiang!`, `${h.name} got to the pole: safe!`));
+}
+const nearPole = a => Math.hypot(a.p.x - PX - .5, a.p.z - PZ - .5) < 1.5;
+
+/* ----- robots ----- */
+// walk along the path; returns true when there
+function followPath(b, dt, speed) {
+  if (!b.path || b.pi >= b.path.length) { b.v.x = b.v.z = 0; return true; }
+  let c = b.path[b.pi], tx = c[0] + .5, tz = c[2] + .5;
+  while (Math.hypot(tx - b.p.x, tz - b.p.z) < .35 && b.pi < b.path.length - 1) { b.pi++; c = b.path[b.pi]; tx = c[0] + .5; tz = c[2] + .5; }
+  const dx = tx - b.p.x, dz = tz - b.p.z, d = Math.hypot(dx, dz);
+  if (d < .3 && b.pi >= b.path.length - 1) { b.pi = b.path.length; b.v.x = b.v.z = 0; return true; }
+  b.v.x = dx / d * speed; b.v.z = dz / d * speed;
+  if (c[1] > Math.floor(b.p.y + .01) && b.onGround) b.v.y = JUMP;
+  const want = Math.atan2(-dx, -dz); let dy = want - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.yaw += dy * Math.min(1, dt * 10);
+  // stuck? try again from here
+  b.stuck += dt;
+  if (b.stuck > 1.2) { if (b.p.distanceTo(b.lastP) < .3) { const goal = b.path[b.path.length - 1]; b.path = pathTo(b.p, goal); b.pi = 0; if (!b.path) { b.p.set(goal[0] + .5, goal[1], goal[2] + .5); return true; } } b.stuck = 0; b.lastP.copy(b.p); }
+  return false;
+}
+function moveBot(b, dt) { moveBody(b, dt, true); if (b.p.y < -5) { const [x, y, z] = groundCell(new T.Vector3(PX + 2.5, G, PZ + .5)); b.p.set(x + .5, y, z + .5); b.v.set(0, 0, 0); } }
+function botHiders(dt) {
+  for (const b of acts) {
+    if (!b.bot || b.seeker) continue;
+    if (b.st === 'hiding') {
+      if (game.phase === 'hide' || game.phase === 'count') { if (followPath(b, dt, 4.2) && b.spot) b.yaw += dt * .3; }
+      else if (game.phase === 'seek') {
+        followPath(b, dt, 4.5);
+        // a robot hider that hears you coming may giggle, and on NORMAL may sneak to another place once
+        if (game.mode === 'seek' && me && me.seeker) {
+          const d = flatD(me, b);
+          if (!EASY() && d < 4.5 && !game.moved.has(b.id) && Math.random() < dt * .8) {
+            game.moved.add(b.id); const s = spots.filter(s => Math.hypot(s.x - b.p.x, s.z - b.p.z) > 5 && Math.hypot(s.x - b.p.x, s.z - b.p.z) < 12 && Math.hypot(s.x - me.p.x, s.z - me.p.z) > 6)[0];
+            if (s) { b.path = pathTo(b.p, [Math.floor(s.x), s.y, Math.floor(s.z)]); b.pi = 0; b.spot = s; }
+          }
+        }
+      }
+    } else followPath(b, dt, 3.2);
+    moveBot(b, dt);
+  }
+}
+function seekerBrain(dt) {
+  const s = game.seekerBot; if (!s) return;
+  if (game.phase !== 'seek') { s.v.x = s.v.z = 0; moveBot(s, dt); return; }
+  const range = EASY() ? 8 : 11, speed = EASY() ? 2.9 : 3.6;
+  // look for hiders
+  for (const h of hidingLeft()) {
+    if (flatD(s, h) < 1.3 && Math.abs(s.p.y - h.p.y) < 1.5) { foundHider(h, s); s.mode = 'search'; s.tgt = null; s.path = null; continue; }
+    if ((s.tgt !== h) && botSees(s, h, range)) { s.tgt = h; s.mode = 'chase'; s.lost = 0; if (h === me) { sfx.seen(); toast(L('Alamak! Robot nampak kamu! Lari!', 'Uh oh! The robot sees you! Run!')); } }
+  }
+  if (s.mode === 'chase' && s.tgt) {
+    const h = s.tgt;
+    if (h.st !== 'hiding') { s.mode = 'search'; s.tgt = null; s.path = null; }
+    else {
+      const seen = botSees(s, h, range + 3);
+      if (seen) { s.lost = 0; s.last = h.p.clone(); } else s.lost += dt;
+      s.repath = (s.repath || 0) - dt;
+      if (s.repath <= 0) { s.repath = .4; s.path = pathTo(s.p, groundCell(s.last || h.p)); s.pi = 0; }
+      if (s.lost > 2.5) { s.mode = 'search'; s.tgt = null; s.path = null; }
+    }
+  }
+  if (s.mode === 'search') {
+    if (!s.path || s.pi >= s.path.length) {
+      // at a hiding place: check it, look around, then go to the next one
+      s.lookT = (s.lookT || 0) + dt; s.yaw += dt * 2.2;
+      if (s.goalSpot) for (const h of hidingLeft()) if (Math.hypot(h.p.x - s.goalSpot.x, h.p.z - s.goalSpot.z) < 2.3 && Math.abs(h.p.y - s.goalSpot.y) < 2 && flatD(s, h) < 3) { s.tgt = h; s.mode = 'chase'; s.lost = 0; }
+      if (s.lookT > .7) {
+        s.lookT = 0;
+        const left = spots.filter(p => !s.visited.has(p));
+        if (!left.length) s.visited.clear();
+        const near = (left.length ? left : spots).map(p => [p, Math.hypot(p.x - s.p.x, p.z - s.p.z)]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+        const pick = near[Math.floor(Math.random() * near.length)][0];
+        s.visited.add(pick); s.goalSpot = pick; s.path = pathTo(s.p, [Math.floor(pick.x), pick.y, Math.floor(pick.z)]); s.pi = 0;
+        if (!s.path) s.visited.add(pick);
+      }
+    }
+  }
+  followPath(s, dt, s.mode === 'chase' ? speed * 1.1 : speed);
+  moveBot(s, dt);
+}
+
+/* ----- the round's clock and rules ----- */
+function roundTick(dt) {
+  game.t -= dt;
+  const sec = Math.ceil(game.t);
+  if ((game.phase === 'count' || game.phase === 'hide') && sec !== game.lastSec && sec >= 0) { game.lastSec = sec; if (sec <= 10 || game.phase === 'count') sfx.beep(); }
+  if (game.phase === 'count' || (game.phase === 'hide' && me && me.seeker)) $('coverNum').textContent = Math.max(1, sec);
+  if (game.mode === 'net') return;
+  if (game.phase === 'count' && game.t <= 0) setPhase('seek', game.total);
+  else if (game.phase === 'hide' && game.t <= 0) setPhase('seek', game.total);
+  else if (game.phase === 'seek') {
+    if (me && me.seeker) {
+      for (const h of hidingLeft()) if (canTag(me, h)) foundHider(h, me);
+      if (game.mode === 'seek' && EASY()) {
+        game.giggleT -= dt;
+        if (game.giggleT <= 0) { game.giggleT = 6 + Math.random() * 3; const h = nearestHider(); if (h && flatD(me, h) < 9) sfx.giggle(1 - flatD(me, h) / 10); }
+      }
+    } else if (me && me.st === 'hiding' && nearPole(me) && game.total - game.t > 3) {
+      const s = acts.find(a => a.seeker); if (!s || flatD(s, me) > 2.2) safeHider(me);
+    }
+    for (const b of acts) if (b.bot && !b.seeker && b.st === 'hiding' && game.mode === 'hide' && nearPole(b)) safeHider(b);
+    const done = game.mode === 'hide' ? me.st !== 'hiding' : hidingLeft().length === 0;
+    if (game.endW == null && (done || game.t <= 0)) game.endW = done ? 1.8 : .2;
+    if (game.endW != null) { game.endW -= dt; if (game.endW <= 0) { game.endW = 1e9; endRound(game.t <= 0 && !done); } }
+  }
+}
+const nearestHider = () => { let best = null, bd = 1e9; for (const h of hidingLeft()) { const d = flatD(me, h); if (d < bd) { bd = d; best = h; } } return best; };
+function useHint() {
+  if (!(state === 'play' && game.phase === 'seek' && me && me.seeker && game.hints > 0 && hidingLeft().length)) return;
+  game.hints--; game.hintT = 4; sfx.hint();
+  const h = nearestHider(); if (h && (game.mode === 'seek' || h.bot)) sfx.giggle(.8);
+  updateButtons();
+}
+function endRound(timeUp) {
+  if (game.mode === 'pp') return ppEnd();
+  state = 'result'; show('result'); $('touch').classList.add('hide'); $('hud').classList.add('hide');
+  let stars = 0, title = '', txt = '';
+  if (game.mode === 'seek') {
+    const n = hiders().length, f = hiders().filter(h => h.st === 'found').length;
+    stars = f === n ? (game.t / game.total >= .4 ? 3 : 2) : f > 0 ? 1 : 0;
+    title = f === n ? L('HEBAT! SEMUA JUMPA!', 'GREAT! FOUND THEM ALL!') : L('MASA TAMAT!', 'TIME IS UP!');
+    txt = L(`Kamu jumpa ${f} daripada ${n} robot.`, `You found ${f} of ${n} robots.`) + (f === n ? ' ' + L(`Masa tinggal: ${fmt(game.t)}`, `Time left: ${fmt(game.t)}`) : '');
+  } else {
+    const t = me.foundT || 0;
+    if (me.st === 'safe') { stars = 3; title = L('SELAMAT!', 'SAFE!'); txt = L('Kamu sampai ke tiang sebelum robot jumpa kamu.', 'You reached the pole before the robot found you.'); }
+    else if (me.st === 'hiding') { stars = 3; title = L('TAK JUMPA!', 'NOT FOUND!'); txt = L('Robot tak jumpa kamu. Pandai menyorok!', 'The robot could not find you. Super hider!'); }
+    else { stars = t >= game.total * .6 ? 2 : 1; title = L('JUMPA!', 'FOUND!'); txt = L(`Kamu menyorok selama ${fmt(t)}. Cuba tempat lain pula!`, `You stayed hidden for ${fmt(t)}. Try another place next time!`); }
+  }
+  showResult(title, stars, txt);
+}
+function showResult(title, stars, txt) {
+  $('resTitle').innerHTML = title; $('resTxt').textContent = txt;
+  const fresh = stars ? addStars(stars) : [];
+  const is = $('resStars').querySelectorAll('i');
+  is.forEach((el, i) => { el.classList.remove('on'); el.style.animationDelay = (.25 + i * .35) + 's'; if (i < stars) { void el.offsetWidth; el.classList.add('on'); setTimeout(sfx.star, 250 + i * 350); } });
+  const nw = $('resNew'); nw.textContent = '';
+  if (stars) { const p = document.createElement('p'); p.className = 'sub sh'; p.textContent = L(`+${stars} bintang (jumlah ${save.stars})`, `+${stars} stars (total ${save.stars})`); nw.appendChild(p); }
+  if (!stars) { const p = document.createElement('p'); p.className = 'sub sh'; p.textContent = L('Cuba lagi! Kamu pasti boleh.', 'Try again! You can do it.'); nw.appendChild(p); sfx.sad(); }
+  for (const i of fresh) {
+    const d = document.createElement('div'); d.appendChild(stickerCanvas(STICKERS[i]));
+    const p = document.createElement('p'); p.className = 'sub sh'; p.innerHTML = L('Pelekat baru: ', 'New sticker: ') + '<span class="stars">' + L(STICKERS[i].ms, STICKERS[i].en) + '!</span>'; d.appendChild(p); nw.appendChild(d);
+    setTimeout(sfx.sticker, 1500);
+  }
+  const opened = PLACES.map((m, i) => i).filter(i => PLACES[i].need > save.stars - stars && PLACES[i].need <= save.stars);
+  for (const i of opened) { const p = document.createElement('p'); p.className = 'sub sh'; p.innerHTML = L('Tempat baru dibuka: ', 'New place opened: ') + '<span class="stars">' + placeName(PLACES[i]) + '</span>'; nw.appendChild(p); }
+  focusFirst('result');
+}
+const fmt = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+
+/* ---------------- friends on one phone: take turns ---------------- */
+const pp = { n: 2, names: [], looks: [], pts: [], round: 0, seeker: 0, order: [], cur: 0, spots: {} };
+const ppDefName = i => L('PEMAIN ', 'PLAYER ') + (i + 1);
+function ppLook(i) { if (i === 0) return loadLook(); const l = botLook(i + 20); l[0] = [8, 9, 1, 3, 4, 5][i % 6]; return l; }
+function ppSetup() {
+  state = 'pp'; show('pp'); $('ppN').textContent = pp.n;
+  const list = $('ppList'), old = [...list.querySelectorAll('input')].map(i => i.value); list.textContent = '';
+  for (let i = 0; i < pp.n; i++) {
+    const d = document.createElement('div'), sw = document.createElement('span'), inp = document.createElement('input');
+    sw.className = 'dot'; sw.style.background = hex(lookCol(cleanLook(ppLook(i)), 0));
+    inp.className = 'nm'; inp.maxLength = 10; inp.value = old[i] || pp.names[i] || ppDefName(i); inp.setAttribute('aria-label', ppDefName(i)); inp.spellcheck = false;
+    d.append(sw, inp); list.appendChild(d);
+  }
+  focusFirst('pp');
+}
+function ppStart() {
+  if (!placeOpen(placeI)) return lockedToast();
+  pp.names = [...$('ppList').querySelectorAll('input')].map((el, i) => cleanName(el.value) || ppDefName(i));
+  pp.looks = pp.names.map((n, i) => ppLook(i)); pp.pts = pp.names.map(() => 0); pp.round = 0;
+  ppRound();
+}
+function ppRound() {
+  game.mode = 'pp'; game.diff = diff; game.endW = null;
+  pp.seeker = pp.round % pp.n; pp.order = [...Array(pp.n).keys()].filter(i => i !== pp.seeker); pp.cur = 0; pp.spots = {};
+  clearActs(); loadPlace(placeI); ppHand();
+}
+// "give the phone to ..."
+function ppHand() {
+  state = 'cover'; show(null); $('hud').classList.add('hide'); $('touch').classList.add('hide');
+  const c = $('cover'); c.classList.remove('hide');
+  const hiding = pp.cur < pp.order.length, who = hiding ? pp.order[pp.cur] : pp.seeker;
+  $('coverTop').textContent = L('Beri telefon kepada', 'Give the phone to');
+  const num = $('coverNum'); num.textContent = pp.names[who]; num.style.fontSize = 'clamp(30px,min(8vw,12vh),90px)';
+  $('coverBot').textContent = hiding ? L(`${pp.names[who]} pergi sorok. ${pp.names[pp.seeker]}, tutup mata ya!`, `${pp.names[who]} goes to hide. ${pp.names[pp.seeker]}, close your eyes!`)
+    : L(`${pp.names[who]} jadi PENCARI. Cari semua kawan!`, `${pp.names[who]} is the SEEKER. Find all your friends!`);
+  const row = $('coverRow'); row.textContent = '';
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = L('SAYA SEDIA!', "I'M READY!");
+  b.addEventListener('click', () => { sfx.click(); hiding ? ppBeginHide(who) : ppBeginSeek(); });
+  row.appendChild(b); setTimeout(() => b.focus(), 30);
+}
+function ppBeginHide(i) {
+  $('coverNum').style.fontSize = ''; clearActs();
+  me = makeActor(i, pp.names[i], pp.looks[i], { local: true }); acts.push(me); placeAt(me, ringSpot(pp.cur, Math.max(1, pp.order.length)));
+  me.yaw = Math.atan2(-(me.p.x - PX - .5), -(me.p.z - PZ - .5)); camYaw = me.yaw; camPitch = -.25;
+  state = 'play'; show(null); setPhase('pphide', 30); banner(L('LARI DAN SOROK!', 'RUN AND HIDE!'), L('Kemudian tekan SOROK SINI!', 'Then press HIDE HERE!'), 2000);
+}
+function ppHereNow() {
+  if (!(game.mode === 'pp' && game.phase === 'pphide' && me)) return;
+  pp.spots[me.id] = { p: me.p.clone(), yaw: me.yaw }; sfx.found(); burst(mid(me, new T.Vector3()), CONFETTI, 24, 5, .14, 1.1);
+  game.phase = ''; pp.cur++; setTimeout(ppHand, 500);
+}
+function ppBeginSeek() {
+  $('coverNum').style.fontSize = ''; clearActs();
+  for (const i of pp.order) { const a = makeActor(i, pp.names[i], pp.looks[i]); const s = pp.spots[i]; placeAt(a, s ? s.p : ringSpot(i, pp.n, 9)); a.yaw = s ? s.yaw : 0; acts.push(a); }
+  me = makeActor(pp.seeker, pp.names[pp.seeker], pp.looks[pp.seeker], { local: true }); me.seeker = true; acts.push(me);
+  placeAt(me, ringSpot(0, 1, 3), new T.Vector3(PX + .5, G, PZ + .5)); me.yaw += Math.PI; camYaw = me.yaw; camPitch = -.25;
+  game.hints = 3; game.hintT = 0; game.total = EASY() ? 150 : 120; game.endW = null;
+  state = 'play'; show(null); setPhase('count', 3);
+  $('coverTop').textContent = L('Kira sampai 3...', 'Count to 3...'); $('coverBot').textContent = pp.names[pp.seeker] + ', ' + L('kamu PENCARI!', 'you are the SEEKER!');
+}
+function ppEnd() {
+  const found = hiders().filter(h => h.st === 'found');
+  pp.pts[pp.seeker] += found.length;
+  for (const h of hiders()) if (h.st !== 'found') pp.pts[h.id] += 2;
+  const fresh = addStars(1);
+  state = 'score'; show('score');
+  $('scTitle').textContent = L(`PUSINGAN ${pp.round + 1} TAMAT`, `ROUND ${pp.round + 1} DONE`);
+  const left = hiders().filter(h => h.st !== 'found').map(h => h.name);
+  $('scTxt').textContent = L(`${pp.names[pp.seeker]} jumpa ${found.length} kawan.`, `${pp.names[pp.seeker]} found ${found.length} friends.`) + (left.length ? ' ' + L(`Tak jumpa: ${left.join(', ')} (+2 mata).`, `Not found: ${left.join(', ')} (+2 points).`) : '');
+  scoreTable(pp.names.map((n, i) => [n, pp.pts[i], i === (pp.round + 1) % pp.n]));
+  $('scNext').classList.remove('hide'); $('scEnd').classList.remove('hide');
+  $('scNote').textContent = L(`Pencari seterusnya: ${pp.names[(pp.round + 1) % pp.n]}. +1 bintang!`, `Next seeker: ${pp.names[(pp.round + 1) % pp.n]}. +1 star!`) + (fresh.length ? ' ' + L('Pelekat baru: ', 'New sticker: ') + fresh.map(i => L(STICKERS[i].ms, STICKERS[i].en)).join(', ') + '!' : '');
+  if (fresh.length) sfx.sticker(); else sfx.safe();
+  focusFirst('score');
+}
+function scoreTable(rows) {
+  const t = $('scTable'); t.textContent = '';
+  const top = Math.max(...rows.map(r => r[1]));
+  for (const [n, p, next] of [...rows].sort((a, b) => b[1] - a[1])) {
+    const tr_ = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
+    a.textContent = (p === top && p > 0 ? '\u2605 ' : '') + n + (next ? L('  (pencari seterusnya)', '  (next seeker)') : ''); b.textContent = p + L(' mata', ' points');
+    tr_.append(a, b); t.appendChild(tr_);
+  }
+}
+function scoreNext() {
+  sfx.click();
+  if (game.mode === 'pp') { pp.round++; ppRound(); }
+  else if (net.role === 'host') netNextRound();
+}
+function scoreEnd() {
+  sfx.click();
+  if (game.mode === 'pp') {
+    const top = Math.max(...pp.pts), win = pp.names.filter((n, i) => pp.pts[i] === top);
+    clearActs(); game.mode = ''; goHome(); toast(L(`Tahniah ${win.join(' dan ')}! Paling banyak mata.`, `Well done ${win.join(' and ')}! Most points.`));
+  } else if (net.role === 'host') netBackToLobby();
+}
+
+/* ---------------- controls: touch, keyboard, mouse, controller ---------------- */
+let camYaw = 0, camPitch = -.25, touchMode = false, lookDX = 0, lookDY = 0, lastTouch = 0;
+const keys = {};
+const tin = { mx: 0, mz: 0, jump: false };
+const roles = new Map(), tl = $('touch'), stick = $('stick'), knob = $('knob');
+function setTouch(on) { touchMode = on; document.body.classList.toggle('touch', on); updateButtons(); }
+function resetStick() { stick.style.left = stick.style.top = stick.style.bottom = ''; knob.style.transform = ''; }
+tl.addEventListener('pointerdown', e => {
+  e.preventDefault(); lastTouch = performance.now(); wakeAudio();
+  const btn = e.target.closest('.tb');
+  if (btn) {
+    if (btn.id === 'tPause') { pause(); return; }
+    if (btn.id === 'tHint') { useHint(); return; }
+    if (btn.id === 'tHere') { ppHereNow(); return; }
+    roles.set(e.pointerId, { role: btn.id }); btn.classList.add('on'); if (btn.id === 'tJump') tin.jump = true;
+    try { btn.setPointerCapture(e.pointerId); } catch (er) { } return;
+  }
+  if (e.clientX < innerWidth * .45 && ![...roles.values()].some(v => v.role === 'move')) {
+    roles.set(e.pointerId, { role: 'move', ox: e.clientX, oy: e.clientY });
+    stick.style.left = (e.clientX - 70) + 'px'; stick.style.top = (e.clientY - 70) + 'px'; stick.style.bottom = 'auto';
+  } else roles.set(e.pointerId, { role: 'look', x: e.clientX, y: e.clientY });
+  try { tl.setPointerCapture(e.pointerId); } catch (er) { }
+});
+tl.addEventListener('pointermove', e => {
+  const r = roles.get(e.pointerId); if (!r) return; e.preventDefault();
+  if (r.role === 'move') {
+    let dx = e.clientX - r.ox, dy = e.clientY - r.oy; const len = Math.hypot(dx, dy), M = 58;
+    if (len > M) { dx *= M / len; dy *= M / len; }
+    tin.mx = dx / M; tin.mz = dy / M; knob.style.transform = `translate(${dx}px,${dy}px)`;
+  } else if (r.role === 'look') { lookDX += e.clientX - r.x; lookDY += e.clientY - r.y; r.x = e.clientX; r.y = e.clientY; }
+});
+function endPtr(e) {
+  const r = roles.get(e.pointerId); if (!r) return; roles.delete(e.pointerId);
+  if (r.role === 'move') { tin.mx = tin.mz = 0; resetStick(); }
+  if (r.role === 'tJump') { tin.jump = false; $('tJump').classList.remove('on'); }
+}
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) tl.addEventListener(n, endPtr);
+tl.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { lastTouch = performance.now(); if (!touchMode) setTouch(true); } }, true);
+function releaseTouch() { roles.clear(); tin.mx = tin.mz = 0; tin.jump = false; lookDX = lookDY = 0; resetStick(); $('tJump').classList.remove('on'); }
+// mouse: hold a button and drag to look around
+let drag = null;
+canvas.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && state === 'play') { drag = { x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (er) { } } });
+canvas.addEventListener('pointermove', e => { if (!drag) return; lookDX += e.clientX - drag.x; lookDY += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; });
+addEventListener('keydown', e => {
+  wakeAudio();
+  if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Enter') { if (e.target.id === 'mpCode') joinTyped(); e.target.blur(); } return; }
+  const k = e.code || e.key; keys[k] = true;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault();
+  if (e.repeat) return;
+  if (state === 'play') {
+    if (k === 'Escape' || k === 'KeyP') pause();
+    if (k === 'KeyH') useHint();
+    if (k === 'Enter' || k === 'KeyF') ppHereNow();
+  } else if (state === 'pause' && (k === 'Escape' || k === 'KeyP')) resume();
+  else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) navFocus(k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 1);
+  else if (k === 'Escape') backAction();
+});
+addEventListener('keyup', e => { keys[e.code || e.key] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'play' && game.mode !== 'net') pause(); });
+// move keyboard / controller focus between the buttons on the screen
+function visibleButtons() { const ov = [...document.querySelectorAll('.ov:not(.hide), #cover:not(.hide)')].pop(); return ov ? [...ov.querySelectorAll('button, input')].filter(b => !b.disabled && b.offsetParent !== null) : []; }
+function navFocus(d) { const bs = visibleButtons(); if (!bs.length) return; const i = bs.indexOf(document.activeElement); bs[(i + d + bs.length) % bs.length].focus(); }
+function focusFirst(id) { setTimeout(() => { if (touchMode) return; const b = [...$(id).querySelectorAll('button')].find(b => !b.disabled && b.offsetParent !== null); if (b) b.focus(); }, 40); }
+const pad = { mx: 0, mz: 0, lx: 0, ly: 0, jump: false, prev: [] };
+const dz = v => Math.abs(v) < .2 ? 0 : (v - Math.sign(v) * .2) / .8;
+function pollPad() {
+  let gp = null; try { gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(g => g && g.connected); } catch (e) { }
+  if (!gp) { pad.mx = pad.mz = pad.lx = pad.ly = 0; pad.jump = false; return; }
+  const ax = i => dz(gp.axes[i] || 0), bt = i => !!(gp.buttons[i] && gp.buttons[i].pressed), edge = i => bt(i) && !pad.prev[i];
+  pad.mx = ax(0); pad.mz = ax(1); pad.lx = ax(2); pad.ly = ax(3); pad.jump = bt(0);
+  if (bt(14)) pad.mx = -1; if (bt(15)) pad.mx = 1; if (bt(12)) pad.mz = -1; if (bt(13)) pad.mz = 1;
+  if (state === 'play') { if (edge(9)) pause(); if (edge(2)) useHint(); if (edge(3)) ppHereNow(); }
+  else {
+    if (edge(12) || edge(14)) navFocus(-1); if (edge(13) || edge(15)) navFocus(1);
+    if (edge(0)) { const a = document.activeElement; if (a && a.tagName === 'BUTTON') a.click(); else navFocus(1); }
+    if (edge(1)) backAction(); if (edge(9) && state === 'pause') resume();
+  }
+  pad.prev = gp.buttons.map(b => b.pressed);
+}
+
+/* ---------------- moving you and the camera ---------------- */
+const SPEED = 4.4;
+function frozen() { return !me || (me.seeker && (game.phase === 'hide' || game.phase === 'count')) || game.phase === 'end' || (game.mode !== 'net' && game.endW != null && me.st !== 'hiding' && !me.seeker); }
+function localUpdate(dt) {
+  const a = me;
+  let mx = tin.mx + pad.mx, mz = tin.mz + pad.mz, turn = 0;
+  if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1; if (keys.KeyA) mx -= 1; if (keys.KeyD) mx += 1;
+  if (keys.ArrowLeft || keys.KeyQ) turn += 1; if (keys.ArrowRight || keys.KeyE) turn -= 1;
+  camYaw += turn * 2.4 * dt - lookDX * .0065 - pad.lx * 2.8 * dt;
+  camPitch = Math.max(-1.1, Math.min(.45, camPitch - lookDY * .005 - pad.ly * 1.8 * dt));
+  lookDX = lookDY = 0;
+  if (frozen()) { a.v.x = a.v.z = 0; moveBody(a, dt, false); return; }
+  const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
+  const s = Math.sin(camYaw), c = Math.cos(camYaw);
+  const vx = (c * mx + -s * -mz), vz = (-s * mx + -c * -mz);
+  a.v.x = vx * SPEED; a.v.z = vz * SPEED;
+  if ((tin.jump || pad.jump || keys.Space) && a.onGround) { a.v.y = JUMP; sfx.jump(); }
+  moveBody(a, dt, true);
+  if (Math.hypot(vx, vz) > .1) { const want = Math.atan2(-vx, -vz); let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * Math.min(1, dt * 12); }
+  if (a.p.y < -5) { placeAt(a, ringSpot(0, 1, 2.5)); }
+}
+function placeCam() {
+  const a = me, head = new T.Vector3(a.p.x, a.p.y + 1.45, a.p.z);
+  const dir = new T.Vector3(-Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), -Math.cos(camYaw) * Math.cos(camPitch));
+  const back = dir.clone().negate(); let dist = camHit(head, back, 3.8);
+  if (dist < 1.6) { dist = 0; head.y += .1; } // no room behind you: look from your own eyes
+  camera.position.copy(head).addScaledVector(back, dist); camera.rotation.set(camPitch, camYaw, 0);
+  a.av.g.visible = dist > 0;
+}
+let menuT = 0;
+function menuCamera(dt) {
+  menuT += dt * .1; const r = 25;
+  camera.position.set(PX + Math.cos(menuT) * r, 20, PZ + Math.sin(menuT) * r); camera.lookAt(PX, 5, PZ);
+}
+
+/* ---------------- screen messages ---------------- */
+let bannerTO = 0, toastTO = 0;
+function banner(html, small = '', ms = 2000) { const b = $('banner'); b.innerHTML = html + (small ? `<small>${small}</small>` : ''); b.classList.add('on'); clearTimeout(bannerTO); bannerTO = setTimeout(() => b.classList.remove('on'), ms); }
+function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastTO); toastTO = setTimeout(() => t.classList.remove('on'), 2800); }
+function updateButtons() {
+  const play = state === 'play';
+  $('hud').classList.toggle('hide', !play && state !== 'pause');
+  tl.classList.toggle('hide', !(play && touchMode));
+  const seeking = play && me && me.seeker && game.phase === 'seek';
+  $('tHint').classList.toggle('hide', !seeking);
+  $('hintTxt').textContent = L('PETUNJUK ', 'HINT ') + game.hints; $('tHint').disabled = game.hints <= 0;
+  $('tHere').classList.toggle('hide', !(play && game.phase === 'pphide'));
+  $('keys').innerHTML = L('W A S D jalan · tetikus / Q E pusing · Space lompat', 'W A S D walk · mouse / Q E turn · Space jump') + (seeking ? '<br>' + L('H petunjuk', 'H hint') : '') + (game.phase === 'pphide' ? '<br>' + L('Enter SOROK SINI', 'Enter HIDE HERE') : '') + '<br>' + L('Esc berhenti', 'Esc pause');
+}
+let hudKey = '';
+function hud(dt) {
+  if (!me) return;
+  const ph = game.phase, seekerA = acts.find(a => a.seeker);
+  let timer = '', count = '', role = '';
+  if (ph === 'seek' || ph === 'hide' || ph === 'pphide') timer = fmt(game.t);
+  $('timer').classList.toggle('low', ph !== 'end' && game.t <= 10);
+  if (me.seeker) {
+    const n = hiders().length, f = hiders().filter(h => h.st !== 'hiding').length;
+    count = L('JUMPA ', 'FOUND ') + f + '/' + n;
+    role = ph === 'seek' ? L('Kamu PENCARI. Pergi dekat kawan yang menyorok untuk JUMPA!', 'You are the SEEKER. Get close to a hider to FIND them!') : L('Tutup mata...', 'Eyes closed...');
+  } else if (ph === 'pphide') { count = me.name; role = L('Cari tempat sorok, kemudian tekan SOROK SINI!', 'Find a hiding place, then press HIDE HERE!'); }
+  else {
+    const chased = seekerA && seekerA.tgt === me && seekerA.mode === 'chase';
+    count = me.st === 'found' ? L('DIJUMPAI', 'FOUND') : me.st === 'safe' ? L('SELAMAT', 'SAFE') : chased ? L('LARI!', 'RUN!') : L('SOROK!', 'HIDE!');
+    role = ph === 'hide' ? L('Cari tempat sorok! Dalam semak susah nampak.', 'Find a hiding place! Bushes are hard to see into.')
+      : me.st === 'hiding' ? L('Diam-diam... atau lari ke tiang merah untuk SELAMAT!', 'Stay still... or run to the red pole to be SAFE!') : L('Tengok pencari cari kawan-kawan lain.', 'Watch the seeker look for the others.');
+    if (ph === 'hide') timer = fmt(game.t);
+  }
+  const k = timer + '|' + count + '|' + role;
+  if (k !== hudKey) { hudKey = k; $('timer').textContent = timer || '-'; $('count').textContent = count; $('role').textContent = role; }
+  // warm / cold meter and the hint arrow, for the seeker
+  const near = me.seeker && ph === 'seek' ? nearestHider() : null;
+  game.hintT = Math.max(0, game.hintT - dt);
+  const heat = near && (EASY() || game.hintT > 0);
+  $('heat').classList.toggle('hide', !heat);
+  if (heat) {
+    const d = flatD(me, near), v = Math.max(0, Math.min(1, 1 - (d - 1.5) / 20));
+    $('heatI').style.left = (v * 100) + '%'; $('heatTxt').textContent = v > .8 ? L('PANAS!', 'HOT!') : v > .55 ? L('SUAM', 'WARM') : L('SEJUK', 'COLD');
+  }
+  const arr = $('arrow');
+  arr.classList.toggle('on', !!(near && game.hintT > 0));
+  if (near && game.hintT > 0) { const want = Math.atan2(-(near.p.x - me.p.x), -(near.p.z - me.p.z)); let rel = want - camYaw; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); arr.firstChild.style.transform = `rotate(${-rel}rad)`; }
+}
+// who has a name tag: the seeker always, hiders once found (never a hidden hider while you seek)
+function tags() {
+  for (const a of acts) if (a.av.tag) a.av.tag.visible = a !== me && (a.seeker || a.st !== 'hiding' || (me && !me.seeker && game.mode !== 'pp'));
+}
+
+/* ---------------- screens ---------------- */
+const OVS = ['home', 'howto', 'pause', 'result', 'stickers', 'friends', 'pp', 'score', 'mp'];
+function show(id) {
+  for (const o of OVS) $(o).classList.toggle('hide', o !== id);
+  if (id) $('cover').classList.add('hide');
+  if (id !== null) releaseTouch();
+  updateButtons();
+}
+function goHome() { state = 'home'; show('home'); renderHome(); focusFirst('home'); }
+function renderHome() {
+  $('starCount').textContent = '\u2605 ' + save.stars;
+  const open = placeOpen(placeI);
+  $('mName').textContent = (open ? '' : '\uD83D\uDD12 ') + placeName(PLACE) + (open ? '' : ` (${PLACE.need}\u2605)`);
+  $('dEasy').setAttribute('aria-pressed', diff === 'easy'); $('dNorm').setAttribute('aria-pressed', diff === 'normal');
+  $('homeNote').textContent = open ? L('Tiada iklan, tiada sembang, tiada pembelian. Bintang dan pelekat disimpan di telefon ini sahaja.', 'No ads, no chat, no purchases. Stars and stickers are saved on this phone only.')
+    : L(`Kumpul ${PLACE.need} bintang untuk buka ${placeName(PLACE)}. Kamu ada ${save.stars}.`, `Collect ${PLACE.need} stars to open ${placeName(PLACE)}. You have ${save.stars}.`);
+}
+function lockedToast() { toast(L(`Kumpul ${PLACE.need} bintang untuk buka tempat ini. Kamu ada ${save.stars}.`, `Collect ${PLACE.need} stars to open this place. You have ${save.stars}.`)); sfx.sad(); }
+function setPlace(d) { placeI = (placeI + d + PLACES.length) % PLACES.length; loadPlace(placeI); try { localStorage.setItem('sorokrobotkotak.place', PLACE.id); } catch (e) { } renderHome(); sfx.click(); }
+function setDiff(d) { diff = d; try { localStorage.setItem('sorokrobotkotak.diff', d); } catch (e) { } renderHome(); sfx.click(); }
+const TIPS = {
+  seek: () => [['\uD83D\uDE48', L('Tutup mata dan kira sampai 5.', 'Close your eyes and count to 5.')], ['\uD83D\uDD0D', L('Jalan dan cari robot yang menyorok.', 'Walk around and look for hiding robots.')], ['\uD83E\uDD1D', L('Pergi dekat robot = JUMPA!', 'Get close to a robot = FOUND!')], [EASY() ? '\uD83D\uDD25' : '?', EASY() ? L('PANAS = dekat. SEJUK = jauh.', 'HOT = close. COLD = far.') : L('Tekan PETUNJUK kalau buntu.', 'Press HINT if you are stuck.')]],
+  hide: () => [['\uD83C\uDFC3', L('Lari dan cari tempat sorok.', 'Run and find a hiding place.')], ['\uD83C\uDF33', L('Masuk dalam semak: susah nampak!', 'Go inside a bush: hard to see!')], ['\uD83D\uDC40', L('Jangan biar robot nampak kamu.', "Don't let the robot see you.")], ['\uD83D\uDEA9', L('Sentuh tiang merah = SELAMAT!', 'Touch the red pole = SAFE!')]],
+};
+let pendingMode = '';
+function chooseMode(m) {
+  sfx.click(); wakeAudio();
+  if (!placeOpen(placeI)) return lockedToast();
+  if ((save.tips[m] || 0) >= 2) return startRound(m);
+  pendingMode = m; state = 'howto'; show('howto');
+  $('howTitle').textContent = m === 'seek' ? L('AKU CARI', 'I SEEK') : L('AKU SOROK', 'I HIDE');
+  const box = $('howTips'); box.textContent = '';
+  for (const [ic, t] of TIPS[m]()) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = ic; d.append(b, t); box.appendChild(d); }
+  focusFirst('howto');
+}
+function howGo() { save.tips[pendingMode] = (save.tips[pendingMode] || 0) + 1; writeSave(); startRound(pendingMode); }
+let lastMode = 'seek';
+function pause() { if (state !== 'play') return; state = 'pause'; show('pause'); $('pauseTxt').textContent = game.mode === 'net' ? L('Permainan masih berjalan untuk kawan-kawan.', 'The game keeps going for your friends.') : ''; focusFirst('pause'); }
+function resume() { if (state !== 'pause') return; state = 'play'; show(null); }
+function quitGame() { sfx.click(); if (game.mode === 'net') { leaveMp(); return; } clearActs(); game.mode = ''; game.phase = ''; goHome(); loadPlace(placeI); }
+function renderAlbum() {
+  state = 'stickers'; show('stickers');
+  const got = save.got.length, next = STICKERS.find((s, i) => !save.got.includes(i));
+  $('stTxt').textContent = L(`Kamu ada ${save.stars} bintang dan ${got} pelekat.`, `You have ${save.stars} stars and ${got} stickers.`) + (next ? ' ' + L(`Pelekat seterusnya pada ${next.need} bintang.`, `Next sticker at ${next.need} stars.`) : '');
+  const al = $('album'); al.textContent = '';
+  STICKERS.forEach((s, i) => {
+    const d = document.createElement('div'), has = save.got.includes(i); if (!has) d.className = 'lock';
+    d.appendChild(stickerCanvas(s)); d.append(has ? L(s.ms, s.en) : `${s.need}\u2605`); al.appendChild(d);
+  });
+  focusFirst('stickers');
+}
+function backAction() {
+  if (state === 'pause') resume();
+  else if (state === 'mp') mpBack();
+  else if (state === 'pp' || state === 'stickers' || state === 'howto') { sfx.click(); state === 'pp' ? (state = 'friends', show('friends'), focusFirst('friends')) : goHome(); }
+  else if (state === 'friends' || state === 'result') goHome();
+  else if (state === 'score') { if (game.mode === 'pp') scoreEnd(); }
+  else if (state === 'cover' && game.mode === 'pp') { clearActs(); game.mode = ''; goHome(); }
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-ms]')) el.innerHTML = LANG === 'en' ? el.dataset.en : el.dataset.ms;
+  $('lgMs').setAttribute('aria-pressed', LANG === 'ms'); $('lgEn').setAttribute('aria-pressed', LANG === 'en');
+  renderHome(); updateButtons(); hudKey = '';
+}
+function setLang(l) { if (l === LANG) return; LANG = l; try { localStorage.setItem('perangrobotkotak.lang', l); } catch (e) { } applyLang(); sfx.click(); }
+const on = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); wakeAudio(); f(e); });
+on('bSeek', () => { lastMode = 'seek'; chooseMode('seek'); });
+on('bHide', () => { lastMode = 'hide'; chooseMode('hide'); });
+on('bFriends', () => { sfx.click(); state = 'friends'; show('friends'); focusFirst('friends'); });
+on('mPrev', () => setPlace(-1)); on('mNext', () => setPlace(1));
+on('dEasy', () => setDiff('easy')); on('dNorm', () => setDiff('normal'));
+on('bStickers', () => { sfx.click(); renderAlbum(); });
+on('bLook', () => { location.href = 'index.html#look-sorok'; });
+on('lgMs', () => setLang('ms')); on('lgEn', () => setLang('en'));
+on('bFs', () => { const d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => { }); } catch (e) { } });
+on('bBattle', () => { location.href = 'index.html'; });
+on('howGo', () => howGo()); on('howBack', () => { sfx.click(); goHome(); });
+on('resume', () => resume()); on('quit', () => quitGame());
+on('resAgain', () => chooseMode(lastMode)); on('resMenu', () => { sfx.click(); clearActs(); game.mode = ''; goHome(); loadPlace(placeI); });
+on('stBack', () => { sfx.click(); goHome(); });
+on('fOne', () => { sfx.click(); ppSetup(); }); on('fMany', () => { sfx.click(); openMp(); }); on('fBack', () => { sfx.click(); goHome(); });
+on('ppMinus', () => { pp.n = Math.max(2, pp.n - 1); ppSetup(); sfx.click(); }); on('ppPlus', () => { pp.n = Math.min(6, pp.n + 1); ppSetup(); sfx.click(); });
+on('ppGo', () => { sfx.click(); ppStart(); }); on('ppBack', () => { sfx.click(); state = 'friends'; show('friends'); focusFirst('friends'); });
+on('scNext', () => scoreNext()); on('scEnd', () => scoreEnd());
+
+/* ---------------- friends on their own phones ---------------- */
+// Same two ways as Perang Robot Kotak: the app's Wi-Fi helper (LanNet) and 4-letter game codes (PeerJS), in one game.
+// The host runs the round: the clock, the robot hiders and who is found. Every phone moves its own player.
+const LAN = window.__soLan || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LanNet) || null;
+const RTC = makeRtc();
+function makeRtc() {
+  const P = window.Peer;
+  if (typeof P !== 'function' || !(window.RTCPeerConnection || window.webkitRTCPeerConnection)) return null;
+  const L = {}, emit = (n, d) => (L[n] || []).forEach(f => { try { f(d); } catch (e) { } });
+  const PRE = 'sorokrobotkotak-', ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CHUNK = 16000;
+  let peer = null, hostConn = null, next = 1000, code = '';
+  const conns = new Map();
+  // messages come in whole; big ones (the world) travel in pieces
+  function wire(c, id) {
+    let buf = null;
+    c.on('data', d => {
+      if (typeof d !== 'string') return;
+      if (d.charCodeAt(0) === 1) {
+        const bar = d.indexOf('|'), [i, n] = d.slice(1, bar).split('/').map(Number);
+        if (i === 0) buf = []; if (!buf) return; buf.push(d.slice(bar + 1));
+        if (i === n - 1) { const full = buf.join(''); buf = null; emit('msg', { from: id, data: full }); }
+        return;
+      }
+      emit('msg', { from: id, data: d });
+    });
+    c.on('error', () => { });
+  }
+  function rawSend(c, s) {
+    if (!c || !c.open) return;
+    try {
+      if (s.length <= CHUNK) { c.send(s); return; }
+      const n = Math.ceil(s.length / CHUNK);
+      for (let i = 0; i < n; i++) c.send('\u0001' + i + '/' + n + '|' + s.slice(i * CHUNK, (i + 1) * CHUNK));
+    } catch (e) { }
+  }
+  const api = {
+    addListener(n, f) { (L[n] = L[n] || []).push(f); },
+    host() {
+      return new Promise((res, rej) => {
+        let tries = 0;
+        const attempt = () => {
+          code = Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
+          const p = new P(PRE + code, { debug: 0 }); peer = p; let opened = false;
+          const to = setTimeout(() => { if (!opened) { try { p.destroy(); } catch (e) { } rej(new Error('timeout')); } }, 12000);
+          p.on('open', () => { opened = true; clearTimeout(to); res({ code }); });
+          p.on('error', e => { if (opened) return; clearTimeout(to); try { p.destroy(); } catch (er) { } if (e && e.type === 'unavailable-id' && ++tries < 6) attempt(); else rej(e || new Error('error')); });
+          // lost the code service for a moment: friends already in stay connected; get the code back for new ones
+          p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { try { if (peer === p && !p.destroyed) p.reconnect(); } catch (e) { } }, 2000); });
+          p.on('connection', c => {
+            if (peer !== p) { try { c.close(); } catch (e) { } return; }
+            const id = next++;
+            c.on('open', () => { conns.set(id, c); emit('peer', { id, ev: 'join' }); });
+            c.on('close', () => { if (conns.delete(id)) emit('peer', { id, ev: 'leave' }); });
+            wire(c, id);
+          });
+        };
+        attempt();
+      });
+    },
+    join({ code: cd }) {
+      api.stop();
+      return new Promise((res, rej) => {
+        const p = new P({ debug: 0 }); peer = p; let done = false;
+        const fail = e => { if (done) return; done = true; clearTimeout(to); try { p.destroy(); } catch (er) { } if (peer === p) peer = null; rej(e || new Error('error')); };
+        const to = setTimeout(() => fail(new Error('timeout')), 15000);
+        p.on('error', e => fail(e));
+        p.on('open', () => {
+          const c = p.connect(PRE + cd, { reliable: true, serialization: 'raw' });
+          wire(c, 0);
+          c.on('open', () => { if (done) return; done = true; clearTimeout(to); hostConn = c; res(); });
+          c.on('close', () => { if (hostConn === c) { hostConn = null; emit('closed', {}); } });
+        });
+      });
+    },
+    send({ to, data }) {
+      if (to === 0) rawSend(hostConn, data);
+      else if (to === -1) for (const c of conns.values()) rawSend(c, data);
+      else rawSend(conns.get(to), data);
+    },
+    kick({ id }) { const c = conns.get(id); if (c) { conns.delete(id); try { c.close(); } catch (e) { } emit('peer', { id, ev: 'leave' }); } },
+    stop() { const p = peer; peer = null; hostConn = null; conns.clear(); code = ''; if (p) try { p.destroy(); } catch (e) { } },
+  };
+  return api;
+}
+const lanCall = (fn, arg) => { try { return Promise.resolve(LAN[fn](arg || {})); } catch (e) { return Promise.reject(e); } };
+const rtcCall = (fn, arg) => { try { return Promise.resolve(RTC[fn](arg || {})); } catch (e) { return Promise.reject(e); } };
+const net = { role: 'solo', via: '', id: 0, roster: [], panel: '', found: new Map(), listening: false, ips: [], code: '', codeState: 'none', bots: 1, inGame: false, sendT: 0, pingT: 0, silent: 0, hostName: '', round: 0, findT: 0, joining: false, endT: 0, last: null };
+function netStop() { if (LAN) lanCall('stop').catch(() => { }); if (RTC) RTC.stop(); }
+function sendTo(id, obj) {
+  const data = JSON.stringify(obj);
+  if (id === 0) { if (net.via === 'rtc') RTC && RTC.send({ to: 0, data }); else if (LAN) lanCall('send', { to: 0, data }).catch(() => { }); return; }
+  if (id === -1 || id < 1000) { if (LAN) lanCall('send', { to: id, data }).catch(() => { }); }
+  if (id === -1 || id >= 1000) { if (RTC) RTC.send({ to: id, data }); }
+}
+function kickPeer(id) { if (id >= 1000) { if (RTC) RTC.kick({ id }); } else if (LAN) lanCall('kick', { id }).catch(() => { }); }
+const sendAll = obj => sendTo(-1, obj), sendHost = obj => sendTo(0, obj);
+const cleanName = n => String(n || '').replace(/[^A-Za-z0-9 ]/g, '').trim().slice(0, 10).toUpperCase();
+const r2 = v => Math.round(v * 100) / 100;
+function myName() { return cleanName($('mpName').value) || L('PEMAIN', 'PLAYER'); }
+function showPanel(id) { net.panel = id; for (const p of ['mpStart', 'mpFind', 'mpLobby']) $(p).classList.toggle('hide', p !== id); focusFirst('mp'); }
+function openMp() {
+  if (!placeOpen(placeI)) return lockedToast();
+  state = 'mp'; show('mp'); showPanel('mpStart');
+  if (!$('mpName').value) { let n = ''; try { n = localStorage.getItem('blockbattle.name') || ''; } catch (e) { } $('mpName').value = cleanName(n) || L('PEMAIN', 'PLAYER'); }
+  $('mpHost').disabled = $('mpJoin').disabled = !LAN && !RTC;
+  $('mpNote').textContent = LAN ? L('Semua telefon guna Wi-Fi yang sama (atau hotspot satu telefon). Kawan yang main di pelayar web masuk dengan kod permainan.', "Put every phone on the same Wi-Fi (or one phone's hotspot). Friends playing in a web browser join with the game code.")
+    : RTC ? L('Semua perlu internet. Telefon yang buka permainan dapat kod 4 huruf; kawan taip kod itu di MASUK PERMAINAN.', 'Everyone needs internet. The phone that opens the game gets a 4-letter code; friends type it in JOIN A GAME.')
+    : L('Main dengan kawan perlukan pelayar yang lebih baharu, atau aplikasi Android Perang Robot Kotak.', 'Playing with friends needs a newer browser, or the Perang Robot Kotak Android app.');
+}
+let lanPerm = false;
+async function lanReady() {
+  if (!LAN && !RTC) return false;
+  if (!net.listening) { net.listening = true; for (const X of [LAN, RTC]) if (X) { X.addListener('peer', d => onPeer(d)); X.addListener('msg', d => onMsg(d)); X.addListener('closed', () => onClosed()); X.addListener('found', d => onFound(d)); } }
+  if (lanPerm || !LAN) return true;
+  try { const r = await lanCall('permission'); if (r && r.granted === false) { toast(L('Benarkan "Peranti berdekatan" untuk Perang Robot Kotak dalam Tetapan telefon, kemudian cuba lagi.', 'Allow "Nearby devices" for Perang Robot Kotak in the phone Settings, then try again.')); return false; } } catch (e) { }
+  lanPerm = true; return true;
+}
+function beacon() { if (net.role === 'host' && LAN) lanCall('beacon', { info: JSON.stringify({ k: 'sorok', n: net.roster[0] ? net.roster[0].name : '', c: net.roster.length, g: net.inGame ? 1 : 0 }) }).catch(() => { }); }
+function saveName() { try { localStorage.setItem('blockbattle.name', myName()); } catch (e) { } }
+async function mpHost() {
+  saveName(); if (!(await lanReady())) return;
+  let lanOk = false; net.ips = []; net.code = ''; net.codeState = RTC ? 'wait' : 'none';
+  if (LAN) try { const r = await lanCall('host'); net.ips = (r && r.ips) || []; lanOk = true; } catch (e) { }
+  if (!lanOk && !RTC) { toast(L('Tak dapat buka permainan. Wi-Fi sudah buka?', 'Could not open a game. Is Wi-Fi on?')); return; }
+  net.role = 'host'; net.id = 0; net.inGame = false; net.round = 0;
+  net.roster = [{ id: 0, name: myName(), look: loadLook(), pts: 0, silent: 0 }];
+  showPanel('mpLobby'); broadcastLobby();
+  if (RTC) rtcCall('host').then(r => { if (net.role !== 'host') return; net.code = r.code; net.codeState = 'ok'; renderLobby(); })
+    .catch(() => { if (net.role !== 'host') return; net.codeState = 'fail'; renderLobby(); if (!lanOk) toast(L('Tak dapat kod permainan. Internet sudah buka?', 'Could not get a game code. Is the internet on?')); });
+}
+async function mpFind() {
+  saveName(); if (!(await lanReady())) return;
+  net.found.clear(); renderFound(); showPanel('mpFind'); $('mpCode').value = '';
+  $('mpCodeLbl').textContent = LAN ? L('Atau taip kod permainan:', 'Or type the game code:') : L('Taip kod dari skrin kawan:', "Type the code from your friend's screen:");
+  $('mpList').classList.toggle('hide', !LAN);
+  if (LAN) lanCall('discover', { on: true }).catch(() => { });
+}
+async function joinCode(code) {
+  code = String(code || '').trim().toUpperCase().replace(/\s+/g, '');
+  const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(code), isCode = /^[A-Z0-9]{4}$/.test(code);
+  if (!(isIp && LAN) && !(isCode && RTC)) { toast(L('Taip kod 4 huruf dari skrin kawan.', "Type the 4-letter code from your friend's screen.")); return; }
+  if (net.joining) return; net.joining = true;
+  if (LAN) lanCall('discover', { on: false }).catch(() => { });
+  $('mpFindTxt').textContent = L('Sedang masuk...', 'Joining...');
+  try { if (isIp) await lanCall('join', { ip: code }); else await rtcCall('join', { code }); }
+  catch (e) {
+    net.joining = false; renderFound();
+    toast(isIp ? L('Tak sampai ke permainan itu. Kedua-dua telefon di Wi-Fi yang sama?', 'Could not reach that game. Are both phones on the same Wi-Fi?')
+      : e && e.type === 'peer-unavailable' ? L(`Tiada permainan dengan kod ${code}.`, `No game with code ${code}.`) : L('Tak dapat sambung. Internet sudah buka?', 'Could not connect. Is the internet on?'));
+    if (LAN) lanCall('discover', { on: true }).catch(() => { }); return;
+  }
+  net.joining = false;
+  if (net.role !== 'solo' || state !== 'mp') { netStop(); return; }
+  net.via = isIp ? 'lan' : 'rtc'; net.role = 'client'; net.id = -1; net.inGame = false; net.roster = []; net.hostName = ''; net.silent = 0;
+  sendHost({ t: 'hello', k: 'sorok', name: myName(), look: loadLook() });
+  showPanel('mpLobby'); renderLobby();
+}
+const joinTyped = () => joinCode($('mpCode').value);
+function renderFound() {
+  const list = $('mpList'); list.textContent = ''; const now = performance.now();
+  for (const [ip, g] of net.found) {
+    if (now - g.t > 5000) { net.found.delete(ip); continue; }
+    const b = document.createElement('button'); b.className = 'btn';
+    b.textContent = L(`Permainan ${g.n}`, `${g.n}'s game`) + ' \u00b7 ' + L(`${g.c} pemain`, `${g.c} players`);
+    b.addEventListener('click', () => joinCode(ip)); list.appendChild(b);
+  }
+  $('mpFindTxt').textContent = net.found.size ? L('Tekan permainan untuk masuk:', 'Tap a game to join it:') : LAN ? L('Mencari permainan di Wi-Fi ini...', 'Looking for games on this Wi-Fi...') : '';
+}
+function onFound(d) {
+  if (net.role !== 'solo' || net.panel !== 'mpFind' || !d || !d.ip) return;
+  let g = {}; try { g = JSON.parse(d.info); } catch (e) { return; }
+  if (g.k !== 'sorok') return; // a Perang Robot Kotak battle, not hide and seek
+  const fresh = !net.found.has(d.ip); net.found.set(d.ip, { n: cleanName(g.n) || '?', c: Math.max(1, Math.min(99, +g.c || 1)), t: performance.now() });
+  if (fresh) renderFound();
+}
+function leaveMp(msg) {
+  netStop(); net.role = 'solo'; net.inGame = false; net.roster = []; net.found.clear();
+  clearActs(); game.mode = ''; game.phase = ''; loadPlace(placeI); goHome();
+  if (msg) toast(msg);
+}
+function mpBack() {
+  sfx.click();
+  if (net.panel === 'mpFind' && net.role === 'solo') { if (LAN) lanCall('discover', { on: false }).catch(() => { }); net.joining = false; showPanel('mpStart'); return; }
+  if (net.panel === 'mpStart' && net.role === 'solo') { state = 'friends'; show('friends'); focusFirst('friends'); return; }
+  leaveMp(); openMp();
+}
+function broadcastLobby() {
+  if (net.role !== 'host') return;
+  sendAll({ t: 'lobby', roster: net.roster.map(r => ({ id: r.id, name: r.name, look: r.look, pts: r.pts })), place: placeI, bots: net.bots, g: net.inGame ? 1 : 0 });
+  renderLobby(); beacon();
+}
+function renderLobby() {
+  const host = net.role === 'host';
+  const code = net.codeState === 'ok' ? L(`Kod permainan: ${net.code}`, `Game code: ${net.code}`) : net.codeState === 'wait' ? L('Sedang dapatkan kod...', 'Getting a game code...') : net.codeState === 'fail' ? L('Tiada kod (tiada internet).', 'No game code (no internet).') : '';
+  const hn = net.roster[0] ? net.roster[0].name : '';
+  $('mpInfo').textContent = host ? code + ' ' + (LAN && net.ips.length ? L(`Kawan tekan MASUK PERMAINAN dan pilih permainan ${hn}${net.codeState === 'ok' ? ', atau taip kod' : ''}.`, `Friends tap JOIN A GAME and pick ${hn}'s game${net.codeState === 'ok' ? ' or type the code' : ''}.`) : L('Kawan tekan MASUK PERMAINAN dan taip kod.', 'Friends tap JOIN A GAME and type the code.'))
+    : hn ? L(`Kamu dalam permainan ${hn}. Tunggu ${hn} tekan MULA...`, `You are in ${hn}'s game. Waiting for ${hn} to press START...`) : L('Sedang masuk...', 'Joining...');
+  $('mpMName').textContent = placeName(PLACE); $('mpBots').textContent = net.bots;
+  for (const id of ['mpMPrev', 'mpMNext', 'mpBots']) $(id).disabled = !host;
+  $('mpGoGame').classList.toggle('hide', !host);
+  $('mpTip').textContent = L('Setiap pusingan, orang lain jadi PENCARI. Pencari dapat 1 mata untuk setiap kawan dijumpai. Yang tak dijumpai atau sampai ke tiang dapat 2 mata.', 'Each round someone else is the SEEKER. The seeker gets 1 point for each friend found. Anyone not found, or who reaches the pole, gets 2 points.');
+  const box = $('mpPlayers'); box.textContent = '';
+  for (const r of net.roster) {
+    const d = document.createElement('div'), sw = document.createElement('span'); sw.className = 'dot'; sw.style.background = hex(lookCol(cleanLook(r.look, r.id), 0));
+    d.append(sw, (r.id === net.id ? '> ' : '') + r.name + (r.id === 0 ? L(' (TUAN RUMAH)', ' (HOST)') : '')); box.appendChild(d);
+  }
+  for (let k = 0; k < net.bots; k++) { const d = document.createElement('div'); d.textContent = '\uD83E\uDD16 ' + BOTNAMES[k]; box.appendChild(d); }
+}
+function lobbySet(fn) { if (net.role !== 'host' || net.inGame) return; fn(); broadcastLobby(); sfx.click(); }
+function onPeer(d) {
+  if (net.role !== 'host' || !d) return;
+  if (d.ev === 'leave') {
+    const r = net.roster.find(r => r.id === d.id); if (!r) return;
+    net.roster = net.roster.filter(x => x.id !== d.id);
+    const a = acts.find(a => a.id === d.id);
+    if (a) { removeActor(a); acts = acts.filter(x => x !== a); if (net.inGame && a.seeker && game.phase !== 'end') netEndRound(); }
+    toast(L(`${r.name} sudah keluar.`, `${r.name} left.`)); broadcastLobby();
+    if (net.inGame && net.roster.length < 1) netBackToLobby();
+  }
+}
+function onClosed() { if (net.role === 'client') leaveMp(L('Permainan sudah tamat, atau sambungan terputus.', 'The game ended, or the connection was lost.')); }
+function onMsg(d) {
+  let m; try { m = JSON.parse(d.data); } catch (e) { return; }
+  if (!m || typeof m !== 'object') return;
+  if (net.role === 'host') {
+    const r = net.roster.find(r => r.id === d.from); if (r) r.silent = 0;
+    if (m.t === 'hello') {
+      if (m.k !== 'sorok' || net.roster.length >= 8) { kickPeer(d.from); return; } // the battle game, or full
+      if (r) return;
+      const nr = { id: d.from, name: cleanName(m.name) || L('PEMAIN', 'PLAYER'), look: cleanLook(m.look, d.from), pts: 0, silent: 0 };
+      net.roster.push(nr); sendTo(d.from, { t: 'welcome', id: d.from }); broadcastLobby();
+      if (net.inGame && net.last) { sendTo(d.from, Object.assign({}, net.last, { late: 1 })); const a = makeActor(nr.id, nr.name, nr.look); a.st = 'found'; a.np = a.p.clone(); placeAt(a, ringSpot(nr.id, 8, 3.2)); a.np.copy(a.p); acts.push(a); }
+    } else if (m.t === 'st' && Array.isArray(m.p)) {
+      const a = acts.find(a => a.id === d.from); if (!a || a.local) return;
+      const [x, y, z] = m.p.map(Number); if (![x, y, z].every(Number.isFinite)) return;
+      a.np = a.np || new T.Vector3(); a.np.set(x, y, z); a.nyaw = +m.y || 0; a.mv = +m.m || 0;
+    }
+    return;
+  }
+  if (net.role !== 'client') return;
+  net.silent = 0;
+  if (m.t === 'welcome') net.id = m.id;
+  else if (m.t === 'lobby') {
+    net.roster = Array.isArray(m.roster) ? m.roster : []; net.bots = m.bots | 0;
+    if (m.place !== placeI && PLACES[m.place]) { placeI = m.place; if (!net.inGame) loadPlace(placeI); }
+    if (!m.g && net.inGame) { net.inGame = false; toLobbyScreen(); }
+    if (state === 'mp') renderLobby();
+  } else if (m.t === 'start') netBegin(m);
+  else if (m.t === 's' && net.inGame) applySnap(m);
+  else if (m.t === 'end' && net.inGame) { for (const [id, p] of m.pts || []) { const r = net.roster.find(r => r.id === id); if (r) r.pts = p; } applySnap(m.snap || {}); showNetScore(m.sk); }
+  else if (m.t === 'back') { net.inGame = false; toLobbyScreen(); }
+}
+function toLobbyScreen() { clearActs(); game.mode = ''; game.phase = ''; loadPlace(placeI); state = 'mp'; show('mp'); showPanel('mpLobby'); renderLobby(); }
+/* ----- rounds ----- */
+function netStartGame() {
+  if (net.role !== 'host') return;
+  if (net.roster.length + net.bots < 2) { toast(L('Perlu sekurang-kurangnya 2 pemain. Tambah robot sorok atau tunggu kawan.', 'You need at least 2 players. Add robot hiders or wait for a friend.')); return; }
+  net.inGame = true; net.round = 0; for (const r of net.roster) r.pts = 0; broadcastLobby(); netNextRound();
+}
+function netNextRound() {
+  if (net.role !== 'host' || !net.roster.length) return;
+  const sk = net.roster[net.round % net.roster.length].id;
+  const m = { t: 'start', place: placeI, seed: Math.floor(Math.random() * 1e6), round: net.round, sk, hide: 25, seek: 120,
+    roster: net.roster.map(r => [r.id, r.name, r.look]), bots: Array.from({ length: net.bots }, (_, k) => [500 + k, BOTNAMES[k], botLook(k)]) };
+  net.last = m; sendAll(m); netBegin(m);
+}
+// everyone builds the same round from the host's message
+function netBegin(m) {
+  net.inGame = true; game.mode = 'net'; game.diff = 'easy'; game.hints = 3; game.hintT = 0; game.endW = null; game.round = m.round | 0;
+  clearActs(); if (PLACES[m.place]) placeI = m.place; loadPlace(placeI, m.seed);
+  const host = net.role === 'host', all = [...(m.roster || []).map(r => ({ id: r[0], name: r[1], look: r[2], bot: false })), ...(m.bots || []).map(b => ({ id: b[0], name: b[1], look: b[2], bot: true }))];
+  all.forEach((p, k) => {
+    const a = makeActor(p.id, cleanName(p.name) || '?', p.look, { local: p.id === net.id, bot: p.bot && host });
+    a.seeker = p.id === m.sk; placeAt(a, a.seeker ? new T.Vector3(PX + .5, G, PZ + 1.6) : ringSpot(k, all.length), new T.Vector3(PX + .5, G, PZ + .5));
+    if (!a.seeker && !a.local) a.yaw += Math.PI;
+    a.np = a.p.clone(); a.nyaw = a.yaw; a.isBot = p.bot; acts.push(a);
+  });
+  me = acts.find(a => a.local);
+  if (!me) { me = makeActor(net.id, myName(), loadLook(), { local: true }); placeAt(me, ringSpot(3, 8, 3.2)); me.st = 'found'; acts.push(me); }
+  if (m.late) me.st = 'found';
+  if (host) for (const b of acts) if (b.bot) { const s = pickSpots(1, 8 + Math.random() * 6)[0]; if (s) { b.spot = s; b.path = pathTo(b.p, [Math.floor(s.x), s.y, Math.floor(s.z)]); b.pi = 0; } }
+  camYaw = me.seeker ? me.yaw + Math.PI : me.yaw; camPitch = -.25; if (me.seeker) me.yaw += Math.PI;
+  game.total = m.seek || 120; state = 'play'; show(null); setPhase('hide', m.hide || 25);
+  const sk = acts.find(a => a.seeker);
+  if (!me.seeker && sk) banner(L('LARI DAN SOROK!', 'RUN AND HIDE!'), L(`${sk.name} jadi PENCARI`, `${sk.name} is the SEEKER`), 2400);
+  if (me.seeker) { $('coverTop').textContent = L('Kamu PENCARI! Tutup mata dan kira!', 'You are the SEEKER! Close your eyes and count!'); }
+}
+const ST = ['hiding', 'found', 'safe'];
+function snap() { return { t: 's', ph: game.phase, tl: r2(game.t), pl: acts.map(a => [a.id, r2(a.p.x), r2(a.p.y), r2(a.p.z), r2(a.yaw), r2(a.local || a.bot ? Math.hypot(a.v.x, a.v.z) : a.mv || 0), ST.indexOf(a.st)]) }; }
+function applySnap(m) {
+  if (m.ph && m.ph !== game.phase && m.ph !== 'end') setPhase(m.ph, m.tl);
+  if (typeof m.tl === 'number') game.t = m.tl;
+  const sk = acts.find(a => a.seeker);
+  for (const [id, x, y, z, yaw, mv, st] of m.pl || []) {
+    const a = acts.find(a => a.id === id); if (!a) continue;
+    if (!a.local) { a.np = a.np || new T.Vector3(); a.np.set(x, y, z); a.nyaw = yaw; a.mv = mv; }
+    const s = ST[st] || 'hiding';
+    if (s !== a.st && a.st === 'hiding') { if (s === 'found') foundHider(a, sk); else safeHider(a); }
+  }
+}
+function netHost(dt) {
+  if (game.phase === 'hide' && game.t <= 0) setPhase('seek', game.total);
+  else if (game.phase === 'seek') {
+    const s = acts.find(a => a.seeker);
+    if (s) for (const h of hidingLeft()) {
+      if (canTag(s, h)) foundHider(h, s);
+      else if (!h.bot && nearPole(h) && game.total - game.t > 3 && flatD(s, h) > 2.2) safeHider(h);
+    }
+    if (!hidingLeft().length || game.t <= 0 || !s) netEndRound();
+  } else if (game.phase === 'end' && state === 'score') {
+    net.endT -= dt; $('scNote').textContent = L(`Pusingan seterusnya dalam ${Math.max(0, Math.ceil(net.endT))} saat.`, `Next round in ${Math.max(0, Math.ceil(net.endT))} seconds.`);
+    if (net.endT <= 0) netNextRound();
+  }
+}
+function netEndRound() {
+  if (game.phase === 'end') return;
+  const s = acts.find(a => a.seeker), found = hiders().filter(h => h.st === 'found').length;
+  const sr = s && net.roster.find(r => r.id === s.id); if (sr) sr.pts += found;
+  for (const h of hiders()) { const r = net.roster.find(r => r.id === h.id); if (r && h.st !== 'found') r.pts += 2; }
+  game.phase = 'end'; net.endT = 12; net.round++;
+  sendAll({ t: 'end', sk: s ? s.id : -1, pts: net.roster.map(r => [r.id, r.pts]), snap: snap() });
+  showNetScore(s ? s.id : -1);
+}
+function showNetScore(skId) {
+  game.phase = 'end'; state = 'score'; show('score'); releaseTouch();
+  const s = acts.find(a => a.id === skId), found = hiders().filter(h => h.st === 'found').length;
+  $('scTitle').textContent = L(`PUSINGAN ${(game.round | 0) + 1} TAMAT`, `ROUND ${(game.round | 0) + 1} DONE`);
+  $('scTxt').textContent = s ? L(`${s.name} jumpa ${found} kawan.`, `${s.name} found ${found} friends.`) : '';
+  const nx = net.roster.length ? net.roster[((game.round | 0) + 1) % net.roster.length] : null;
+  scoreTable(net.roster.map(r => [r.name, r.pts, nx && r.id === nx.id]));
+  const host = net.role === 'host';
+  $('scNext').classList.toggle('hide', !host); $('scEnd').classList.toggle('hide', !host);
+  const fresh = addStars(1); if (fresh.length) sfx.sticker(); else sfx.safe();
+  $('scNote').textContent = host ? '' : L(`Tunggu pusingan seterusnya. +1 bintang!`, 'Waiting for the next round. +1 star!') + (fresh.length ? ' ' + L('Pelekat baru!', 'New sticker!') : '');
+  focusFirst('score');
+}
+function netBackToLobby() { if (net.role !== 'host') return; net.inGame = false; sendAll({ t: 'back' }); toLobbyScreen(); broadcastLobby(); }
+function netTick(dt) {
+  if (net.role === 'solo') return;
+  if (net.role === 'host' && net.inGame && game.mode === 'net') {
+    netHost(dt);
+    net.sendT -= dt; if (net.sendT <= 0) { net.sendT = .1; if (net.roster.length > 1) sendAll(snap()); }
+  }
+  if (net.role === 'client' && net.inGame && me) { net.sendT -= dt; if (net.sendT <= 0) { net.sendT = .1; sendHost({ t: 'st', p: [r2(me.p.x), r2(me.p.y), r2(me.p.z)], y: r2(me.yaw), m: r2(Math.hypot(me.v.x, me.v.z)) }); } }
+  if (state === 'mp' && net.panel === 'mpFind' && net.role === 'solo') { net.findT -= dt; if (net.findT <= 0) { net.findT = 1; renderFound(); } }
+  net.pingT -= dt;
+  if (net.role === 'host') {
+    if (net.pingT <= 0) { net.pingT = 2; if (!net.inGame) sendAll({ t: 'ping' }); }
+    for (const r of net.roster) if (r.id !== 0) { r.silent = (r.silent || 0) + dt; if (r.silent > 12) { r.silent = -1e9; kickPeer(r.id); } }
+  } else if (net.role === 'client') {
+    if (net.pingT <= 0) { net.pingT = 2; sendHost({ t: 'ping' }); }
+    net.silent += dt; if (net.silent > 10) leaveMp(L('Sambungan ke tuan rumah terputus.', 'Lost the connection to the host.'));
+  }
+}
+// friends' players glide to where their phone says they are
+function lerpRemote(dt) {
+  for (const a of acts) if (!a.local && !a.bot && a.np) {
+    if (game.mode === 'pp') continue;
+    a.p.lerp(a.np, Math.min(1, dt * 12)); let d = (a.nyaw || 0) - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * Math.min(1, dt * 12);
+  }
+}
+on('mpHost', () => { sfx.click(); mpHost(); }); on('mpJoin', () => { sfx.click(); mpFind(); });
+on('mpBack', () => mpBack()); on('mpBack2', () => mpBack()); on('mpGo', () => joinTyped());
+on('mpLeave', () => { sfx.click(); leaveMp(); openMp(); });
+on('mpGoGame', () => { sfx.click(); netStartGame(); });
+on('mpMPrev', () => lobbySet(() => { do { placeI = (placeI + PLACES.length - 1) % PLACES.length; } while (!placeOpen(placeI)); loadPlace(placeI); }));
+on('mpMNext', () => lobbySet(() => { do { placeI = (placeI + 1) % PLACES.length; } while (!placeOpen(placeI)); loadPlace(placeI); }));
+on('mpBots', () => lobbySet(() => { net.bots = (net.bots + 1) % 4; }));
+
+/* ---------------- the main loop ---------------- */
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (window.__soPaused) return;
+  tick(dt);
+  renderer.render(scene, camera);
+}
+function tick(dt) {
+  pollPad();
+  const inRound = !!(game.mode && me && (state === 'play' || state === 'pause' || (state === 'score' && game.mode === 'net')));
+  if (inRound) {
+    const live = state === 'play' || game.mode === 'net';
+    if (state === 'play') localUpdate(dt); else if (me) { me.v.x = me.v.z = 0; moveBody(me, dt, false); }
+    if (live && state !== 'score') roundTick(dt);
+    if (live && (game.mode !== 'net' || net.role === 'host')) { botHiders(dt); seekerBrain(dt); }
+    lerpRemote(dt);
+    for (const a of acts) animActor(a, dt);
+    tags(); placeCam(); hud(dt);
+  } else menuCamera(dt);
+  netTick(dt);
+  updateParts(dt);
+  clouds.position.x = (clouds.position.x + dt * .8) % 60;
+  sun.position.set(camera.position.x + 60, camera.position.y + 70, camera.position.z - 50); sun.lookAt(camera.position);
+}
+// Android app: the Back button pauses or goes back a screen
+const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (capApp) {
+  capApp.addListener('backButton', () => { if (state === 'play') pause(); else if (state === 'home') location.href = 'index.html'; else backAction(); });
+  capApp.addListener('pause', () => { if (state === 'play' && game.mode !== 'net') pause(); });
+}
+addEventListener('pagehide', () => { if (net.role !== 'solo') netStop(); });
+if (/[?&]sotest/.test(location.search)) window.__so = { game, net, acts: () => acts, me: () => me, state: () => state, startRound, setPhase, foundHider, canTag, botSees, spots: () => spots, PLACES, loadPlace, pathTo, groundCell, isStand, save: () => save, addStars, chooseMode, ppStart, ppHereNow, pp, keys, tin, setLang, L, place: () => placeI, mpHost, mpFind, joinCode, netStartGame, netNextRound, step: (dt, n) => { for (let i = 0; i < n; i++) tick(dt); }, render: () => renderer.render(scene, camera), stickers: STICKERS, losF: los, cam: () => ({ yaw: camYaw, pitch: camPitch }), setCam: (y, p) => { camYaw = y; camPitch = p; } };
+loadPlace(placeI); applyLang();
+if (matchMedia('(pointer: coarse)').matches) setTouch(true);
+goHome();
+requestAnimationFrame(frame);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
