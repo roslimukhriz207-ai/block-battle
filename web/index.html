@@ -233,6 +233,7 @@ h1 span{color:var(--accent)}
       <div class="row diff"><span>Game:</span><button id="mpCoop" aria-pressed="true">TEAM VS BOTS</button><button id="mpTvt" aria-pressed="false">TEAM VS TEAM</button></div>
       <div class="row diff"><span>Map:</span><button id="mpMPrev" aria-label="Previous map">&#9664;</button><span id="mpMName" class="mname">MEADOW</span><button id="mpMNext" aria-label="Next map">&#9654;</button></div>
       <div class="row diff"><span>Level:</span><button id="mpEasy" aria-pressed="true">EASY</button><button id="mpNorm" aria-pressed="false">NORMAL</button><button id="mpHelp" aria-pressed="false" class="hide">ROBOT HELPERS: OFF</button></div>
+      <div class="row diff hide" id="mpTvtRow"><span>Round:</span><button id="mpTime">10 MINUTES</button><span>Per team:</span><button id="mpCap">ANY NUMBER</button></div>
       <div id="mpPlayers" class="teams"></div>
       <div class="row"><button class="btn" id="mpGoGame"><span class="pad">A</span>START</button><button class="btn alt" id="mpTeam">SWITCH TEAM</button><button class="btn alt" id="mpLeave">LEAVE</button></div>
       <p class="note" id="mpTip"></p>
@@ -1050,7 +1051,7 @@ player.look = loadLook();
 let players = [player];
 // multiplayer: 'solo' (just you), 'host' (your phone runs the game) or 'client' (you joined a friend's game)
 const net = { role: 'solo', id: 0, mode: 'coop', helpers: false, roster: [], names: {}, events: [], sendT: 0, stT: 0, inGame: false, over: false, winT: 0,
-  ips: [], found: new Map(), teamScore: { red: 0, blue: 0 }, goal: 10, nextId: 1, listening: false, hostName: '', alive: 0, helperT: { red: 0, blue: 0 }, panel: 'mpStart', findT: 0, pingT: 0, silent: 0, via: 'lan', code: '', codeState: 'none', joining: false };
+  ips: [], found: new Map(), teamScore: { red: 0, blue: 0 }, goal: 10, tlim: 10, cap: 0, timeLeft: null, lastSec: 0, nextId: 1, listening: false, hostName: '', alive: 0, helperT: { red: 0, blue: 0 }, panel: 'mpStart', findT: 0, pingT: 0, silent: 0, via: 'lan', code: '', codeState: 'none', joining: false };
 const TEAMS = ['bot', 'red', 'blue', 'you'];
 const r2 = v => Math.round(v * 100) / 100;
 // things that happen on the host and that friends should see too, sent with the next update
@@ -1086,14 +1087,15 @@ let hudCache = '';
 function hud() {
   const tvt = net.role !== 'solo' && net.mode === 'tvt';
   const alive = net.role === 'client' ? net.alive : enemies.length + toSpawn;
-  const key = [player.hp, score, wave, alive, best, net.teamScore.red, net.teamScore.blue, player.team, players.length, player.alive, net.role].join();
+  const tl = tvt && net.timeLeft !== null ? Math.max(0, Math.ceil(net.timeLeft)) : -1;
+  const key = [player.hp, score, wave, alive, best, net.teamScore.red, net.teamScore.blue, player.team, players.length, player.alive, net.role, tl].join();
   if (key === hudCache) return; hudCache = key;
   $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => heartSVG(i < player.hp)).join('');
   $('hearts').classList.toggle('low', player.hp <= 3);
   $('cross').classList.toggle('hide', !player.alive);
   if (tvt) {
     $('topL').innerHTML = `<span style="color:#ff8a80">RED</span> <b>${net.teamScore.red}</b><br><span style="color:#8ab4ff">BLUE</span> <b>${net.teamScore.blue}</b>`;
-    $('topR').innerHTML = `FIRST TO <b>${net.goal}</b><br>YOU: <b style="color:${player.team === 'red' ? '#ff8a80' : '#8ab4ff'}">${player.team === 'red' ? 'RED' : 'BLUE'}</b>`;
+    $('topR').innerHTML = (tl >= 0 ? `TIME <b${tl <= 30 ? ' style="color:#ff8a80"' : ''}>${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')}</b>` : `FIRST TO <b>${net.goal}</b>`) + `<br>YOU: <b style="color:${player.team === 'red' ? '#ff8a80' : '#8ab4ff'}">${player.team === 'red' ? 'RED' : 'BLUE'}</b>`;
   } else {
     $('topL').innerHTML = `WAVE <b>${wave}</b><br>BOTS <b>${alive}</b>`;
     $('topR').innerHTML = net.role === 'solo' ? `SCORE <b>${score}</b><br>BEST <b>${best}</b>` : `SCORE <b>${score}</b><br>PLAYERS <b>${players.length}</b>`;
@@ -1851,7 +1853,15 @@ function hostSim(dt) {
     if (pl.hp < 10 && pl.hurtT > 6) { pl.regen += dt; if (pl.regen > 2.5) { pl.regen = 0; pl.hp++; } } else pl.regen = 0;
   }
   if (!mp || net.mode === 'coop') { if (!net.over) waves(dt); }
-  else if (!net.over) { for (const t of ['red', 'blue']) if (net.teamScore[t] >= net.goal) { mpWin(t); break; } }
+  else if (!net.over && net.timeLeft !== null) { // team vs team: the round ends when time runs out; most points wins
+    net.timeLeft -= dt; const sec = Math.ceil(net.timeLeft);
+    if (sec !== net.lastSec) {
+      net.lastSec = sec;
+      if (sec === 60) { bannerAll('1 MINUTE LEFT!', '', 1800); sfxAll('wave'); }
+      else if (sec > 0 && sec <= 10) bannerAll(String(sec), '', 900);
+    }
+    if (net.timeLeft <= 0) mpTimeUp();
+  }
   if (net.over && net.winT > 0) { net.winT -= dt; if (net.winT <= 0) mpEndMatch(); }
   for (const e of [...enemies]) if (e.hp <= 0) killEnemy(e);
 }
@@ -2108,7 +2118,7 @@ function onFound(d) {
 function leaveMp(msg) {
   netStop();
   const wasGame = net.inGame;
-  net.role = 'solo'; net.inGame = false; net.over = false; net.roster = []; net.events = []; net.found.clear();
+  net.role = 'solo'; net.inGame = false; net.over = false; net.timeLeft = null; net.roster = []; net.events = []; net.found.clear();
   clearActors(); removePeers(); player.id = 0; player.team = 'you'; player.alive = true; player.hp = 10;
   if (wasGame) loadMap(mapI);
   state = 'menu'; show('menu'); if (document.pointerLockElement) document.exitPointerLock();
@@ -2121,9 +2131,14 @@ function mpBack() {
 }
 /* ----- lobby ----- */
 function teamCount(t) { return net.roster.filter(r => r.team === t).length; }
+// room for one more on a team? (team vs team only; cap 0 = any number)
+const teamRoom = t => net.mode !== 'tvt' || !net.cap || teamCount(t) < net.cap;
+const capTxt = () => `${net.cap} ${net.cap === 1 ? 'player' : 'players'}`;
+function moveTeam(r) { const to = r.team === 'red' ? 'blue' : 'red'; if (!teamRoom(to)) { toast(`The ${to} team is full (${capTxt()}).`); return false; } r.team = to; return true; }
+const TIMES = [5, 10, 15, 20, 30], CAPS = [0, 1, 2, 3, 4, 5, 6, 8];
 function broadcastLobby() {
   if (net.role !== 'host') return;
-  sendAll({ t: 'lobby', roster: net.roster, mode: net.mode, map: mapI, diff, helpers: net.helpers, host: player.name, g: net.inGame ? 1 : 0 });
+  sendAll({ t: 'lobby', roster: net.roster, mode: net.mode, map: mapI, diff, helpers: net.helpers, tlim: net.tlim, cap: net.cap, host: player.name, g: net.inGame ? 1 : 0 });
   renderLobby(); beacon();
 }
 function renderLobby() {
@@ -2135,10 +2150,12 @@ function renderLobby() {
   $('mpCoop').setAttribute('aria-pressed', !tvt); $('mpTvt').setAttribute('aria-pressed', tvt);
   $('mpEasy').setAttribute('aria-pressed', diff === 'easy'); $('mpNorm').setAttribute('aria-pressed', diff === 'normal');
   $('mpHelp').classList.toggle('hide', !tvt); $('mpHelp').setAttribute('aria-pressed', net.helpers); $('mpHelp').textContent = 'ROBOT HELPERS: ' + (net.helpers ? 'ON' : 'OFF');
+  $('mpTvtRow').classList.toggle('hide', !tvt); $('mpTime').textContent = net.tlim + ' MINUTES'; $('mpCap').textContent = net.cap ? net.cap + (net.cap === 1 ? ' PLAYER' : ' PLAYERS') : 'ANY NUMBER';
   $('mpMName').textContent = MAP.name;
-  for (const id of ['mpCoop', 'mpTvt', 'mpEasy', 'mpNorm', 'mpHelp', 'mpMPrev', 'mpMNext']) $(id).disabled = !host;
+  for (const id of ['mpCoop', 'mpTvt', 'mpEasy', 'mpNorm', 'mpHelp', 'mpMPrev', 'mpMNext', 'mpTime', 'mpCap']) $(id).disabled = !host;
   $('mpGoGame').classList.toggle('hide', !host); $('mpTeam').classList.toggle('hide', !tvt || (!host && net.id < 0));
-  $('mpTip').textContent = tvt ? `Red team against blue team. First team to ${net.helpers ? 20 : 10} points wins. ${host ? 'Tap a name to move that player to the other team.' : ''}`
+  const over = tvt && net.cap && (teamCount('red') > net.cap || teamCount('blue') > net.cap);
+  $('mpTip').textContent = tvt ? (over ? `A team has more than ${net.cap} players. Move a player or raise the number per team to start.` : `Red team against blue team for ${net.tlim} minutes. The team with the most points when time runs out wins${net.helpers ? ' (robot helpers score too)' : ''}. ${host ? 'Tap a name to move that player to the other team.' : ''}`)
     : 'Everyone is on one team against waves of robots. If you run out of hearts, you are back in a few seconds.';
   const box = $('mpPlayers'); box.textContent = '';
   const col = (title, color, list) => {
@@ -2146,7 +2163,7 @@ function renderLobby() {
     for (const r of list) {
       const b = document.createElement('button'), sw = document.createElement('span'); sw.className = 'dot'; sw.style.background = hex(lookCol(r.look || defaultLook(r.id), 0));
       b.append((r.id === net.id ? '> ' : ''), sw, r.name + (r.id === 0 ? ' (HOST)' : ''));
-      b.disabled = !(host && tvt); b.addEventListener('click', () => { if (net.role === 'host') { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } });
+      b.disabled = !(host && tvt); b.addEventListener('click', () => { if (net.role === 'host' && moveTeam(r)) broadcastLobby(); });
       d.appendChild(b);
     }
     box.appendChild(d);
@@ -2167,11 +2184,13 @@ $('mpTvt').addEventListener('click', () => lobbySet(() => { net.mode = 'tvt'; })
 $('mpEasy').addEventListener('click', () => lobbySet(() => setDiff('easy')));
 $('mpNorm').addEventListener('click', () => lobbySet(() => setDiff('normal')));
 $('mpHelp').addEventListener('click', () => lobbySet(() => { net.helpers = !net.helpers; }));
+$('mpTime').addEventListener('click', () => lobbySet(() => { net.tlim = TIMES[(TIMES.indexOf(net.tlim) + 1) % TIMES.length]; }));
+$('mpCap').addEventListener('click', () => lobbySet(() => { net.cap = CAPS[(CAPS.indexOf(net.cap) + 1) % CAPS.length]; }));
 $('mpMPrev').addEventListener('click', () => lobbySet(() => loadMap(mapI - 1)));
 $('mpMNext').addEventListener('click', () => lobbySet(() => loadMap(mapI + 1)));
 $('mpGoGame').addEventListener('click', () => mpStartGame());
 $('mpTeam').addEventListener('click', () => {
-  if (net.role === 'host') { const r = net.roster.find(r => r.id === 0); if (r) { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } }
+  if (net.role === 'host') { const r = net.roster.find(r => r.id === 0); if (r && moveTeam(r)) broadcastLobby(); }
   else if (net.role === 'client') sendHost({ t: 'team' });
 });
 /* ----- starting and ending a game ----- */
@@ -2188,14 +2207,18 @@ function setPeerLook(pl) {
   pl.av = makeAvatar(pl.name, pl.look, vest); pl.lookKey = pl.team + '|' + pl.name + '|' + lookKey(pl.look); pl.av.g.position.copy(pl.p); scene.add(pl.av.g);
 }
 function startMsg(pl, packed) {
-  return { t: 'start', mode: net.mode, map: mapI, diff, helpers: net.helpers, goal: net.goal, blocks: packed, wave, score, ts: [net.teamScore.red, net.teamScore.blue],
+  return { t: 'start', mode: net.mode, map: mapI, diff, helpers: net.helpers, goal: net.goal, tl: net.timeLeft, tlim: net.tlim, blocks: packed, wave, score, ts: [net.teamScore.red, net.teamScore.blue],
     me: { team: pl.team, x: r2(pl.p.x), y: r2(pl.p.y), z: r2(pl.p.z), yaw: r2(pl.yaw), rs: pl.rsN },
     hearts: hearts.map(h => [h.id, r2(h.m.position.x), r2(h.base), r2(h.m.position.z), Math.round(h.life)]) };
 }
 function mpStartGame() {
   if (net.role !== 'host' || net.inGame) return;
+  if (net.mode === 'tvt' && net.cap) for (const t of ['red', 'blue']) if (teamCount(t) > net.cap) {
+    toast(`The ${t} team has ${teamCount(t)} players but the limit is ${net.cap}. Move a player or raise the number per team.`); return;
+  }
   wakeAudio(); loadMap(mapI); blockDmg.clear(); clearActors(); removePeers();
   net.inGame = true; net.over = false; net.winT = 0; net.events = []; net.teamScore = { red: 0, blue: 0 }; net.goal = net.helpers ? 20 : 10; net.helperT = { red: 0, blue: 0 };
+  net.timeLeft = net.mode === 'tvt' ? net.tlim * 60 : null; net.lastSec = 0;
   score = 0; wave = 0; toSpawn = 0; bossDue = false;
   const me = net.roster.find(r => r.id === 0); player.team = peerTeam(me || { team: 'red' }); player.kills = 0; player.name = me ? me.name : player.name;
   for (const r of net.roster) if (r.id !== 0) players.push(makePeer(r.id, r.name, peerTeam(r), r.look));
@@ -2205,7 +2228,7 @@ function mpStartGame() {
   net.events = [];
   state = 'play'; show(null); hudCache = ''; maybeLock();
   if (net.mode === 'coop') startWave(1);
-  else { bannerAll('TEAM VS TEAM', `First team to ${net.goal} points wins!`, 2600); sfxAll('wave'); }
+  else { bannerAll('TEAM VS TEAM', `${net.tlim} minutes. Most points wins!`, 2600); sfxAll('wave'); }
   broadcastLobby();
 }
 function addLatePeer(r) {
@@ -2221,17 +2244,25 @@ function retryMP() {
   state = 'play'; show(null); hudCache = ''; maybeLock(); startWave(Math.max(1, wave));
 }
 function mpGameOver() { if (net.over) return; net.over = true; saveBest(); ev('over', wave, score); showOver(); }
+function mpTimeUp() {
+  net.timeLeft = 0; const r = net.teamScore.red, b = net.teamScore.blue;
+  if (r === b) {
+    net.over = true; net.winT = 7;
+    const top = [...players].sort((a, c) => c.kills - a.kills)[0];
+    bannerAll("TIME'S UP: IT'S A DRAW!", `${r} to ${b}` + (top && top.kills ? ` · Top blaster: ${top.name} (${top.kills})` : ''), 6500); sfxAll('clear');
+  } else mpWin(r > b ? 'red' : 'blue');
+}
 function mpWin(team) {
   net.over = true; net.winT = 7;
   const top = [...players].sort((a, b) => b.kills - a.kills)[0];
-  bannerAll(team === 'red' ? 'RED TEAM WINS!' : 'BLUE TEAM WINS!', top && top.kills ? `Top blaster: ${top.name} (${top.kills})` : '', 6500); sfxAll('clear');
+  bannerAll(team === 'red' ? 'RED TEAM WINS!' : 'BLUE TEAM WINS!', `${net.teamScore.red} to ${net.teamScore.blue}` + (top && top.kills ? ` · Top blaster: ${top.name} (${top.kills})` : ''), 6500); sfxAll('clear');
 }
 function mpEndMatch() {
   if (net.role !== 'host') return;
   sendAll({ t: 'end' }); endMatchLocal(); broadcastLobby();
 }
 function endMatchLocal() {
-  net.inGame = false; net.over = false; net.events = []; saveBest(); clearActors(); removePeers();
+  net.inGame = false; net.over = false; net.events = []; net.timeLeft = null; saveBest(); clearActors(); removePeers();
   player.alive = true; player.hp = 10; player.team = 'you';
   state = 'lobby'; show('mp'); showPanel('mpLobby'); renderLobby(); if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -2261,12 +2292,20 @@ function hostMsg(from, m) {
   switch (m.t) {
     case 'hello': {
       if (net.roster.some(r => r.id === from)) return;
-      const r = { id: from, name: cleanName(m.name), team: teamCount('red') <= teamCount('blue') ? 'red' : 'blue', look: cleanLook(m.look, from) };
+      const first = teamCount('red') <= teamCount('blue') ? 'red' : 'blue', second = first === 'red' ? 'blue' : 'red';
+      const team = teamRoom(first) ? first : teamRoom(second) ? second : null;
+      if (!team) { sendTo(from, { t: 'full', msg: `Both teams are full (${net.cap} ${net.cap === 1 ? 'player' : 'players'} each).` }); setTimeout(() => kickPeer(from), 1500); return; }
+      const r = { id: from, name: cleanName(m.name), team, look: cleanLook(m.look, from) };
       net.roster.push(r); sendTo(from, { t: 'welcome', id: from });
       broadcastLobby(); if (net.inGame) addLatePeer(r); else toast(`${r.name} joined!`);
       return;
     }
-    case 'team': { if (net.inGame) return; const r = net.roster.find(r => r.id === from); if (r) { r.team = r.team === 'red' ? 'blue' : 'red'; broadcastLobby(); } return; }
+    case 'team': {
+      if (net.inGame) return; const r = net.roster.find(r => r.id === from); if (!r) return;
+      const to = r.team === 'red' ? 'blue' : 'red';
+      if (teamRoom(to)) { r.team = to; broadcastLobby(); } else sendTo(from, { t: 'note', msg: `The ${to} team is full (${capTxt()}).` });
+      return;
+    }
   }
   if (!pl || !net.inGame) return;
   switch (m.t) {
@@ -2296,10 +2335,13 @@ function hostMsg(from, m) {
 function clientMsg(m) {
   switch (m.t) {
     case 'welcome': net.id = player.id = +m.id; renderLobby(); break;
+    case 'note': toast(String(m.msg || '').slice(0, 80)); break;
+    case 'full': leaveMp(String(m.msg || 'That game is full.').slice(0, 80)); openFriends(); break;
     case 'lobby': {
       net.roster = Array.isArray(m.roster) ? m.roster.map(r => ({ id: +r.id, name: cleanName(r.name), team: r.team === 'blue' ? 'blue' : 'red', look: cleanLook(r.look, +r.id) })) : [];
       net.names = {}; for (const r of net.roster) net.names[r.id] = r.name;
       net.hostName = cleanName(m.host); net.helpers = !!m.helpers;
+      net.tlim = TIMES.includes(+m.tlim) ? +m.tlim : 10; net.cap = CAPS.includes(+m.cap) ? +m.cap : 0;
       if (!net.inGame) {
         net.mode = m.mode === 'tvt' ? 'tvt' : 'coop'; setDiff(m.diff === 'normal' ? 'normal' : 'easy');
         const mi = num(m.map, 0, MAPS.length - 1) | 0; if (mi !== mapI) loadMap(mi);
@@ -2318,6 +2360,7 @@ function clientMsg(m) {
 function startMatchClient(m) {
   if (LAN) lanCall('discover', { on: false }).catch(() => { });
   net.inGame = true; net.over = false; net.mode = m.mode === 'tvt' ? 'tvt' : 'coop'; net.helpers = !!m.helpers; net.goal = num(m.goal, 1, 999) | 0;
+  net.timeLeft = m.tl === undefined || m.tl === null ? null : num(m.tl, 0, 3600); net.tlim = TIMES.includes(+m.tlim) ? +m.tlim : net.tlim;
   setDiff(m.diff === 'normal' ? 'normal' : 'easy');
   clearActors(); removePeers(); loadMap(num(m.map, 0, MAPS.length - 1) | 0, Array.isArray(m.blocks) ? m.blocks : null);
   const me = m.me || {};
@@ -2333,6 +2376,7 @@ function applySnap(m) {
   if (Array.isArray(m.ev)) for (const e of m.ev) { try { applyEv(e); } catch (er) { } }
   wave = +m.w || 0; net.alive = +m.a || 0; score = +m.s || 0;
   if (Array.isArray(m.ts)) { net.teamScore.red = +m.ts[0] || 0; net.teamScore.blue = +m.ts[1] || 0; }
+  if (m.tl !== undefined) net.timeLeft = m.tl === null ? null : num(m.tl, 0, 3600);
   const seen = new Set([player]);
   for (const row of (Array.isArray(m.pl) ? m.pl : [])) {
     const [id, x, y, z, yaw, pitch, hp, alive, ti, kills] = row;
@@ -2421,7 +2465,7 @@ function netTick(dt) {
     if (net.sendT <= 0) {
       net.sendT = 1 / 15;
       if (players.length > 1) sendAll({
-        t: 'snap', w: wave, a: enemies.length + toSpawn, s: score, ts: [net.teamScore.red, net.teamScore.blue],
+        t: 'snap', w: wave, a: enemies.length + toSpawn, s: score, ts: [net.teamScore.red, net.teamScore.blue], tl: net.timeLeft === null ? null : Math.max(0, Math.ceil(net.timeLeft)),
         pl: players.map(p => [p.id, r2(p.p.x), r2(p.p.y), r2(p.p.z), r2(p.yaw), r2(p.pitch), p.hp, p.alive ? 1 : 0, TEAMS.indexOf(p.team), p.kills]),
         bt: enemies.map(e => [e.id, r2(e.p.x), r2(e.p.y), r2(e.p.z), r2(e.g.rotation.y), e.boss ? 1 : 0, TEAMS.indexOf(e.team), e.flash > 0 ? 1 : 0, e.aimT > 0 ? 1 : 0]),
         ev: net.events,
