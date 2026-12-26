@@ -16,6 +16,8 @@ The game is in **Bahasa Melayu** and **English**. On the menu, tap **BAHASA MELA
 device. A new install starts in Bahasa Melayu. When you play with friends, everyone sees the game messages in their own language.
 Friends still on v1.0.13 or older can play in the same game; their game stays in English.
 
+Made by Muhammad Morris Banyang in Kajang, Selangor, Malaysia.
+
 ## Maps
 
 Pick a map on the menu with the arrow buttons (controller: LB / RB, keyboard: M). You start at your base at one end;
@@ -117,6 +119,8 @@ The browser version used to be at `roslimukhriz207-ai.github.io/block-battle/`. 
 A Bluetooth game controller paired with the phone also works inside the app.
 
 ## Bahasa Melayu
+
+Dibuat oleh Muhammad Morris Banyang di Kajang, Selangor, Malaysia.
 
 **Perang Robot Kotak** ialah permainan tembak robot dalam dunia blok, dilihat dari mata pemain sendiri. Berjalan dalam dunia blok,
 tembak gelombang robot kartun (robot pecah jadi kiub kecil) dan susun blok untuk berlindung. Setiap gelombang ke-5 ada robot bos.
